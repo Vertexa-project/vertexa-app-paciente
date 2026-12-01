@@ -334,7 +334,7 @@ export default function Plan() {
                                 {shown.items.map((item, j) => (<span key={j} className="text-xs text-muted-foreground">• {item}</span>))}
                               </div>
                               <div className="mt-2 ml-6 flex items-center justify-between">
-                                <span className="text-[10px] text-muted-foreground">{shown.calories} kcal</span>
+                                <span className="text-[10px] text-muted-foreground">{shown.calories != null ? `${shown.calories} kcal` : ""}</span>
                                 {meal.options.length > 0 && (
                                   <button onClick={() => setOptionsMealId(meal.id)} className="text-[10px] text-primary font-medium">Ver opções</button>
                                 )}
