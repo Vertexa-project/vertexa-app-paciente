@@ -50,7 +50,7 @@ describe("catálogo", () => {
   });
   it("faixas: destaque aberta, próximas em breve, sempre disponíveis (inclui coletiva)", () => {
     const g = groupCatalog(cat);
-    expect(g.featured?.id).toBe("natal"); expect(g.upcoming.map((e) => e.id)).toEqual(["ano", "maes"]); expect(g.always.map((e) => e.id)).toEqual(["t7", "cc"]);
+    expect(g.featured?.id).toBe("natal"); expect(g.openNow.map((e) => e.id)).toEqual(["cl"]); expect(g.upcoming.map((e) => e.id)).toEqual(["ano", "maes"]); expect(g.always.map((e) => e.id)).toEqual(["t7", "cc"]);
   });
   it("selo: começa amanhã / começa em / em cordada / aberta", () => {
     expect(statusBadge(item({ status: "em_breve", window_start: "2026-12-04" }), "2026-12-03")).toBe("Começa amanhã");

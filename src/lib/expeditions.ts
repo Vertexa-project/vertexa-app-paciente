@@ -80,9 +80,10 @@ export function filterCatalog(items: ExpeditionCatalogItem[], f: CatalogFilter):
 export function groupCatalog(items: ExpeditionCatalogItem[]) {
   const season = items.filter((e) => e.kind === "temporada" || e.kind === "clinica");
   const featured = season.find((e) => e.status === "aberta") ?? null;
+  const openNow = season.filter((e) => e.status === "aberta" && e.id !== featured?.id);
   const upcoming = season.filter((e) => e.status === "em_breve" && e.id !== featured?.id);
   const always = items.filter((e) => e.kind === "sempre" || e.kind === "coletiva");
-  return { featured, upcoming, always };
+  return { featured, openNow, upcoming, always };
 }
 
 /** Quanto falta para o servidor considerar o dia cumprido (metade do previsto, arredondando para cima). */

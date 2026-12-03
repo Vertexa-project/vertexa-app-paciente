@@ -26,9 +26,9 @@ export default function ExploreTab({ catalog }: { catalog: ExpeditionCatalogItem
   const navigate = useNavigate();
   const [filter, setFilter] = useState<CatalogFilter>("todas");
   const today = localDateKey(new Date());
-  const { featured, upcoming, always } = groupCatalog(filterCatalog(catalog, filter));
+  const { featured, openNow, upcoming, always } = groupCatalog(filterCatalog(catalog, filter));
   const open = (e: ExpeditionCatalogItem) => navigate(`/expeditions/${e.id}`);
-  const nothing = !featured && upcoming.length === 0 && always.length === 0;
+  const nothing = !featured && openNow.length === 0 && upcoming.length === 0 && always.length === 0;
   const collective = useCollectiveGoal(catalog.some((e) => e.slug === "cume-coletivo")).data;
   return (
     <div className="pt-4">
@@ -51,6 +51,12 @@ export default function ExploreTab({ catalog }: { catalog: ExpeditionCatalogItem
             <p className="text-xs text-white/80">{featured.season_label ?? `${featured.duration_days} dias`} · {modeLabel(featured.mode)} · {featured.goal_meters.toLocaleString("pt-BR")} m{featured.climbing > 0 ? ` · ${featured.climbing} ${featured.climbing === 1 ? "inscrito" : "inscritos"}` : ""}</p>
           </div>
         </button>
+      )}
+      {openNow.length > 0 && (
+        <section className="mt-6" data-testid="open-now">
+          <p className="text-[11px] tracking-[0.14em] text-muted-foreground font-semibold uppercase mb-3">Também abertas agora</p>
+          <div className="flex gap-3 overflow-x-auto -mx-5 px-5 pb-1 [scrollbar-width:none]">{openNow.map((e) => <MiniCard key={e.id} e={e} onOpen={() => open(e)} />)}</div>
+        </section>
       )}
       {upcoming.length > 0 && (
         <section className="mt-6" data-testid="upcoming">
