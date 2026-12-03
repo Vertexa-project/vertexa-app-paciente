@@ -9,8 +9,8 @@ function MiniCard({ e, onOpen }: { e: ExpeditionCatalogItem; onOpen: () => void 
   return (
     <button type="button" onClick={onOpen} data-testid="catalog-card" className="w-[168px] shrink-0 text-left">
       <ExpeditionCover slug={e.slug} src={e.cover_url} className="w-full h-24 rounded-2xl" />
-      <p className="text-sm font-semibold text-foreground mt-2 truncate">{e.title.replace(/^Expedição /, "")}</p>
-      <p className="text-xs text-muted-foreground truncate">{e.season_label ?? `${e.duration_days} dias · ${modeLabel(e.mode)}`}</p>
+      <p className="text-sm font-semibold text-foreground mt-2 truncate">{/^Expedição \d/.test(e.title) ? e.title : e.title.replace(/^Expedição /, "")}</p>
+      <p className="text-xs text-muted-foreground truncate">{e.season_label ?? `${e.duration_days} dias · ${modeLabel(e.mode)}`} · {e.goal_meters.toLocaleString("pt-BR")} m</p>
     </button>
   );
 }
@@ -38,7 +38,7 @@ export default function ExploreTab({ catalog }: { catalog: ExpeditionCatalogItem
           {statusBadge(featured, today) && <span className="absolute top-3 left-3 rounded-full bg-[#FE4927] text-white text-[11px] font-bold px-3 py-1 uppercase tracking-wide">{statusBadge(featured, today)}</span>}
           <div className="absolute left-4 right-4 bottom-4">
             <p className="text-xl font-display font-bold text-white">{featured.title}</p>
-            <p className="text-xs text-white/80">{featured.season_label ?? `${featured.duration_days} dias`} · {modeLabel(featured.mode)}{featured.climbing > 0 ? ` · ${featured.climbing} ${featured.climbing === 1 ? "inscrito" : "inscritos"}` : ""}</p>
+            <p className="text-xs text-white/80">{featured.season_label ?? `${featured.duration_days} dias`} · {modeLabel(featured.mode)} · {featured.goal_meters.toLocaleString("pt-BR")} m{featured.climbing > 0 ? ` · ${featured.climbing} ${featured.climbing === 1 ? "inscrito" : "inscritos"}` : ""}</p>
           </div>
         </button>
       )}
