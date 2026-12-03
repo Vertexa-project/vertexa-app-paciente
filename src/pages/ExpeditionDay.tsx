@@ -8,7 +8,7 @@ import { claimExpeditionDay, getMyAchievements } from "@/lib/api";
 import { EXP_ACHIEVEMENTS_KEY } from "@/hooks/useExpeditionAchievements";
 import { eventosDoClaim } from "@/lib/conquistas/servidor";
 import { rodarConquistas } from "@/lib/conquistas/rodar";
-import type { ClaimResult, ExpeditionTask } from "@/lib/api";
+import type { ClaimResult, ExpeditionTask, ExpeditionToday } from "@/lib/api";
 import { fmtM, levelFor, progressFraction, tasksMissing } from "@/lib/expeditions";
 
 const TASK_ICON: Record<ExpeditionTask["kind"], "fitness_center" | "restaurant" | "pill"> = { workout: "fitness_center", meal: "restaurant", supplement: "pill" };
@@ -44,10 +44,15 @@ export default function ExpeditionDay() {
   const [error, setError] = useState<string | null>(null);
   const claim = useMutation({
     mutationFn: () => claimExpeditionDay(id as string),
-    onSuccess: async (r) => {
+    onSuccess: (r) => {
       setError(null);
+      if (r.claimed) {
+        // A tela do dia já reflete a resposta do servidor enquanto as animações rodam por cima (nada de "Confirmando…" parado).
+        qc.setQueryData<ExpeditionToday | null>(["expeditions", "today", id], (old) => old ? { ...old, claimed: true, completed: old.completed || r.expedition_completed, meters: r.expedition_meters_to, altitude: r.altitude_to } : old);
+      }
       void qc.invalidateQueries({ queryKey: EXPEDITIONS_HUB_KEY }); void qc.invalidateQueries({ queryKey: ["expeditions", "today", id] });
       if (!r.claimed) { setError("O servidor ainda não conta o dia de hoje como cumprido."); return; }
+      void (async () => {
       // As animações só rodam DEPOIS da resposta do servidor, na ordem dia → cume → selo → medalha (1 medalha por dia); depois vem a tela de resumo.
       const eventos = eventosDoClaim(r, data?.date ?? new Date().toISOString().slice(0, 10));
       if (eventos.length > 0) {
@@ -57,6 +62,7 @@ export default function ExpeditionDay() {
         void qc.invalidateQueries({ queryKey: EXP_ACHIEVEMENTS_KEY });
       }
       setResult(r);
+      })();
     },
     onError: () => setError("Não foi possível confirmar o dia agora. Tente de novo."),
   });

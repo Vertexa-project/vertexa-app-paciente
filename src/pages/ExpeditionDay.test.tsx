@@ -117,9 +117,13 @@ describe("Tela do dia da expedição", () => {
     let solta!: () => void; st.animGate = new Promise<void>((r) => { solta = r; });
     renderIt();
     fireEvent.click(await screen.findByTestId("day-cta"));
+    st.today = today({ fulfilled: true, claimed: true, completed: true, meters: 800 });
     await waitFor(() => expect(st.order).toContain("anim:dia"));
     expect(st.order[0]).toBe("claim");                                  // servidor primeiro
     expect(screen.queryByTestId("celebration")).toBeNull();             // resumo só depois da animação
+    // atrás das animações a tela já mostra o resultado do servidor, não "Confirmando…" (D132)
+    await waitFor(() => expect(screen.getByTestId("day-cta")).toHaveTextContent("Cume conquistado"));
+    expect(screen.getByTestId("day-cta")).toBeDisabled();
     solta();
     expect(await screen.findByTestId("celebration")).toBeInTheDocument();
     expect(st.order).toEqual(["claim", "anim:dia", "anim:cume", "anim:selo:exp-natal", "anim:medalha:sequencia-7"]);
