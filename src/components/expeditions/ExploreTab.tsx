@@ -10,7 +10,8 @@ function MiniCard({ e, onOpen }: { e: ExpeditionCatalogItem; onOpen: () => void 
     <button type="button" onClick={onOpen} data-testid="catalog-card" className="w-[168px] shrink-0 text-left">
       <ExpeditionCover slug={e.slug} src={e.cover_url} className="w-full h-24 rounded-2xl" />
       <p className="text-sm font-semibold text-foreground mt-2 truncate">{/^Expedição \d/.test(e.title) ? e.title : e.title.replace(/^Expedição /, "")}</p>
-      <p className="text-xs text-muted-foreground truncate">{e.season_label ?? `${e.duration_days} dias · ${modeLabel(e.mode)}`} · {e.goal_meters.toLocaleString("pt-BR")} m</p>
+      <p className="text-xs text-muted-foreground truncate">{e.season_label ?? `${e.duration_days} dias · ${modeLabel(e.mode)}`}</p>
+      <p className="text-xs font-semibold text-[#FFB547]" data-testid="exp-goal">{e.goal_meters.toLocaleString("pt-BR")} m até o cume</p>
     </button>
   );
 }
