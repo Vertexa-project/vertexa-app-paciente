@@ -52,7 +52,7 @@ export default function Expeditions() {
             <button type="button" onClick={() => navigate("/home")} className="mt-4 text-sm text-[#FE4927] font-semibold">Voltar para a Hoje</button>
           </div>
         ) : tab === "subindo" ? (
-          <><div className="mt-5"><AltitudeCard altitude={data.altitude} /></div><SubindoTab active={data.active} onExplore={() => setTab("explorar")} /></>
+          <><div className="mt-5"><AltitudeCard altitude={data.altitude} /></div><SubindoTab active={data.active} completed={data.completed ?? []} onExplore={() => setTab("explorar")} /></>
         ) : tab === "explorar" ? (
           <ExploreTab catalog={data.catalog} />
         ) : tab === "cordadas" ? (

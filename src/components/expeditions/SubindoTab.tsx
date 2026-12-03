@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { MsIcon } from "@/components/icons";
-import type { ActiveExpedition } from "@/lib/api";
+import type { ActiveExpedition, CompletedExpedition } from "@/lib/api";
 import { fmtM, progressFraction } from "@/lib/expeditions";
 import ExpeditionCover from "./ExpeditionCover";
 
@@ -28,7 +28,24 @@ function ActiveCard({ a, first }: { a: ActiveExpedition; first: boolean }) {
   );
 }
 
-export default function SubindoTab({ active, onExplore }: { active: ActiveExpedition[]; onExplore: () => void }) {
+function fmtData(iso: string) { const d = new Date(iso); return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }); }
+
+function CompletedCard({ c }: { c: CompletedExpedition }) {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(`/expeditions/${c.expedition_id}`)} data-testid="completed-card"
+      className="w-full text-left rounded-2xl bg-[#161618] border border-white/5 p-3 flex items-center gap-3 active:scale-[0.99] transition-transform">
+      <ExpeditionCover slug={c.slug} src={c.cover_url} className="w-12 h-12 rounded-xl shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-foreground truncate">{c.title}</span>
+        <span className="block text-xs text-muted-foreground">Cume em {fmtData(c.finished_at)} · {fmtM(c.meters)}</span>
+      </span>
+      <span className="w-8 h-8 rounded-full bg-[#34C77B] flex items-center justify-center shrink-0" aria-label="Concluída"><MsIcon name="check" size={18} className="text-white" /></span>
+    </button>
+  );
+}
+
+export default function SubindoTab({ active, completed = [], onExplore }: { active: ActiveExpedition[]; completed?: CompletedExpedition[]; onExplore: () => void }) {
   const navigate = useNavigate();
   const pendente = active.find((a) => !a.today_claimed);
   return (
@@ -44,6 +61,12 @@ export default function SubindoTab({ active, onExplore }: { active: ActiveExpedi
         </div>
       ) : (
         <div className="flex flex-col gap-3">{active.map((a, i) => <ActiveCard key={a.participant_id} a={a} first={i === 0} />)}</div>
+      )}
+      {completed.length > 0 && (
+        <div className="mt-6" data-testid="completed-list">
+          <p className="text-[11px] tracking-[0.14em] text-muted-foreground font-semibold uppercase mb-3">Concluídas · {completed.length}</p>
+          <div className="flex flex-col gap-2 pb-24">{completed.map((c) => <CompletedCard key={c.participant_id} c={c} />)}</div>
+        </div>
       )}
       <div className="fixed left-0 right-0 bottom-16 z-40 px-5 pb-3 pt-2 bg-gradient-to-t from-background via-background/95 to-transparent">
         <div className="max-w-[430px] mx-auto">

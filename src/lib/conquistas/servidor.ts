@@ -43,7 +43,7 @@ export function eventosDoClaim(r: Pick<ClaimResult, "events" | "altitude_to">, c
   for (const e of (r.events ?? []) as ClaimEvent[]) {
     const base = { confirmado: true, visto_em: null } as const;
     if (e.tipo === "dia") out.push({ ...base, tipo: "dia", chave: `dia:${chaveDia}`, dia: e.dia, de: e.de, para: e.para });
-    else if (e.tipo === "cume") { const c = CAPAS[e.slug]; out.push({ ...base, tipo: "cume", chave: `cume:${e.slug}:${chaveDia}`, titulo: e.titulo, metros: e.metros, capa: c?.capa, cumeX: c?.cumeX, cumeY: c?.cumeY }); }
+    else if (e.tipo === "cume") { const c = CAPAS[e.slug]; out.push({ ...base, tipo: "cume", chave: `cume:${e.slug}:${chaveDia}`, titulo: e.titulo, metros: e.metros, capa: c?.capa ?? e.capa ?? undefined, cumeX: c?.cumeX ?? 0.5, cumeY: c?.cumeY ?? 0.3 }); }
     else if (e.tipo === "selo") out.push({ ...base, tipo: "selo", chave: e.id, id: e.id, data: e.data });
     else if (e.tipo === "medalha") out.push({ ...base, tipo: "medalha", chave: e.id, id: e.id });
   }

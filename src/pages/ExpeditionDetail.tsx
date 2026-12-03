@@ -57,7 +57,7 @@ export default function ExpeditionDetail() {
   const badge = statusBadge(e, today);
   let cta: { label: string; disabled: boolean; onClick?: () => void };
   if (e.joined) cta = { label: "Ver o dia de hoje", disabled: false, onClick: () => navigate(`/expeditions/${e.id}/day`) };
-  else if (canJoinSolo(e)) cta = { label: "Escolher como subir", disabled: false, onClick: () => { setError(null); setSheet(true); } };
+  else if (canJoinSolo(e)) cta = { label: e.completed_at ? "Subir de novo" : "Escolher como subir", disabled: false, onClick: () => { setError(null); setSheet(true); } };
   else if (e.status === "em_breve") cta = { label: badge ?? "Em breve", disabled: true };
   else if (e.mode === "cordada") cta = { label: "Disponível em cordada · em breve", disabled: true };
   else cta = { label: "Expedição encerrada", disabled: true };

@@ -36,6 +36,10 @@ describe("eventosDoClaim", () => {
     const outra = eventosDoClaim({ altitude_to: 1, events: [{ tipo: "cume", titulo: "Hábito 21", slug: "habito-21", metros: 2100, capa: null }] } as never, "d")[0];
     expect(outra).toMatchObject({ tipo: "cume", capa: undefined });
   });
+  it("cume sem capa própria usa a capa da expedição vinda do servidor (nunca 'undefined' no endereço)", () => {
+    const e = eventosDoClaim({ altitude_to: 1, events: [{ tipo: "cume", titulo: "Primeira Trilha", slug: "primeira-trilha", metros: 700, capa: "/expeditions/primeira-trilha.webp" }] } as never, "d")[0];
+    expect(e).toMatchObject({ tipo: "cume", capa: "/expeditions/primeira-trilha.webp", cumeX: 0.5, cumeY: 0.3 });
+  });
   it("sem eventos: fila vazia", () => { expect(eventosDoClaim({ altitude_to: 0 } as never, "d")).toEqual([]); });
 });
 

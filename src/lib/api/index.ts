@@ -85,4 +85,4 @@ export { getPendingSummary } from "./pending";
 export { getExpeditionsHub, joinExpedition, getExpeditionToday, claimExpeditionDay } from "./expeditions";
 export { getMyAchievements, markAchievementsSeen } from "./expeditionAchievements";
 export type { MyAchievements, AchievementRow } from "./expeditionAchievements";
-export type { ExpeditionsHub, ExpeditionCatalogItem, ActiveExpedition, ExpeditionToday, ExpeditionTask, ClaimResult, ClaimEvent, ExpeditionLevelInfo } from "./expeditions";
+export type { ExpeditionsHub, ExpeditionCatalogItem, ActiveExpedition, CompletedExpedition, ExpeditionToday, ExpeditionTask, ClaimResult, ClaimEvent, ExpeditionLevelInfo } from "./expeditions";

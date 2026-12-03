@@ -12,6 +12,7 @@ function MiniCard({ e, onOpen }: { e: ExpeditionCatalogItem; onOpen: () => void 
       <p className="text-sm font-semibold text-foreground mt-2 truncate">{/^Expedição \d/.test(e.title) ? e.title : e.title.replace(/^Expedição /, "")}</p>
       <p className="text-xs text-muted-foreground truncate">{e.season_label ?? `${e.duration_days} dias · ${modeLabel(e.mode)}`}</p>
       <p className="text-xs font-semibold text-[#FFB547]" data-testid="exp-goal">{e.goal_meters.toLocaleString("pt-BR")} m até o cume</p>
+      {e.completed_at && <p className="text-[11px] font-semibold text-[#34C77B]" data-testid="exp-concluida">Você já chegou ao cume</p>}
     </button>
   );
 }

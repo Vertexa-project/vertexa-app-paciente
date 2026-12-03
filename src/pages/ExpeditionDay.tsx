@@ -73,7 +73,8 @@ export default function ExpeditionDay() {
     );
   }
   const missing = tasksMissing(data.planned, data.done_count);
-  const label = data.claimed ? "Dia cumprido · volte amanhã"
+  const label = data.completed ? "Cume conquistado · expedição concluída"
+    : data.claimed ? "Dia cumprido · volte amanhã"
     : data.fulfilled ? `Confirmar o dia · +${data.day_meters} m`
     : data.fallback_rule ? "Registre uma atividade do seu plano hoje"
     : `Falta${missing === 1 ? "" : "m"} ${missing} ${missing === 1 ? "tarefa" : "tarefas"} para cumprir o dia`;
@@ -108,8 +109,8 @@ export default function ExpeditionDay() {
       </div>
       <div className="fixed left-0 right-0 bottom-0 z-40 px-5 pb-6 pt-3 bg-gradient-to-t from-[#0B0B0C] via-[#0B0B0C]/95 to-transparent">
         <div className="max-w-[430px] mx-auto">
-          <button type="button" data-testid="day-cta" disabled={!data.fulfilled || data.claimed || claim.isPending} onClick={() => claim.mutate()}
-            className={`w-full h-14 rounded-full font-semibold ${data.claimed ? "bg-[#161618] border border-[#34C77B]/40 text-[#34C77B]" : "bg-[#FE4927] text-white disabled:bg-[#161618] disabled:text-muted-foreground disabled:border disabled:border-white/10"}`}>{claim.isPending ? "Confirmando…" : label}</button>
+          <button type="button" data-testid="day-cta" disabled={!!data.completed || !data.fulfilled || data.claimed || claim.isPending} onClick={() => claim.mutate()}
+            className={`w-full h-14 rounded-full font-semibold ${data.claimed || data.completed ? "bg-[#161618] border border-[#34C77B]/40 text-[#34C77B]" : "bg-[#FE4927] text-white disabled:bg-[#161618] disabled:text-muted-foreground disabled:border disabled:border-white/10"}`}>{claim.isPending ? "Confirmando…" : label}</button>
         </div>
       </div>
     </div>

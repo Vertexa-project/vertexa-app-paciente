@@ -9,19 +9,27 @@ export interface ExpeditionCatalogItem {
   id: string; slug: string; title: string; kind: ExpeditionKind; duration_days: number; goal_meters: number; mode: ExpeditionMode;
   window_start: string | null; window_end: string | null; season_label: string | null; description: string | null; cover_url: string | null;
   from_clinic: boolean; status: ExpeditionStatus; joined: boolean; climbing: number;
+  /** quando a paciente chegou ao cume desta expedição (última vez) */
+  completed_at?: string | null;
+}
+export interface CompletedExpedition {
+  participant_id: string; expedition_id: string; slug: string; title: string; cover_url: string | null; mode: "solo" | "cordada";
+  meters: number; goal_meters: number; finished_at: string;
 }
 export interface ActiveExpedition {
   participant_id: string; expedition_id: string; slug: string; title: string; cover_url: string | null; mode: "solo" | "cordada";
   day_index: number; total_days: number; days_done: number; meters: number; goal_meters: number; today_claimed: boolean;
 }
 export interface ExpeditionLevelInfo { index: number; name: string; floor: number; next_name: string | null; next_floor: number | null; remaining: number | null }
-export interface ExpeditionsHub { enabled: boolean; altitude: number; level: ExpeditionLevelInfo | null; active: ActiveExpedition[]; catalog: ExpeditionCatalogItem[] }
+export interface ExpeditionsHub { enabled: boolean; altitude: number; level: ExpeditionLevelInfo | null; active: ActiveExpedition[]; completed?: CompletedExpedition[]; catalog: ExpeditionCatalogItem[] }
 
 export interface ExpeditionTask { kind: "workout" | "meal" | "supplement"; id: string; title: string; detail: string; done: boolean }
 export interface ExpeditionToday {
   expedition_id: string; title: string; slug: string; cover_url: string | null; participant_id: string; date: string; day_index: number; total_days: number;
   goal_meters: number; meters: number; day_meters: number; tasks: ExpeditionTask[]; planned: number; done_count: number; fallback_rule: boolean;
   fulfilled: boolean; claimed: boolean; altitude: number; level: ExpeditionLevelInfo;
+  /** a expedição já chegou ao cume: o dia abre no estado concluído, sem confirmar */
+  completed?: boolean; finished_at?: string | null;
 }
 export interface ClaimResult {
   fulfilled: boolean; claimed: boolean; new: boolean; gained: number; altitude_from: number; altitude_to: number;
@@ -47,7 +55,7 @@ export async function getExpeditionsHub(): Promise<ExpeditionsHub | null> {
   if (!data) return null;
   const d = data as Partial<ExpeditionsHub>;
   if (!d.enabled) return { enabled: false, altitude: 0, level: null, active: [], catalog: [] };
-  return { enabled: true, altitude: Number(d.altitude ?? 0), level: d.level ?? null, active: Array.isArray(d.active) ? d.active : [], catalog: Array.isArray(d.catalog) ? d.catalog : [] };
+  return { enabled: true, altitude: Number(d.altitude ?? 0), level: d.level ?? null, active: Array.isArray(d.active) ? d.active : [], completed: Array.isArray(d.completed) ? d.completed : [], catalog: Array.isArray(d.catalog) ? d.catalog : [] };
 }
 
 export async function joinExpedition(expeditionId: string, mode: "solo" = "solo"): Promise<{ participant_id: string }> {
