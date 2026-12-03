@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Calendar, Image, TrendingDown, TrendingUp, Zap, Activity, X, ArrowRight, Plus, Watch, Trophy, ChevronRight } from "lucide-react";
+import { ArrowLeft, X, ArrowRight, ChevronRight } from "lucide-react";
+import { activityIcon } from "@/lib/msIconMaps";
+import { AchievementSeal, MsIcon, MsCompare, MsCalendarMonth as Calendar, MsImage as Image, MsTrendingDown as TrendingDown, MsTrendingUp as TrendingUp, MsBolt as Zap, MsVitalSigns as Activity, MsAdd as Plus, MsWatch as Watch, MsTrophy as Trophy } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { comparablePoses, dayLabel, groupByPose, POSE_LABEL, poseKey, type PoseKey } from "@/lib/photoPose";
@@ -241,7 +243,7 @@ export default function Progress() {
                   const meta = modalityBySlug(a.modality);
                   return (
                     <div key={a.id} className="flex items-center gap-3 p-3 rounded-xl bg-muted/40 border border-border/50">
-                      <span className="text-lg">{meta.icon}</span>
+                      <MsIcon name={activityIcon(a.modality)} size={22} className="text-primary shrink-0" />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5">
                           <p className="text-xs font-semibold text-foreground">{meta.label}</p>
@@ -430,7 +432,7 @@ export default function Progress() {
               disabled={!canCompare}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-xs font-semibold text-primary disabled:opacity-40 disabled:pointer-events-none"
             >
-              <ArrowRight size={12} /> Comparar
+              <MsCompare size={14} /> Comparar
             </button>
           </div>
           {photosLoading ? (
@@ -487,14 +489,12 @@ export default function Progress() {
                   onClick={() => navigate("/achievements")}
                   className="bg-card rounded-xl p-3 flex items-center gap-3 shadow-card active:scale-[0.98] transition-transform text-left"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                    <span className="text-xl">{a.icon}</span>
-                  </div>
+                  <AchievementSeal code={a.code} unlocked size={40} />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">{a.title}</p>
                     <p className="text-[11px] text-muted-foreground">{a.unlockedAt ? activityDateLabel(a.unlockedAt, now) : ""}</p>
                   </div>
-                  <Trophy size={16} className="text-warning shrink-0" />
+                  <Trophy size={16} className="text-primary shrink-0" />
                 </button>
               ))}
             </div>

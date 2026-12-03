@@ -1,5 +1,7 @@
-import { ClipboardList } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { MsAssignment as ClipboardList } from "@/components/icons";
+import type { ComponentType } from "react";
+// Aceita ícone do lucide ou Material Symbol (Quadro #2279): os dois recebem size e className.
+type LucideIcon = ComponentType<{ size?: number | string; className?: string }>;
 
 /**
  * ESTADO VAZIO HONESTO — o profissional AINDA NÃO PRESCREVEU.

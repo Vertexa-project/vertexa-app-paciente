@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Zap } from "lucide-react";
+import { MsBolt as Zap } from "@/components/icons";
 import { workoutSummaryLine } from "@/lib/workoutStats";
 import { getDayColor, type Workout } from "@/data/workoutData";
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dumbbell } from "lucide-react";
+import { MsFitnessCenter as Dumbbell } from "@/components/icons";
 
 /** Animação do exercício; sem animação (ou se não carregar), um ícone neutro no lugar da imagem quebrada. */
 export default function ExerciseThumb({ src, alt, lazy = true }: { src: string; alt: string; lazy?: boolean }) {

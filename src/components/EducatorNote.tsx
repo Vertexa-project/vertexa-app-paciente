@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { MessageSquare, Loader2, Check } from "lucide-react";
+import { Loader2, Check } from "lucide-react";
+import { MsChatBubble as MessageSquare } from "@/components/icons";
 import { getMyChannel, listChannelProfessionals, sendPatientMessage } from "@/lib/api";
 import { buildNoteBody, canSendNote, findEducator, NOTE_MAX } from "@/lib/educatorNote";
 

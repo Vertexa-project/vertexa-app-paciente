@@ -1,7 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Bell, Droplets, Moon, Footprints, UtensilsCrossed, Dumbbell, Scale, Camera, HelpCircle, ChevronRight, AlertTriangle, TrendingUp, TrendingDown, Zap, Trophy, MessageCircle, CircleAlert, ImagePlus, Target } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import {
+  MsIcon,
+  MsNotifications as Bell, MsWaterDrop as Droplets, MsBedtime as Moon, MsFootprint as Footprints,
+  MsRestaurant as UtensilsCrossed, MsFitnessCenter as Dumbbell, MsMonitorWeight as Scale, MsPhotoCamera as Camera,
+  MsHelp as HelpCircle, MsWarning as AlertTriangle, MsTrendingUp as TrendingUp, MsTrendingDown as TrendingDown,
+  MsBolt as Zap, MsTrophy as Trophy, MsChatBubble as MessageCircle, MsError as CircleAlert, MsPhotoCamera as ImagePlus,
+  MsTarget as Target,
+} from "@/components/icons";
+import { AUTO_ACTION_ICON } from "@/lib/msIconMaps";
 import { useQuery } from "@tanstack/react-query";
 import { dailyGoals } from "@/data/mockData";
 import { useMe } from "@/hooks/useMe";
@@ -255,7 +264,7 @@ export default function HomePage() {
             />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-display font-bold text-foreground">{meLoading ? <Skeleton className="inline-block h-6 w-3/4 max-w-[260px] align-middle rounded" /> : pickWelcomeMessage({ name: me.name })} 👋</h1>
+            <h1 className="text-xl font-display font-bold text-foreground">{meLoading ? <Skeleton className="inline-block h-6 w-3/4 max-w-[260px] align-middle rounded" /> : pickWelcomeMessage({ name: me.name })}</h1>
             {/* Frase de coaching DERIVADA do score (adherenceEngine.ts:169-177). Sem score não
                 há do que derivar: sem snapshot ela dizia "Você está arrasando! 🔥" para quem
                 nunca registrou nada. A saudação acima é real (me.name) e fica. */}
@@ -486,7 +495,7 @@ export default function HomePage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mb-5">
             {autoActions.slice(0, 2).map((action) => (
               <div key={action.id} className="bg-card rounded-xl p-3.5 flex items-center gap-3 mb-2">
-                <span className="text-xl">{action.icon}</span>
+                <MsIcon name={AUTO_ACTION_ICON[action.id] ?? "bolt"} size={22} className="text-primary shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-foreground">{action.title}</p>
                   <p className="text-[10px] text-muted-foreground truncate">{action.message}</p>

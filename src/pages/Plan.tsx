@@ -4,7 +4,8 @@ import WeekWorkouts from "@/components/WeekWorkouts";
 import { WeekAdherenceCard, WeekStrip } from "@/components/SupplementWeekStrip";
 import { supplementWeek } from "@/lib/supplementWeek";
 import { weekStart } from "@/lib/weeklySummary";
-import { ArrowLeft, Check, Clock, Pill, BookOpen, UtensilsCrossed, Dumbbell, Droplet, Moon, Utensils, Heart } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
+import { MsSchedule as Clock, MsPill as Pill, MsLightbulb as BookOpen, MsRestaurant as UtensilsCrossed, MsFitnessCenter as Dumbbell, MsWaterDrop as Droplet, MsBedtime as Moon, MsRestaurant as Utensils, MsFavorite as Heart } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -47,17 +48,6 @@ interface MealRow {
   options: MealOption[];
 }
 
-// Ícone por nome do suplemento (cosmético; o schema não guarda ícone — autoria web futura pode
-// evoluir isso). Fallback 💊 para nomes fora do mapa.
-function supplementIcon(name: string): string {
-  const n = name.toLowerCase();
-  if (n.includes("whey") || n.includes("prote")) return "💪";
-  if (n.includes("creatina")) return "⚡";
-  if (n.includes("ômega") || n.includes("omega")) return "🐟";
-  if (n.includes("vitamina d")) return "☀️";
-  if (n.includes("magnésio") || n.includes("magnesio")) return "🌙";
-  return "💊";
-}
 
 export default function Plan() {
   const navigate = useNavigate();
@@ -428,7 +418,7 @@ export default function Plan() {
                         const reminder = reminderLabel(s.reminder_time);
                         return (
                           <div key={s.id} className={`bg-card rounded-xl p-4 flex items-center gap-3 ${isTaken ? "border border-success/20" : ""}`}>
-                            <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center text-lg">{kind === "medication" ? "💊" : supplementIcon(s.name)}</div>
+                            <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center"><Pill size={22} className="text-primary" /></div>
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-foreground">{s.name}</p>
                               <p className="text-xs text-muted-foreground">

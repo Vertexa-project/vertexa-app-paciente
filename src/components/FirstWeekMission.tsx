@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Circle, Loader2, Rocket } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { MsCheckCircle as CheckCircle2, MsRadioUnchecked as Circle, MsRocketLaunch as Rocket } from "@/components/icons";
 
 import MissionCelebration from "@/components/MissionCelebration";
 import { getMyMission, logRoutineEntry, markMissionCelebrated, uploadRoutinePhoto } from "@/lib/api/routine";

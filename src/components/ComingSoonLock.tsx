@@ -1,5 +1,7 @@
-import { Lock } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { MsLock as Lock } from "@/components/icons";
+import type { ComponentType } from "react";
+// Aceita ícone do lucide ou Material Symbol (Quadro #2279): os dois recebem size e className.
+type LucideIcon = ComponentType<{ size?: number | string; className?: string }>;
 
 /**
  * CADEADO "EM BREVE" — funcionalidade que existe no produto mas AINDA NÃO TEM DADO REAL.

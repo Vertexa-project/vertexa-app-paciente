@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Droplets, Dumbbell, Trophy, MessageSquare, Bell, AlertTriangle, TrendingUp } from "lucide-react";
+import { MsWaterDrop as Droplets, MsFitnessCenter as Dumbbell, MsTrophy as Trophy, MsChatBubble as MessageSquare, MsNotifications as Bell, MsWarning as AlertTriangle, MsTrendingUp as TrendingUp } from "@/components/icons";
 import { daysAgoLocal } from "@/lib/pendingLogic";
 
 import type { NotificationRow } from "@/lib/api/notifications";

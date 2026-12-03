@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, ChevronRight, ClipboardList } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { MsCheckCircle as CheckCircle2, MsAssignment as ClipboardList } from "@/components/icons";
 
 import { getMyPreConsulta } from "@/lib/api/preConsulta";
 import { cardTitle, homeCardState } from "@/lib/preConsulta";

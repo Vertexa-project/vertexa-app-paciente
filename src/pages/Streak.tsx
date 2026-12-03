@@ -1,4 +1,5 @@
-import { ArrowLeft, Flame, Moon, ShieldCheck, Trophy } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { MsBolt as Flame, MsBed as Moon, MsVerifiedUser as ShieldCheck, MsTrophy as Trophy } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getStreakSummary, getActivityEventsSince, getRestDays } from "@/lib/api";

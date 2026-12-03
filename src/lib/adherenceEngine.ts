@@ -60,7 +60,7 @@ export function getContextualMessage(state: Omit<AdherenceState, 'contextualMess
   if (state.level === 'risco') return 'Sua constância caiu. Que tal retomar hoje?';
   if (state.level === 'baixa') return 'Você está há alguns dias sem registrar hábitos. Vamos voltar?';
   if (state.daysSinceLastInteraction >= 3) return 'Sentimos sua falta! Hoje é um bom dia para retomar.';
-  if (state.score >= 90) return 'Você está arrasando! Continue assim. 🔥';
+  if (state.score >= 90) return 'Você está arrasando! Continue assim.';
   if (state.score >= 80) return 'Excelente adesão! Sua constância está fazendo a diferença.';
   if (state.score >= 65) return 'Você está indo bem nesta semana. Falta pouco para fechar sua meta!';
   return 'Vamos manter sua constância hoje. Cada passo conta!';
@@ -111,7 +111,7 @@ export interface AutoAction {
   type: 'reminder' | 'reinforcement' | 'alert' | 'incentive';
   title: string;
   message: string;
-  icon: string;
+  icon: string; // nome do Material Symbol (Quadro #2279); a Home desenha por AUTO_ACTION_ICON
   priority: 'low' | 'medium' | 'high';
   triggerCondition: string;
 }
@@ -125,7 +125,7 @@ export function getAutoActions(state: AdherenceState): AutoAction[] {
       type: 'alert',
       title: 'Retome sua rotina',
       message: `Você está há ${state.daysSinceLastInteraction} dias sem registrar hábitos. Sua equipe percebeu e quer te ajudar.`,
-      icon: '⚠️',
+      icon: 'warning',
       priority: 'high',
       triggerCondition: 'no_interaction_3d',
     });
@@ -137,7 +137,7 @@ export function getAutoActions(state: AdherenceState): AutoAction[] {
       type: 'reinforcement',
       title: 'Você está incrível!',
       message: 'Sua adesão está excelente. Continue assim e sua evolução será ainda mais visível.',
-      icon: '🔥',
+      icon: 'local_fire_department',
       priority: 'low',
       triggerCondition: 'high_adherence',
     });
@@ -149,7 +149,7 @@ export function getAutoActions(state: AdherenceState): AutoAction[] {
       type: 'incentive',
       title: 'Falta pouco!',
       message: 'Complete mais 2 hábitos hoje para subir seu índice de adesão.',
-      icon: '💪',
+      icon: 'bolt',
       priority: 'medium',
       triggerCondition: 'moderate_adherence',
     });
@@ -160,7 +160,7 @@ export function getAutoActions(state: AdherenceState): AutoAction[] {
     type: 'reminder',
     title: 'Foto mensal pendente',
     message: 'Envie sua foto de acompanhamento para comparar sua evolução.',
-    icon: '📸',
+    icon: 'photo_camera',
     priority: 'medium',
     triggerCondition: 'monthly_photo_due',
   });

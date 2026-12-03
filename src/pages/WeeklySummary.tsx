@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowLeft, Share2, MessageSquareText } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { MsShare as Share2, MsChatBubble as MessageSquareText } from "@/components/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";

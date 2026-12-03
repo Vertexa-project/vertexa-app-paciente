@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, FlaskConical } from "lucide-react";
+import { MsEvent as CalendarClock, MsScience as FlaskConical } from "@/components/icons";
 
 import { getMyReminders } from "@/lib/api";
 import { reminderCards } from "@/lib/reminders";

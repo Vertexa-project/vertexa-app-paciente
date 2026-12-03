@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle2, Circle, ChevronRight, Zap, Trophy, Target } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
+import { MsIcon, MsBolt as Zap, MsFlag as Trophy, MsTarget as Target, MsCheckCircle as CheckCircle2, MsRadioUnchecked as Circle } from "@/components/icons";
+import { PHASE_ICON, achievementIcon } from "@/lib/msIconMaps";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useJourney } from "@/hooks/useJourney";
@@ -9,12 +11,13 @@ import { NextMilestoneCard, JourneyShortcuts, AchievementsRow } from "@/componen
 import { tracker } from "@/lib/eventTracker";
 import BottomNav from "@/components/BottomNav";
 
-const phaseLabels: Record<string, { label: string; description: string; icon: string }> = {
-  inicio: { label: 'Início', description: 'Primeiros passos na sua jornada', icon: '🌱' },
-  constancia_inicial: { label: 'Constância inicial', description: 'Criando hábitos sólidos', icon: '🔥' },
-  acompanhamento_ativo: { label: 'Acompanhamento ativo', description: 'Em ritmo de evolução', icon: '📈' },
-  revisao_progresso: { label: 'Revisão de progresso', description: 'Avaliando conquistas', icon: '📊' },
-  manutencao: { label: 'Manutenção', description: 'Consolidando resultados', icon: '🏆' },
+// Ícones das fases: PHASE_ICON (Material Symbols, Quadro #2279), não emoji.
+const phaseLabels: Record<string, { label: string; description: string }> = {
+  inicio: { label: 'Início', description: 'Primeiros passos na sua jornada' },
+  constancia_inicial: { label: 'Constância inicial', description: 'Criando hábitos sólidos' },
+  acompanhamento_ativo: { label: 'Acompanhamento ativo', description: 'Em ritmo de evolução' },
+  revisao_progresso: { label: 'Revisão de progresso', description: 'Avaliando conquistas' },
+  manutencao: { label: 'Manutenção', description: 'Consolidando resultados' },
 };
 
 const phases = ['inicio', 'constancia_inicial', 'acompanhamento_ativo', 'revisao_progresso', 'manutencao'];
@@ -72,7 +75,7 @@ export default function Journey() {
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-card rounded-2xl p-5 shadow-card mb-5">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-2xl gradient-orange flex items-center justify-center shadow-orange">
-                  <span className="text-2xl">{phaseInfo.icon}</span>
+                  <MsIcon name={PHASE_ICON[phaseKey] ?? "eco"} filled size={26} className="text-primary-foreground" />
                 </div>
                 <div className="flex-1">
                   <p className="text-xs text-primary font-semibold uppercase tracking-wider">Fase atual · {Math.max(currentPhaseIdx, 0) + 1} de {phases.length}</p>
@@ -84,7 +87,7 @@ export default function Journey() {
                 {phases.map((p, i) => (
                   <div key={p} className="flex-1 flex flex-col items-center gap-1">
                     <div className={`h-1.5 rounded-full w-full ${i <= currentPhaseIdx ? 'gradient-orange' : 'bg-muted'}`} />
-                    <span className="text-[8px] text-muted-foreground">{phaseLabels[p].icon}</span>
+                    <MsIcon name={PHASE_ICON[p]} filled={i <= currentPhaseIdx} size={14} className={i <= currentPhaseIdx ? "text-primary" : "text-muted-foreground"} />
                   </div>
                 ))}
               </div>
@@ -98,12 +101,12 @@ export default function Journey() {
                 <p className="text-[10px] text-muted-foreground">dias seguidos</p>
               </div>
               <div className="bg-card rounded-xl p-3 text-center">
-                <Trophy size={18} className="text-warning mx-auto mb-1" />
+                <Trophy size={18} className="text-primary mx-auto mb-1" />
                 <p className="text-lg font-display font-bold text-foreground">{data?.completedCount ?? 0}</p>
                 <p className="text-[10px] text-muted-foreground">marcos atingidos</p>
               </div>
               <div className="bg-card rounded-xl p-3 text-center">
-                <Target size={18} className="text-success mx-auto mb-1" />
+                <Target size={18} className="text-primary mx-auto mb-1" />
                 <p className="text-lg font-display font-bold text-foreground">{data?.score != null ? `${data.score}%` : "—"}</p>
                 <p className="text-[10px] text-muted-foreground">índice VRI</p>
               </div>
@@ -140,7 +143,7 @@ export default function Journey() {
                       </div>
                       <div className="flex-1 bg-card rounded-xl p-3 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-lg">{cp.icon}</span>
+                          <MsIcon name={achievementIcon(cp.id)} filled={cp.completed} size={20} className={cp.completed ? "text-primary shrink-0" : "text-muted-foreground shrink-0"} />
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-foreground">{cp.title}</p>
                             <p className="text-[11px] text-muted-foreground">{cp.description}</p>

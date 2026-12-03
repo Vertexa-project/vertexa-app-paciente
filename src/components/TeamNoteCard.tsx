@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { MessageSquareText } from "lucide-react";
+import { MsChatBubble as MessageSquareText } from "@/components/icons";
 
 import { getMyWeeklyNote } from "@/lib/api";
 import { localDateKey } from "@/lib/pendingLogic";

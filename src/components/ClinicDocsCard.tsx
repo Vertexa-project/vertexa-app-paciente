@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, FileText } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { MsDescription as FileText } from "@/components/icons";
 
 import { getMyDeliveries } from "@/lib/api";
 import { unopened } from "@/lib/deliveries";

@@ -1,4 +1,5 @@
-import { ChevronRight, Flame, Trophy, Lock } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { AchievementSeal, MsBolt as Flame, MsTrophy as Trophy } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { DAY_MILESTONES, nextDayMilestone } from "@/lib/journey";
 
@@ -66,8 +67,8 @@ export function AchievementsRow({ all }: { all: AchievementTile[] }) {
       </div>
       <div className="grid grid-cols-4 gap-2">
         {tiles.map((a) => (
-          <div key={a.code} className={`rounded-xl bg-card p-2 flex flex-col items-center gap-1 ${a.unlocked ? "" : "opacity-60"}`} data-state={a.unlocked ? "unlocked" : "locked"}>
-            {a.unlocked ? <span className="text-xl">{a.icon}</span> : <Lock size={18} className="text-muted-foreground mt-0.5" />}
+          <div key={a.code} className={`rounded-xl bg-card p-2 flex flex-col items-center gap-1 ${a.unlocked ? "" : "opacity-70"}`} data-state={a.unlocked ? "unlocked" : "locked"}>
+            <AchievementSeal code={a.code} unlocked={a.unlocked} size={36} />
             <span className="text-[9px] text-muted-foreground text-center leading-tight line-clamp-2">{a.title}</span>
           </div>
         ))}

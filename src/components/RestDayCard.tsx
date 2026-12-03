@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BedDouble, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
+import { MsBed as BedDouble } from "@/components/icons";
 
 import { getRestDays, markRestDay, undoRestDay } from "@/lib/api";
 import { brtYmd, previousYmd, REST_DAY_LIMIT_PER_WEEK, restDayErrorMessage } from "@/lib/restDay";

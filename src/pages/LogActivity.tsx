@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Check, Clock, Flame, Watch, Smartphone, Loader2 } from "lucide-react";
+import { MsIcon } from "@/components/icons";
+import { activityIcon } from "@/lib/msIconMaps";
 import { useNavigate } from "react-router-dom";
 import { ACTIVITY_MODALITIES, type ActivityModality } from "@/lib/activityModalities";
 import { logActivitySession } from "@/lib/api";
@@ -77,7 +79,7 @@ export default function LogActivity() {
                     onClick={() => { setSelected(m); setStep("details"); setError(null); }}
                     className="bg-card rounded-2xl p-4 flex items-center gap-3 border border-border hover:border-primary/40 transition-all text-left shadow-card"
                   >
-                    <span className="text-2xl">{m.icon}</span>
+                    <MsIcon name={activityIcon(m.slug)} size={28} className="text-primary shrink-0" />
                     <div>
                       <p className="text-sm font-semibold text-foreground">{m.label}</p>
                       <p className="text-[10px] text-muted-foreground">~{m.calPerMin} kcal/min</p>
@@ -101,7 +103,7 @@ export default function LogActivity() {
               {/* Selected modality card */}
               <div className="bg-card rounded-2xl p-4 flex items-center gap-4 mb-6 shadow-card border border-border">
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <span className="text-2xl">{selected.icon}</span>
+                  <MsIcon name={activityIcon(selected.slug)} size={28} className="text-primary" />
                 </div>
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-foreground">{selected.label}</p>

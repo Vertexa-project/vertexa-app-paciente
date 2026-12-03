@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, Share2, Lock, Zap } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { AchievementSeal, MsShare as Share2, MsBolt as Zap, MsTrophy } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAchievements } from "@/hooks/useAchievements";
@@ -48,7 +49,7 @@ export default function Achievements() {
         {/* Resumo (real): destravadas / total + sequência atual */}
         <div className="flex items-center gap-4 mb-6 bg-card rounded-2xl p-4 shadow-card">
           <div className="w-14 h-14 rounded-2xl gradient-orange flex items-center justify-center shadow-orange">
-            <span className="text-2xl">🏆</span>
+            <MsTrophy size={24} filled className="text-primary" />
           </div>
           <div>
             <p className="text-2xl font-display font-bold text-foreground">
@@ -93,10 +94,10 @@ export default function Achievements() {
                   <ComingSoonBadge />
                 </div>
                 <div className="bg-muted rounded-xl p-4 flex items-center gap-3">
-                  <span className="text-3xl">{featured.icon}</span>
+                  <AchievementSeal code={featured.code} unlocked size={44} />
                   <div className="flex-1">
                     <p className="text-sm font-bold text-foreground">{featured.title}</p>
-                    <p className="text-[10px] text-muted-foreground">Estou evoluindo com a VERTEXA 💪</p>
+                    <p className="text-[10px] text-muted-foreground">Estou evoluindo com a VERTEXA</p>
                   </div>
                   <button
                     disabled
@@ -127,11 +128,9 @@ export default function Achievements() {
                         initial={{ opacity: 0, y: 15 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.04 }}
-                        className={`bg-card rounded-xl p-4 flex items-center gap-3 ${!a.unlocked ? "opacity-50" : ""}`}
+                        className={`bg-card rounded-xl p-4 flex items-center gap-3 ${!a.unlocked ? "opacity-70" : ""}`}
                       >
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${a.unlocked ? "bg-primary/10" : "bg-muted"}`}>
-                          {a.unlocked ? <span className="text-2xl">{a.icon}</span> : <Lock size={20} className="text-muted-foreground" />}
-                        </div>
+                        <AchievementSeal code={a.code} unlocked={a.unlocked} />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-foreground">{a.title}</p>
                           <p className="text-xs text-muted-foreground">

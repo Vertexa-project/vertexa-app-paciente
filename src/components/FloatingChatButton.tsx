@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { MessageCircle } from "lucide-react";
+import { MsChatBubble } from "@/components/icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 
@@ -49,7 +49,7 @@ export default function FloatingChatButton() {
         className="fixed z-40 right-5 bottom-[88px] flex items-center gap-2 gradient-orange rounded-full shadow-lg shadow-primary/30 active:shadow-primary/50 transition-shadow"
         style={{ padding: showLabel ? "12px 18px 12px 14px" : "14px" }}
       >
-        <MessageCircle size={22} className="text-primary-foreground shrink-0" fill="currentColor" strokeWidth={0} />
+        <MsChatBubble size={24} filled className="text-primary-foreground shrink-0" />
 
         <AnimatePresence mode="wait">
           {showLabel && (

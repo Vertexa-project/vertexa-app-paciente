@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Loader2, Pill } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { MsCheckCircle as CheckCircle2, MsPill as Pill } from "@/components/icons";
 
 import { confirmMedApplication, getMedToday } from "@/lib/api/medication";
 import { formatMg, medCard, medConfirmError } from "@/lib/medication";

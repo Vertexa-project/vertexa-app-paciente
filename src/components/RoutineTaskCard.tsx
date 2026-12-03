@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, ClipboardCheck, Loader2, MessageSquareText, Scale } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { MsPhotoCamera as Camera, MsAssignment as ClipboardCheck, MsChatBubble as MessageSquareText, MsMonitorWeight as Scale } from "@/components/icons";
 
 import { getMyRoutine, logRoutineEntry } from "@/lib/api/routine";
 import { dayMonth, ROUTINE_ACTION, routineSummary, routineTitle } from "@/lib/routineCards";

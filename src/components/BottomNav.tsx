@@ -1,13 +1,13 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Route, TrendingUp, ClipboardList, User } from "lucide-react";
+import { MsHome, MsRoute, MsTrendingUp, MsAssignment, MsPerson } from "@/components/icons";
 import { motion } from "framer-motion";
 
 const tabs = [
-  { path: "/home", icon: Home, label: "Hoje" },
-  { path: "/journey", icon: Route, label: "Jornada" },
-  { path: "/progress", icon: TrendingUp, label: "Evolução" },
-  { path: "/plan", icon: ClipboardList, label: "Plano" },
-  { path: "/profile", icon: User, label: "Perfil" },
+  { path: "/home", icon: MsHome, label: "Hoje" },
+  { path: "/journey", icon: MsRoute, label: "Jornada" },
+  { path: "/progress", icon: MsTrendingUp, label: "Evolução" },
+  { path: "/plan", icon: MsAssignment, label: "Plano" },
+  { path: "/profile", icon: MsPerson, label: "Perfil" },
 ];
 
 export default function BottomNav() {
@@ -33,7 +33,8 @@ export default function BottomNav() {
                 />
               )}
               <tab.icon
-                size={22}
+                size={24}
+                filled={active}
                 className={active ? "text-primary" : "text-muted-foreground"}
               />
               <span

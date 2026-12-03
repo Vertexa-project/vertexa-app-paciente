@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { motion, useAnimationControls } from "framer-motion";
-import { Zap } from "lucide-react";
+import { MsBolt as Zap } from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import tigre from "@/assets/mascot/tigre.webp";

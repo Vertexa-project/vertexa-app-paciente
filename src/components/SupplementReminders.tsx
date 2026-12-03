@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, Check, Pill } from "lucide-react";
+import { Check } from "lucide-react";
+import { MsNotifications as Bell, MsPill as Pill } from "@/components/icons";
 
 import { getMySupplements, getSupplementsTakenToday, toggleSupplementTaken } from "@/lib/api";
 import { localDateKey } from "@/lib/pendingLogic";
