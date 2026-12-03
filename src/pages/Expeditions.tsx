@@ -5,6 +5,7 @@ import BottomNav from "@/components/BottomNav";
 import AltitudeCard from "@/components/expeditions/AltitudeCard";
 import SubindoTab from "@/components/expeditions/SubindoTab";
 import ExploreTab from "@/components/expeditions/ExploreTab";
+import SelosTab from "@/components/conquistas/SelosTab";
 import { useExpeditionsHub } from "@/hooks/useExpeditions";
 
 const TABS = [{ key: "subindo", label: "Subindo" }, { key: "explorar", label: "Explorar" }, { key: "cordadas", label: "Cordadas" }, { key: "selos", label: "Selos" }] as const;
@@ -57,7 +58,7 @@ export default function Expeditions() {
         ) : tab === "cordadas" ? (
           <SoonNotice icon="groups" title="Cordadas" text="Subir em grupo com quem você convidar está chegando. Por enquanto, suba sozinho." />
         ) : (
-          <SoonNotice icon="award_star" title="Selos" text="Os selos de cada cume e as medalhas estão chegando." />
+          <SelosTab />
         )}
       </div>
       <BottomNav />

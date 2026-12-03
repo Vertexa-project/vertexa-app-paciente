@@ -4,13 +4,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MsIcon } from "@/components/icons";
 import MountainProfile from "@/components/expeditions/MountainProfile";
 import { useExpeditionToday, EXPEDITIONS_HUB_KEY } from "@/hooks/useExpeditions";
-import { claimExpeditionDay } from "@/lib/api";
+import { claimExpeditionDay, getMyAchievements } from "@/lib/api";
+import { EXP_ACHIEVEMENTS_KEY } from "@/hooks/useExpeditionAchievements";
+import { eventosDoClaim } from "@/lib/conquistas/servidor";
+import { rodarConquistas } from "@/lib/conquistas/rodar";
 import type { ClaimResult, ExpeditionTask } from "@/lib/api";
 import { fmtM, levelFor, progressFraction, tasksMissing } from "@/lib/expeditions";
 
 const TASK_ICON: Record<ExpeditionTask["kind"], "fitness_center" | "restaurant" | "pill"> = { workout: "fitness_center", meal: "restaurant", supplement: "pill" };
 
-function Celebration({ r, title, dayIndex, onBack }: { r: ClaimResult; title: string; dayIndex: number; onBack: () => void }) {
+function Celebration({ r, title, dayIndex, onBack, onSeals }: { r: ClaimResult; title: string; dayIndex: number; onBack: () => void; onSeals?: () => void }) {
   const to = levelFor(r.altitude_to);
   return (
     <div className="min-h-screen bg-[radial-gradient(ellipse_at_50%_25%,#3a1d10_0%,#0B0B0C_60%)] flex flex-col px-5 pt-24 pb-8" data-testid="celebration">
@@ -22,7 +25,9 @@ function Celebration({ r, title, dayIndex, onBack }: { r: ClaimResult; title: st
         <p className="text-base text-foreground/80 mt-1">{to.nextName ? `${to.nextName} está a ${fmtM(to.remaining)}.` : "Você está no Cume."}</p>
         {r.gained === 0 && <p className="text-sm text-muted-foreground mt-3" data-testid="celebration-cap">Hoje você já somou os 100 m do dia em outra expedição.</p>}
         {r.level_up && <p className="mt-4 rounded-full bg-[#34C77B]/15 text-[#34C77B] text-sm font-semibold px-4 py-1.5" data-testid="celebration-levelup">Novo nível: {r.level_to.name}</p>}
+        {(r.bonus_gained ?? 0) > 0 && <p className="mt-3 text-sm font-semibold text-[#FFB547]" data-testid="celebration-bonus">+{r.bonus_gained} m de bônus das medalhas · altitude {fmtM(r.altitude_to)}</p>}
         {r.expedition_completed && <p className="mt-3 text-sm font-semibold text-[#FFB547]">Você chegou ao cume desta expedição!</p>}
+        {(r.achievements?.length ?? 0) > 0 && onSeals && <button type="button" onClick={onSeals} data-testid="celebration-seals" className="mt-4 text-sm font-semibold text-[#5B8CFF]">Ver meus selos e medalhas</button>}
         <div className="flex-1" />
         <button type="button" onClick={onBack} className="w-full h-14 rounded-full bg-[#FE4927] text-white font-semibold mt-10">Voltar às expedições</button>
       </div>
@@ -39,11 +44,24 @@ export default function ExpeditionDay() {
   const [error, setError] = useState<string | null>(null);
   const claim = useMutation({
     mutationFn: () => claimExpeditionDay(id as string),
-    onSuccess: (r) => { setError(null); if (r.claimed) setResult(r); else setError("O servidor ainda não conta o dia de hoje como cumprido."); void qc.invalidateQueries({ queryKey: EXPEDITIONS_HUB_KEY }); void qc.invalidateQueries({ queryKey: ["expeditions", "today", id] }); },
+    onSuccess: async (r) => {
+      setError(null);
+      void qc.invalidateQueries({ queryKey: EXPEDITIONS_HUB_KEY }); void qc.invalidateQueries({ queryKey: ["expeditions", "today", id] });
+      if (!r.claimed) { setError("O servidor ainda não conta o dia de hoje como cumprido."); return; }
+      // As animações só rodam DEPOIS da resposta do servidor, na ordem dia → cume → selo → medalha (1 medalha por dia); depois vem a tela de resumo.
+      const eventos = eventosDoClaim(r, data?.date ?? new Date().toISOString().slice(0, 10));
+      if (eventos.length > 0) {
+        let jaHoje = true; // sem saber (erro de rede), não anima medalha: respeita o limite de 1 por dia
+        try { jaHoje = (await getMyAchievements())?.medal_animated_today ?? true; } catch { /* mantém o padrão seguro */ }
+        try { await rodarConquistas(eventos, { medalhaJaAnimadaHoje: jaHoje, metrosTotais: r.altitude_to }); } catch { /* animação é bônus: o resumo abaixo sempre aparece */ }
+        void qc.invalidateQueries({ queryKey: EXP_ACHIEVEMENTS_KEY });
+      }
+      setResult(r);
+    },
     onError: () => setError("Não foi possível confirmar o dia agora. Tente de novo."),
   });
 
-  if (result && data) return <Celebration r={result} title={data.title} dayIndex={data.day_index} onBack={() => navigate("/expeditions", { replace: true })} />;
+  if (result && data) return <Celebration r={result} title={data.title} dayIndex={data.day_index} onBack={() => navigate("/expeditions", { replace: true })} onSeals={() => navigate("/expeditions?aba=selos", { replace: true })} />;
   if (isLoading) return <div className="min-h-screen bg-[#0B0B0C]" data-testid="day-loading" />;
   if (isError || !data) {
     return (

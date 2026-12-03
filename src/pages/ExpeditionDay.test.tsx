@@ -1,13 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const st = vi.hoisted(() => ({ today: null as unknown, claim: vi.fn(), claimRes: null as unknown, claimThrows: false }));
+const st = vi.hoisted(() => ({ today: null as unknown, claim: vi.fn(), claimRes: null as unknown, claimThrows: false, medalToday: false, order: [] as string[], animGate: null as null | Promise<void> }));
 vi.mock("@/lib/api", () => ({
   getExpeditionToday: vi.fn(async () => st.today),
-  claimExpeditionDay: () => { st.claim(); if (st.claimThrows) return Promise.reject(new Error("x")); return Promise.resolve(st.claimRes); },
+  claimExpeditionDay: () => { st.claim(); st.order.push("claim"); if (st.claimThrows) return Promise.reject(new Error("x")); return Promise.resolve(st.claimRes); },
+  getMyAchievements: vi.fn(async () => ({ enabled: true, items: [], progress: {}, medal_animated_today: st.medalToday, altitude: null })),
+  markAchievementsSeen: vi.fn(async (k: string[]) => k),
 }));
+vi.mock("@/lib/conquistas/loader", () => ({ CONQUISTAS_BASE: "/conquistas/", carregarConquistas: () => Promise.resolve({
+  dia: async () => { st.order.push("anim:dia"); await st.animGate; return { acao: "continuar" }; }, cume: async () => { st.order.push("anim:cume"); return { acao: "continuar" }; },
+  selo: async (id: string) => { st.order.push(`anim:selo:${id}`); return { acao: "continuar" }; }, medalha: async (id: string) => { st.order.push(`anim:medalha:${id}`); return { acao: "continuar" }; },
+}) }));
 const { default: ExpeditionDay } = await import("./ExpeditionDay");
 
 const lvl = (name: string) => ({ index: 2, name, floor: 1000, next_name: "Acampamento 3", next_floor: 2000, remaining: 160 });
@@ -26,7 +32,7 @@ function renderIt() {
   return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/expeditions/e1/day"]}><Routes>
     <Route path="/expeditions/:id/day" element={<ExpeditionDay />} /><Route path="/expeditions" element={<div>LISTA</div>} /></Routes></MemoryRouter></QueryClientProvider>);
 }
-beforeEach(() => { st.today = today(); st.claim.mockClear(); st.claimRes = CLAIM; st.claimThrows = false; });
+beforeEach(() => { st.today = today(); st.claim.mockClear(); st.claimRes = CLAIM; st.claimThrows = false; st.medalToday = false; st.order = []; st.animGate = null; });
 
 describe("Tela do dia da expedição", () => {
   it("mostra título, dia, montanha, metros e a altitude", async () => {
@@ -103,5 +109,37 @@ describe("Tela do dia da expedição", () => {
     renderIt();
     expect(await screen.findByTestId("day-tasks")).toHaveTextContent("Seu plano não tem tarefas previstas");
     expect(screen.getByTestId("day-cta")).toHaveTextContent("Registre uma atividade do seu plano hoje");
+  });
+  it("E2: as animações só rodam depois da resposta do servidor, na ordem dia → cume → selo → medalha, e só então aparece o resumo com o bônus", async () => {
+    st.today = today({ fulfilled: true });
+    st.claimRes = { ...CLAIM, expedition_completed: true, bonus_gained: 100, altitude_to: 2040, achievements: [{ kind: "selo", key: "exp-natal", nivel: 0, bonus_meters: 0, conquistado_em: "2026-12-03T12:00:00Z" }],
+      events: [{ tipo: "medalha", id: "sequencia-7", nivel: 1, bonus_meters: 100 }, { tipo: "selo", id: "exp-natal", data: "2026-12-03" }, { tipo: "cume", titulo: "Expedição Natal", slug: "natal", metros: 2400, capa: null }, { tipo: "dia", dia: 7, de: 600, para: 700 }] };
+    let solta!: () => void; st.animGate = new Promise<void>((r) => { solta = r; });
+    renderIt();
+    fireEvent.click(await screen.findByTestId("day-cta"));
+    await waitFor(() => expect(st.order).toContain("anim:dia"));
+    expect(st.order[0]).toBe("claim");                                  // servidor primeiro
+    expect(screen.queryByTestId("celebration")).toBeNull();             // resumo só depois da animação
+    solta();
+    expect(await screen.findByTestId("celebration")).toBeInTheDocument();
+    expect(st.order).toEqual(["claim", "anim:dia", "anim:cume", "anim:selo:exp-natal", "anim:medalha:sequencia-7"]);
+    expect(screen.getByTestId("celebration-bonus")).toHaveTextContent("+100 m de bônus");
+    expect(screen.getByTestId("celebration-seals")).toBeInTheDocument();
+  });
+  it("E2: medalha já animada hoje (outra sessão) não anima de novo; claim repetido sem eventos não anima nada", async () => {
+    st.today = today({ fulfilled: true }); st.medalToday = true;
+    st.claimRes = { ...CLAIM, events: [{ tipo: "medalha", id: "sequencia-7", nivel: 1, bonus_meters: 100 }] };
+    renderIt();
+    fireEvent.click(await screen.findByTestId("day-cta"));
+    expect(await screen.findByTestId("celebration")).toBeInTheDocument();
+    expect(st.order).toEqual(["claim"]);
+  });
+  it("E2: servidor que não confirmou o dia (claimed=false) não anima nada", async () => {
+    st.today = today({ fulfilled: true });
+    st.claimRes = { ...CLAIM, claimed: false, events: [{ tipo: "dia", dia: 7, de: 600, para: 700 }] };
+    renderIt();
+    fireEvent.click(await screen.findByTestId("day-cta"));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(st.order).toEqual(["claim"]);
   });
 });

@@ -27,7 +27,18 @@ export interface ClaimResult {
   fulfilled: boolean; claimed: boolean; new: boolean; gained: number; altitude_from: number; altitude_to: number;
   expedition_meters_from: number; expedition_meters_to: number; goal_meters: number; level_from: ExpeditionLevelInfo; level_to: ExpeditionLevelInfo;
   level_up: boolean; expedition_completed: boolean;
+  /** E2: bônus de altitude das medalhas novas (fora do teto de 100 m/dia) */
+  bonus_gained?: number;
+  /** E2: conquistas novas, selos depois medalhas */
+  achievements?: Array<{ kind: "selo" | "medalha"; key: string; nivel: number; bonus_meters: number; conquistado_em: string }>;
+  /** E2: eventos de animação na ordem dia → cume → selo → medalha (o servidor já confirmou) */
+  events?: ClaimEvent[];
 }
+export type ClaimEvent =
+  | { tipo: "dia"; dia: number; de: number; para: number }
+  | { tipo: "cume"; titulo: string; slug: string; metros: number; capa: string | null }
+  | { tipo: "selo"; id: string; data: string }
+  | { tipo: "medalha"; id: string; nivel: number; bonus_meters: number };
 
 /** Hub: altitude, nível, subidas ativas e catálogo da clínica. `enabled=false` quando a clínica não ligou Expedições; null sem paciente. */
 export async function getExpeditionsHub(): Promise<ExpeditionsHub | null> {

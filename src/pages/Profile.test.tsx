@@ -18,6 +18,7 @@ const api = vi.hoisted(() => ({
 vi.mock("@/lib/api", () => ({
   exportMyData: vi.fn(), getMyDeletionRequest: vi.fn(async () => null), requestAccountDeletion: vi.fn(), cancelAccountDeletion: vi.fn(),
   getLatestAdherenceState: vi.fn(async () => api.snapshot),
+  getMyAchievements: vi.fn(async () => ({ enabled: true, items: [{ kind: "selo", key: "exp-natal", nivel: 0, bonus_meters: 0, conquistado_em: "2026-12-24T12:00:00Z", visto_em: null }], progress: {}, medal_animated_today: false, altitude: null })),
   getMyCareTeam: vi.fn(() => {
     if (api.hang) return new Promise<CareTeamMember[]>(() => {});
     if (api.teamThrows) return Promise.reject(new Error("boom"));
@@ -321,5 +322,14 @@ describe("Perfil / depois da desativação do profissional (WP-FRONT-2bii-B item
     expect(await screen.findByText("Dr. Colega Fica")).toBeInTheDocument();
     expect(screen.queryByText(NO_ACTIVE_LINK_TITLE)).not.toBeInTheDocument();
     expect(screen.queryByText(LINKED_NAME_UNAVAILABLE_TITLE)).not.toBeInTheDocument();
+  });
+});
+
+describe("Perfil / selos e medalhas (Expedições E2)", () => {
+  it("mostra o resumo compacto e leva ao Passaporte", async () => {
+    renderProfile();
+    expect(await screen.findByTestId("perfil-conquistas-contagem")).toHaveTextContent("1 de 23 selos · 0 de 21 medalhas");
+    fireEvent.click(screen.getByTestId("perfil-conquistas"));
+    expect(navigate).toHaveBeenCalledWith("/expeditions?aba=selos");
   });
 });

@@ -83,4 +83,6 @@ export {
 export type { UploadProgressPhotoResult, ProgressPhotoRow, ProgressPhotoWithUrl } from "./photos";
 export { getPendingSummary } from "./pending";
 export { getExpeditionsHub, joinExpedition, getExpeditionToday, claimExpeditionDay } from "./expeditions";
-export type { ExpeditionsHub, ExpeditionCatalogItem, ActiveExpedition, ExpeditionToday, ExpeditionTask, ClaimResult, ExpeditionLevelInfo } from "./expeditions";
+export { getMyAchievements, markAchievementsSeen } from "./expeditionAchievements";
+export type { MyAchievements, AchievementRow } from "./expeditionAchievements";
+export type { ExpeditionsHub, ExpeditionCatalogItem, ActiveExpedition, ExpeditionToday, ExpeditionTask, ClaimResult, ClaimEvent, ExpeditionLevelInfo } from "./expeditions";

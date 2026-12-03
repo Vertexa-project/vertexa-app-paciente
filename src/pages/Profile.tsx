@@ -17,6 +17,7 @@ import { PatientAvatar } from "@/components/avatar/PatientAvatar";
 import { ProfilePhoto } from "@/components/avatar/ProfilePhoto";
 import BottomNav from "@/components/BottomNav";
 import AccountRights from "@/components/AccountRights";
+import ConquistasResumo from "@/components/conquistas/ConquistasResumo";
 import { useOnboardingTutorialControls } from "@/components/onboarding/tutorialContext";
 import NoPrescriptionYet, {
   NO_ACTIVE_LINK_TITLE,
@@ -173,6 +174,9 @@ export default function Profile() {
             </div>
           ))}
         </motion.div>
+
+        {/* Selos e medalhas (Expedições, Quadro #2280 E2): resumo compacto + link para o Passaporte. Some em clínica sem Expedições. */}
+        <ConquistasResumo />
 
         {/* Menu */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-card rounded-2xl overflow-hidden shadow-card mb-6">
