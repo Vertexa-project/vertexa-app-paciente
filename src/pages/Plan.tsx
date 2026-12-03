@@ -4,8 +4,8 @@ import WeekWorkouts from "@/components/WeekWorkouts";
 import { WeekAdherenceCard, WeekStrip } from "@/components/SupplementWeekStrip";
 import { supplementWeek } from "@/lib/supplementWeek";
 import { weekStart } from "@/lib/weeklySummary";
-import { ArrowLeft, Check } from "lucide-react";
-import { MsSchedule as Clock, MsPill as Pill, MsLightbulb as BookOpen, MsRestaurant as UtensilsCrossed, MsFitnessCenter as Dumbbell, MsWaterDrop as Droplet, MsBedtime as Moon, MsRestaurant as Utensils, MsFavorite as Heart } from "@/components/icons";
+import { Check } from "lucide-react";
+import { MsSchedule as Clock, MsPill as Pill, MsLightbulb as BookOpen, MsRestaurant as UtensilsCrossed, MsFitnessCenter as Dumbbell, MsWaterDrop as Droplet, MsBedtime as Moon, MsRestaurant as Utensils, MsFavorite as Heart, MsArrowBack as ArrowLeft } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {

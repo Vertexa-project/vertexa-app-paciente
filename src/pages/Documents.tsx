@@ -1,6 +1,7 @@
+import { MsArrowBack as ArrowLeft } from "@/components/icons";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Download, FileText, Loader2 } from "lucide-react";
+import { Download, FileText, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import BottomNav from "@/components/BottomNav";

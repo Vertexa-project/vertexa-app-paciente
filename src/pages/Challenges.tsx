@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
-import { MsTrophy as Trophy, MsCrown as Crown, MsInfo as Info, MsVerifiedUser as ShieldCheck } from "@/components/icons";
+import { MsTrophy as Trophy, MsCrown as Crown, MsInfo as Info, MsVerifiedUser as ShieldCheck, MsArrowBack as ArrowLeft } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getClinicRanking, isInRanking, joinRanking, leaveRanking } from "@/lib/api";

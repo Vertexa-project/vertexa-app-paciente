@@ -1,5 +1,4 @@
-import { ChevronRight } from "lucide-react";
-import { AchievementSeal, MsBolt as Flame, MsTrophy as Trophy } from "@/components/icons";
+import { AchievementSeal, MsBolt as Flame, MsTrophy as Trophy, MsChevronRight as ChevronRight } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { DAY_MILESTONES, nextDayMilestone } from "@/lib/journey";
 

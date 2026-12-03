@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Check, Clock, Flame, Watch, Smartphone, Loader2 } from "lucide-react";
-import { MsIcon } from "@/components/icons";
+import { Check, Clock, Flame, Watch, Smartphone, Loader2 } from "lucide-react";
+import { MsIcon, MsArrowBack as ArrowLeft } from "@/components/icons";
 import { activityIcon } from "@/lib/msIconMaps";
 import { useNavigate } from "react-router-dom";
 import { ACTIVITY_MODALITIES, type ActivityModality } from "@/lib/activityModalities";

@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, ChevronRight } from "lucide-react";
-import { MsIcon, MsBolt as Zap, MsFlag as Trophy, MsTarget as Target, MsCheckCircle as CheckCircle2, MsRadioUnchecked as Circle } from "@/components/icons";
+import { MsIcon, MsBolt as Zap, MsFlag as Trophy, MsTarget as Target, MsCheckCircle as CheckCircle2, MsRadioUnchecked as Circle, MsArrowBack as ArrowLeft, MsChevronRight as ChevronRight } from "@/components/icons";
 import { PHASE_ICON, achievementIcon } from "@/lib/msIconMaps";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";

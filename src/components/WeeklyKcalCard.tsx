@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { MsChevronRight as ChevronRight } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import KcalBars from "@/components/KcalBars";
 import { useWeeklySummary } from "@/hooks/useWeeklySummary";

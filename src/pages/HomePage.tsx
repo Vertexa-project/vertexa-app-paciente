@@ -1,15 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
 import {
   MsIcon,
   MsNotifications as Bell, MsWaterDrop as Droplets, MsBedtime as Moon, MsFootprint as Footprints,
   MsRestaurant as UtensilsCrossed, MsFitnessCenter as Dumbbell, MsMonitorWeight as Scale, MsPhotoCamera as Camera,
   MsHelp as HelpCircle, MsWarning as AlertTriangle, MsTrendingUp as TrendingUp, MsTrendingDown as TrendingDown,
   MsBolt as Zap, MsTrophy as Trophy, MsChatBubble as MessageCircle, MsError as CircleAlert, MsPhotoCamera as ImagePlus,
-  MsTarget as Target,
-} from "@/components/icons";
+  MsTarget as Target, MsChevronRight as ChevronRight } from "@/components/icons";
 import { AUTO_ACTION_ICON } from "@/lib/msIconMaps";
 import { useQuery } from "@tanstack/react-query";
 import { dailyGoals } from "@/data/mockData";
@@ -264,7 +262,7 @@ export default function HomePage() {
             />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-display font-bold text-foreground">{meLoading ? <Skeleton className="inline-block h-6 w-3/4 max-w-[260px] align-middle rounded" /> : pickWelcomeMessage({ name: me.name })}</h1>
+            <h1 className="text-xl font-display font-bold text-foreground">{meLoading ? <Skeleton className="inline-block h-6 w-3/4 max-w-[260px] align-middle rounded" /> : (() => { const msg = pickWelcomeMessage({ name: me.name }); return msg.startsWith("Falta pouco") ? <span className="inline-flex items-start gap-1.5"><Zap size={22} filled className="text-primary shrink-0 mt-0.5" aria-hidden />{msg}</span> : msg; })()}</h1>
             {/* Frase de coaching DERIVADA do score (adherenceEngine.ts:169-177). Sem score não
                 há do que derivar: sem snapshot ela dizia "Você está arrasando! 🔥" para quem
                 nunca registrou nada. A saudação acima é real (me.name) e fica. */}

@@ -1,10 +1,7 @@
+import { MsArrowBack as ArrowLeft } from "@/components/icons";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowLeft, Send, Paperclip, Camera, Image as ImageIcon, FileText,
-  Lock, Users, AtSign, X, Check, Stethoscope, Apple, Dumbbell, Activity,
-  Shield, Loader2, AlertCircle, CornerUpLeft,
-} from "lucide-react";
+import { Send, Paperclip, Camera, Image as ImageIcon, FileText, Lock, Users, AtSign, X, Check, Stethoscope, Apple, Dumbbell, Activity, Shield, Loader2, AlertCircle, CornerUpLeft } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { tracker } from "@/lib/eventTracker";

@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
-import { AchievementSeal, MsShare as Share2, MsBolt as Zap, MsTrophy } from "@/components/icons";
+import { AchievementSeal, MsShare as Share2, MsBolt as Zap, MsTrophy, MsArrowBack as ArrowLeft } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAchievements } from "@/hooks/useAchievements";

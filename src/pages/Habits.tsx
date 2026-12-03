@@ -1,6 +1,7 @@
+import { MsArrowBack as ArrowLeft } from "@/components/icons";
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Droplets, Moon, Footprints, Smile, Plus, Check, X } from "lucide-react";
+import { Droplets, Moon, Footprints, Smile, Plus, Check, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { tracker } from "@/lib/eventTracker";

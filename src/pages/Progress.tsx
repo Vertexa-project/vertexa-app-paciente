@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, X, ArrowRight, ChevronRight } from "lucide-react";
+import { X } from "lucide-react";
 import { activityIcon } from "@/lib/msIconMaps";
-import { AchievementSeal, MsIcon, MsCompare, MsCalendarMonth as Calendar, MsImage as Image, MsTrendingDown as TrendingDown, MsTrendingUp as TrendingUp, MsBolt as Zap, MsVitalSigns as Activity, MsAdd as Plus, MsWatch as Watch, MsTrophy as Trophy } from "@/components/icons";
+import { AchievementSeal, MsIcon, MsCompare, MsCalendarMonth as Calendar, MsImage as Image, MsTrendingDown as TrendingDown, MsTrendingUp as TrendingUp, MsBolt as Zap, MsVitalSigns as Activity, MsAdd as Plus, MsWatch as Watch, MsTrophy as Trophy, MsArrowBack as ArrowLeft, MsArrowForward as ArrowRight, MsChevronRight as ChevronRight } from "@/components/icons";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { comparablePoses, dayLabel, groupByPose, POSE_LABEL, poseKey, type PoseKey } from "@/lib/photoPose";

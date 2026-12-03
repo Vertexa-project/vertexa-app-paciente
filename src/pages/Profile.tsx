@@ -1,7 +1,8 @@
+import { MsArrowBack as ArrowLeft, MsChevronRight as ChevronRight } from "@/components/icons";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 // Settings e Shield saíram junto com os itens "Configurações" e "Privacidade" (WP-APP-6 3.3).
-import { ArrowLeft, ChevronRight, Target, Stethoscope, Bell as BellIcon, FileText, LogOut, Zap, Route, PlayCircle } from "lucide-react";
+import { Target, Stethoscope, Bell as BellIcon, FileText, LogOut, Zap, Route, PlayCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/providers/auth-context";

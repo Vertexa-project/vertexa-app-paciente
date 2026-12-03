@@ -1,11 +1,7 @@
+import { MsArrowBack as ArrowLeft, MsChevronRight as ChevronRight } from "@/components/icons";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowLeft, Download, Share2, Copy,
-  Dumbbell, Trophy, Flame, TrendingUp, Camera,
-  Award, Target, Zap, ChevronRight,
-  Image as ImageIcon
-} from "lucide-react";
+import { Download, Share2, Copy, Dumbbell, Trophy, Flame, TrendingUp, Camera, Award, Target, Zap, Image as ImageIcon } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ComingSoonBadge } from "@/components/ComingSoonLock";
 import ClinicBadge from "@/components/ClinicBadge";

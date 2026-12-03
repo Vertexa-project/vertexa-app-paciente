@@ -1,6 +1,7 @@
+import { MsArrowBack as ArrowLeft } from "@/components/icons";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Send, Check, Loader2, MessageCircle } from "lucide-react";
+import { Send, Check, Loader2, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { sosCategories } from "@/data/mockData";

@@ -62,3 +62,7 @@ export const MsScience = msIcon("science");
 export const MsRocketLaunch = msIcon("rocket_launch");
 export const MsDescription = msIcon("description");
 export const MsEvent = msIcon("event");
+export const MsArrowBack = msIcon("arrow_back");
+export const MsChevronRight = msIcon("chevron_right");
+export const MsChevronLeft = msIcon("chevron_left");
+export const MsExpandMore = msIcon("expand_more");
