@@ -62,11 +62,11 @@ export function drawWeeklyCard(s: WeeklySummary, note: WeeklyNote): Promise<Blob
 export type ShareResult = "shared" | "downloaded" | "cancelled";
 
 /** Compartilha pelo sistema quando há suporte a arquivos; senão baixa a imagem. */
-export async function shareOrDownload(blob: Blob, filename: string): Promise<ShareResult> {
+export async function shareOrDownload(blob: Blob, filename: string, title = "Meu resumo da semana"): Promise<ShareResult> {
   const file = new File([blob], filename, { type: "image/png" });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] })) {
-    try { await nav.share({ files: [file], title: "Meu resumo da semana" }); return "shared"; }
+    try { await nav.share({ files: [file], title }); return "shared"; }
     catch (e) { if ((e as { name?: string }).name === "AbortError") return "cancelled"; /* cai no download */ }
   }
   const url = URL.createObjectURL(blob);
