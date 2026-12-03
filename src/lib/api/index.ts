@@ -83,6 +83,8 @@ export {
 export type { UploadProgressPhotoResult, ProgressPhotoRow, ProgressPhotoWithUrl } from "./photos";
 export { getPendingSummary } from "./pending";
 export { getExpeditionsHub, joinExpedition, getExpeditionToday, claimExpeditionDay } from "./expeditions";
+export { getMyCordadas, getCordada, createCordada, listInvitablePatients, inviteToCordada, previewCordadaInvite, respondCordadaInvite, leaveCordada, holdRope, sendCordadaIncentive, updateCommunityProfile } from "./cordadas";
+export type { MyCordadas, CordadaDetailData, CordadaMember, CordadaSummary, CordadaInviteItem, CommunityProfile, InvitablePerson, InvitePreview, MemberDay } from "./cordadas";
 export { getMyAchievements, markAchievementsSeen } from "./expeditionAchievements";
 export type { MyAchievements, AchievementRow } from "./expeditionAchievements";
 export type { ExpeditionsHub, ExpeditionCatalogItem, ActiveExpedition, CompletedExpedition, ExpeditionToday, ExpeditionTask, ClaimResult, ClaimEvent, ExpeditionLevelInfo } from "./expeditions";

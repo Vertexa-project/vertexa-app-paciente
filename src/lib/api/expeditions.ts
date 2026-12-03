@@ -19,9 +19,11 @@ export interface CompletedExpedition {
 export interface ActiveExpedition {
   participant_id: string; expedition_id: string; slug: string; title: string; cover_url: string | null; mode: "solo" | "cordada";
   day_index: number; total_days: number; days_done: number; meters: number; goal_meters: number; today_claimed: boolean;
+  /** cordada (E3): dias protegidos contam para o cume, sem metro; progress_meters = metros + dias protegidos × 100 */
+  protected_days?: number; progress_meters?: number; cordada_id?: string | null; cordada_members?: number | null;
 }
 export interface ExpeditionLevelInfo { index: number; name: string; floor: number; next_name: string | null; next_floor: number | null; remaining: number | null }
-export interface ExpeditionsHub { enabled: boolean; altitude: number; level: ExpeditionLevelInfo | null; active: ActiveExpedition[]; completed?: CompletedExpedition[]; catalog: ExpeditionCatalogItem[] }
+export interface ExpeditionsHub { enabled: boolean; altitude: number; level: ExpeditionLevelInfo | null; active: ActiveExpedition[]; completed?: CompletedExpedition[]; catalog: ExpeditionCatalogItem[]; pending_invites?: number; cordada_limits?: { min: number; max: number } }
 
 export interface ExpeditionTask { kind: "workout" | "meal" | "supplement"; id: string; title: string; detail: string; done: boolean }
 export interface ExpeditionToday {
@@ -55,13 +57,13 @@ export async function getExpeditionsHub(): Promise<ExpeditionsHub | null> {
   if (!data) return null;
   const d = data as Partial<ExpeditionsHub>;
   if (!d.enabled) return { enabled: false, altitude: 0, level: null, active: [], catalog: [] };
-  return { enabled: true, altitude: Number(d.altitude ?? 0), level: d.level ?? null, active: Array.isArray(d.active) ? d.active : [], completed: Array.isArray(d.completed) ? d.completed : [], catalog: Array.isArray(d.catalog) ? d.catalog : [] };
+  return { enabled: true, altitude: Number(d.altitude ?? 0), level: d.level ?? null, active: Array.isArray(d.active) ? d.active : [], pending_invites: Number(d.pending_invites ?? 0), cordada_limits: d.cordada_limits, completed: Array.isArray(d.completed) ? d.completed : [], catalog: Array.isArray(d.catalog) ? d.catalog : [] };
 }
 
-export async function joinExpedition(expeditionId: string, mode: "solo" = "solo"): Promise<{ participant_id: string }> {
+export async function joinExpedition(expeditionId: string, mode: "solo" | "cordada" = "solo"): Promise<{ participant_id: string; cordada_id?: string; invite_code?: string }> {
   const { data, error } = await supabase.rpc("join_expedition", { p_expedition: expeditionId, p_mode: mode });
   if (error) throw error;
-  return data as { participant_id: string };
+  return data as { participant_id: string; cordada_id?: string; invite_code?: string };
 }
 
 export async function getExpeditionToday(expeditionId: string): Promise<ExpeditionToday | null> {

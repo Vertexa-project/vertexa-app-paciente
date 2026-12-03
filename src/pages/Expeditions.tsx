@@ -5,22 +5,12 @@ import BottomNav from "@/components/BottomNav";
 import AltitudeCard from "@/components/expeditions/AltitudeCard";
 import SubindoTab from "@/components/expeditions/SubindoTab";
 import ExploreTab from "@/components/expeditions/ExploreTab";
+import CordadasTab from "@/components/cordadas/CordadasTab";
 import SelosTab from "@/components/conquistas/SelosTab";
 import { useExpeditionsHub } from "@/hooks/useExpeditions";
 
 const TABS = [{ key: "subindo", label: "Subindo" }, { key: "explorar", label: "Explorar" }, { key: "cordadas", label: "Cordadas" }, { key: "selos", label: "Selos" }] as const;
 type TabKey = (typeof TABS)[number]["key"];
-
-function SoonNotice({ icon, title, text }: { icon: "groups" | "award_star"; title: string; text: string }) {
-  return (
-    <div className="mt-10 rounded-3xl bg-[#161618] border border-white/5 p-8 text-center" data-testid="soon-notice">
-      <MsIcon name={icon} size={40} className="text-[#5B8CFF] mx-auto mb-3" />
-      <span className="inline-block text-[11px] font-bold tracking-wide uppercase rounded-full bg-white/10 px-3 py-1 text-muted-foreground mb-2">Em breve</span>
-      <p className="text-base font-display font-bold text-foreground">{title}</p>
-      <p className="text-sm text-muted-foreground mt-1">{text}</p>
-    </div>
-  );
-}
 
 export default function Expeditions() {
   const navigate = useNavigate();
@@ -37,7 +27,7 @@ export default function Expeditions() {
         <div role="tablist" aria-label="Expedições" className="grid grid-cols-4 gap-1 mt-5 p-1 rounded-2xl bg-[#161618] border border-white/5">
           {TABS.map((t) => (
             <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-              className={`h-10 rounded-xl text-sm font-medium ${tab === t.key ? "bg-white/10 text-foreground" : "text-muted-foreground"}`}>{t.label}</button>
+              className={`h-10 rounded-xl text-sm font-medium ${tab === t.key ? "bg-white/10 text-foreground" : "text-muted-foreground"}`}>{t.label}{t.key === "cordadas" && (data?.pending_invites ?? 0) > 0 && <span className="ml-1 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#FE4927] text-white text-[10px] font-bold align-middle" data-testid="invites-badge" aria-label={`${data?.pending_invites} convite(s) para você`}>{data?.pending_invites}</span>}</button>
           ))}
         </div>
 
@@ -56,7 +46,7 @@ export default function Expeditions() {
         ) : tab === "explorar" ? (
           <ExploreTab catalog={data.catalog} />
         ) : tab === "cordadas" ? (
-          <SoonNotice icon="groups" title="Cordadas" text="Subir em grupo com quem você convidar está chegando. Por enquanto, suba sozinho." />
+          <CordadasTab catalog={data.catalog} />
         ) : (
           <SelosTab />
         )}

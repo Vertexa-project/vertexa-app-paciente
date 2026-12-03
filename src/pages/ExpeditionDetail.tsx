@@ -4,27 +4,32 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MsIcon } from "@/components/icons";
 import ExpeditionCover from "@/components/expeditions/ExpeditionCover";
 import { useExpeditionsHub, EXPEDITIONS_HUB_KEY } from "@/hooks/useExpeditions";
+import { CORDADAS_KEY } from "@/hooks/useCordadas";
 import { joinExpedition } from "@/lib/api";
-import { canJoinSolo, fmtM, joinErrorMessage, modeLabel, statusBadge } from "@/lib/expeditions";
+import { canJoin, joinModes, fmtM, joinErrorMessage, modeLabel, statusBadge } from "@/lib/expeditions";
 import { localDateKey } from "@/lib/pendingLogic";
 
-function ModeSheet({ onClose, onStart, busy, error }: { onClose: () => void; onStart: () => void; busy: boolean; error: string | null }) {
+type Mode = "solo" | "cordada";
+function ModeSheet({ onClose, onStart, busy, error, modes }: { onClose: () => void; onStart: (m: Mode) => void; busy: boolean; error: string | null; modes: { solo: boolean; cordada: boolean } }) {
+  const [mode, setMode] = useState<Mode>(modes.solo ? "solo" : "cordada");
+  const opt = (m: Mode, on: boolean) => `rounded-2xl border p-4 flex items-start gap-3 w-full text-left ${mode === m ? "border-[#FE4927] bg-[#FE4927]/10" : "border-white/10"} ${on ? "" : "hidden"}`;
   return (
     <div className="fixed inset-0 z-[60] flex items-end bg-black/60" onClick={onClose} data-testid="mode-sheet-backdrop">
       <div role="dialog" aria-modal="true" aria-label="Como você quer subir?" onClick={(e) => e.stopPropagation()} className="w-full max-w-[430px] mx-auto rounded-t-3xl bg-[#161618] border-t border-white/10 p-5 pb-8">
         <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4" />
         <h2 className="text-2xl font-display font-bold text-foreground mb-4">Como você quer subir?</h2>
-        <div className="rounded-2xl border border-[#FE4927] bg-[#FE4927]/10 p-4 flex items-start gap-3">
+        <button type="button" role="radio" aria-checked={mode === "solo"} onClick={() => setMode("solo")} data-testid="mode-solo" className={opt("solo", modes.solo)}>
           <div className="w-12 h-12 rounded-xl bg-[#FE4927] flex items-center justify-center shrink-0"><MsIcon name="hiking" size={26} className="text-white" /></div>
           <div className="flex-1"><p className="font-semibold text-foreground">Subir sozinho</p><p className="text-sm text-muted-foreground">No seu ritmo. Só você e a sua equipe veem o seu dia.</p></div>
-          <span className="w-7 h-7 rounded-full bg-[#FE4927] flex items-center justify-center shrink-0"><MsIcon name="check" size={18} className="text-white" /></span>
-        </div>
-        <div className="rounded-2xl border border-white/10 p-4 mt-3 flex items-start gap-3 opacity-60" aria-disabled="true" data-testid="mode-cordada">
+          {mode === "solo" && <span className="w-7 h-7 rounded-full bg-[#FE4927] flex items-center justify-center shrink-0"><MsIcon name="check" size={18} className="text-white" /></span>}
+        </button>
+        <button type="button" role="radio" aria-checked={mode === "cordada"} onClick={() => setMode("cordada")} data-testid="mode-cordada" className={`${opt("cordada", modes.cordada)} ${modes.solo ? "mt-3" : ""}`}>
           <div className="w-12 h-12 rounded-xl bg-[#5B8CFF] flex items-center justify-center shrink-0"><MsIcon name="groups" size={26} className="text-white" /></div>
-          <div className="flex-1"><p className="font-semibold text-foreground">Subir em cordada <span className="ml-1 text-[10px] font-bold uppercase rounded-full bg-white/10 px-2 py-0.5">Em breve</span></p><p className="text-sm text-muted-foreground">De 2 a 4 pessoas da mesma clínica. Uma segura a outra.</p></div>
-        </div>
+          <div className="flex-1"><p className="font-semibold text-foreground">Subir em cordada</p><p className="text-sm text-muted-foreground">De 2 a 4 pessoas da mesma clínica. Uma segura a outra. Você cria e convida.</p></div>
+          {mode === "cordada" && <span className="w-7 h-7 rounded-full bg-[#5B8CFF] flex items-center justify-center shrink-0"><MsIcon name="check" size={18} className="text-white" /></span>}
+        </button>
         {error && <p role="alert" className="text-sm text-red-400 mt-3">{error}</p>}
-        <button type="button" disabled={busy} onClick={onStart} className="w-full h-14 rounded-full bg-[#FE4927] text-white font-semibold mt-5 disabled:opacity-60">{busy ? "Entrando…" : "Começar sozinho"}</button>
+        <button type="button" disabled={busy} onClick={() => onStart(mode)} className="w-full h-14 rounded-full bg-[#FE4927] text-white font-semibold mt-5 disabled:opacity-60">{busy ? "Entrando…" : mode === "solo" ? "Começar sozinho" : "Montar a cordada"}</button>
       </div>
     </div>
   );
@@ -38,8 +43,11 @@ export default function ExpeditionDetail() {
   const [sheet, setSheet] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const join = useMutation({
-    mutationFn: () => joinExpedition(id as string, "solo"),
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: EXPEDITIONS_HUB_KEY }); navigate(`/expeditions/${id}/day`, { replace: true }); },
+    mutationFn: (mode: Mode) => joinExpedition(id as string, mode),
+    onSuccess: async (r, mode) => {
+      await Promise.all([qc.invalidateQueries({ queryKey: EXPEDITIONS_HUB_KEY }), qc.invalidateQueries({ queryKey: CORDADAS_KEY })]);
+      navigate(mode === "cordada" && r.cordada_id ? `/expeditions/cordada/${r.cordada_id}` : `/expeditions/${id}/day`, { replace: true });
+    },
     onError: (e) => setError(joinErrorMessage(e)),
   });
   const e = data?.catalog.find((x) => x.id === id);
@@ -57,9 +65,8 @@ export default function ExpeditionDetail() {
   const badge = statusBadge(e, today);
   let cta: { label: string; disabled: boolean; onClick?: () => void };
   if (e.joined) cta = { label: "Ver o dia de hoje", disabled: false, onClick: () => navigate(`/expeditions/${e.id}/day`) };
-  else if (canJoinSolo(e)) cta = { label: e.completed_at ? "Subir de novo" : "Escolher como subir", disabled: false, onClick: () => { setError(null); setSheet(true); } };
+  else if (canJoin(e)) cta = { label: e.completed_at ? "Subir de novo" : "Escolher como subir", disabled: false, onClick: () => { setError(null); setSheet(true); } };
   else if (e.status === "em_breve") cta = { label: badge ?? "Em breve", disabled: true };
-  else if (e.mode === "cordada") cta = { label: "Disponível em cordada · em breve", disabled: true };
   else cta = { label: "Expedição encerrada", disabled: true };
 
   return (
@@ -96,7 +103,7 @@ export default function ExpeditionDetail() {
             className="w-full h-14 rounded-full bg-[#FE4927] text-white font-semibold disabled:bg-[#161618] disabled:text-muted-foreground disabled:border disabled:border-white/10">{cta.label}</button>
         </div>
       </div>
-      {sheet && <ModeSheet onClose={() => setSheet(false)} onStart={() => join.mutate()} busy={join.isPending} error={error} />}
+      {sheet && <ModeSheet onClose={() => setSheet(false)} onStart={(m) => join.mutate(m)} busy={join.isPending} error={error} modes={joinModes(e)} />}
     </div>
   );
 }

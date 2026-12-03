@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MsIcon } from "@/components/icons";
 import MountainProfile from "@/components/expeditions/MountainProfile";
-import { useExpeditionToday, EXPEDITIONS_HUB_KEY } from "@/hooks/useExpeditions";
+import { useExpeditionToday, useExpeditionsHub, EXPEDITIONS_HUB_KEY } from "@/hooks/useExpeditions";
 import { claimExpeditionDay, getMyAchievements } from "@/lib/api";
 import { EXP_ACHIEVEMENTS_KEY } from "@/hooks/useExpeditionAchievements";
 import { eventosDoClaim } from "@/lib/conquistas/servidor";
@@ -40,6 +40,8 @@ export default function ExpeditionDay() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data, isLoading, isError, refetch } = useExpeditionToday(id);
+  const hub = useExpeditionsHub();
+  const cordada = hub.data?.active.find((a) => a.expedition_id === id && a.mode === "cordada" && a.cordada_id) ?? null;
   const [result, setResult] = useState<ClaimResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const claim = useMutation({
@@ -111,6 +113,14 @@ export default function ExpeditionDay() {
           ))}
           {data.tasks.length > 0 && <p className="text-xs text-muted-foreground mt-2">Marque no seu plano; o dia vale com metade ou mais.</p>}
         </div>
+        {cordada && (
+          <button type="button" onClick={() => navigate(`/expeditions/cordada/${cordada.cordada_id}`)} data-testid="day-cordada"
+            className="w-full mt-4 rounded-2xl bg-[#161618] border border-[#5B8CFF]/40 p-4 flex items-center gap-3 text-left">
+            <MsIcon name="groups" size={26} className="text-[#5B8CFF] shrink-0" />
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">Sua cordada · {cordada.cordada_members ?? 1} {(cordada.cordada_members ?? 1) === 1 ? "pessoa" : "pessoas"}</span><span className="block text-xs text-muted-foreground">Veja quem já subiu hoje e segure a corda.</span></span>
+            <MsIcon name="chevron_right" size={22} className="text-muted-foreground shrink-0" />
+          </button>
+        )}
         {error && <p role="alert" className="text-sm text-red-400 mt-3">{error}</p>}
       </div>
       <div className="fixed left-0 right-0 bottom-0 z-40 px-5 pb-6 pt-3 bg-gradient-to-t from-[#0B0B0C] via-[#0B0B0C]/95 to-transparent">

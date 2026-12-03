@@ -108,9 +108,13 @@ export function modeLabel(mode: ExpeditionCatalogItem["mode"]): string {
   return mode === "solo" ? "solo" : mode === "cordada" ? "em cordada" : "solo ou em cordada";
 }
 
-/** Solo só nesta entrega: quem pode entrar agora. */
-export function canJoinSolo(e: ExpeditionCatalogItem): boolean {
-  return e.status === "aberta" && e.mode !== "cordada" && !e.joined;
+/** Quem pode entrar agora: aberta e ainda não subindo (solo e/ou cordada, conforme o modo da expedição). */
+export function canJoin(e: ExpeditionCatalogItem): boolean {
+  return e.status === "aberta" && !e.joined;
+}
+/** Formas de subir que a expedição aceita. */
+export function joinModes(e: ExpeditionCatalogItem): { solo: boolean; cordada: boolean } {
+  return { solo: e.mode !== "cordada", cordada: e.mode !== "solo" };
 }
 
 /** Mensagem amigável para as recusas do servidor (o `hint` vem da RPC). */
@@ -122,7 +126,7 @@ export function joinErrorMessage(err: unknown): string {
     case "NOT_OPEN": return "Essa expedição não está aberta agora.";
     case "ALREADY_JOINED": return "Você já está subindo essa expedição.";
     case "MODE_NOT_AVAILABLE":
-    case "MODE_NOT_ALLOWED": return "Por enquanto só dá para subir sozinho, e essa expedição pede cordada.";
+    case "MODE_NOT_ALLOWED": return "Essa expedição não aceita esse jeito de subir. Escolha outro.";
     default: return "Não foi possível entrar agora. Tente de novo.";
   }
 }

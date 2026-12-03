@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ExpeditionCatalogItem } from "@/lib/api/expeditions";
-import { CATALOG_FILTERS, EXP_LEVELS, canJoinSolo, filterCatalog, fmtM, groupCatalog, joinErrorMessage, levelFor, mountainPoint, nextLevelText, progressFraction, statusBadge, tasksMissing } from "./expeditions";
+import { CATALOG_FILTERS, EXP_LEVELS, canJoin, joinModes, filterCatalog, fmtM, groupCatalog, joinErrorMessage, levelFor, mountainPoint, nextLevelText, progressFraction, statusBadge, tasksMissing } from "./expeditions";
 
 const item = (o: Partial<ExpeditionCatalogItem>): ExpeditionCatalogItem => ({
   id: "x", slug: "x", title: "Expedição X", kind: "sempre", duration_days: 21, goal_meters: 2100, mode: "ambos", window_start: null, window_end: null,
@@ -59,8 +59,11 @@ describe("catálogo", () => {
     expect(statusBadge(item({ window_start: "2026-12-01" }), "2026-12-03")).toBe("Aberta");
     expect(statusBadge(item({}), "2026-12-03")).toBeNull();
   });
-  it("só entra sozinho em expedição aberta, que não seja só de cordada e que ainda não subiu", () => {
-    expect(canJoinSolo(item({}))).toBe(true); expect(canJoinSolo(item({ mode: "cordada" }))).toBe(false); expect(canJoinSolo(item({ status: "em_breve" }))).toBe(false); expect(canJoinSolo(item({ joined: true }))).toBe(false);
+  it("entra em expedição aberta que ainda não subiu (solo e/ou cordada, conforme o modo)", () => {
+    expect(canJoin(item({}))).toBe(true); expect(canJoin(item({ mode: "cordada" }))).toBe(true); expect(canJoin(item({ status: "em_breve" }))).toBe(false); expect(canJoin(item({ joined: true }))).toBe(false);
+    expect(joinModes(item({ mode: "solo" }))).toEqual({ solo: true, cordada: false });
+    expect(joinModes(item({ mode: "cordada" }))).toEqual({ solo: false, cordada: true });
+    expect(joinModes(item({ mode: "ambos" }))).toEqual({ solo: true, cordada: true });
   });
   it("recusas do servidor viram texto amigável", () => {
     expect(joinErrorMessage({ hint: "OTHER_CLINIC" })).toContain("outra clínica");

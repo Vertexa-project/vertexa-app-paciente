@@ -4,7 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const hub = vi.hoisted(() => ({ value: null as unknown, throws: false }));
-vi.mock("@/lib/api", () => ({ getExpeditionsHub: vi.fn(async () => { if (hub.throws) throw new Error("x"); return hub.value; }), getMyAchievements: vi.fn(async () => ({ enabled: true, items: [], progress: {}, medal_animated_today: false, altitude: null })), markAchievementsSeen: vi.fn(async () => []) }));
+vi.mock("@/lib/api", () => ({ getExpeditionsHub: vi.fn(async () => { if (hub.throws) throw new Error("x"); return hub.value; }), getMyAchievements: vi.fn(async () => ({ enabled: true, items: [], progress: {}, medal_animated_today: false, altitude: null })), markAchievementsSeen: vi.fn(async () => []),
+  getMyCordadas: vi.fn(async () => ({ limits: { min: 2, max: 4, weekly_protections: 1 }, profile: { nickname: "Pico Azul", avatar_key: "urso", accepts_invites: true, avatars: [] }, cordadas: [], invites: [] })) }));
 vi.mock("@/lib/conquistas/loader", () => ({ CONQUISTAS_BASE: "/conquistas/", carregarConquistas: () => new Promise(() => {}) }));
 
 const { default: Expeditions } = await import("./Expeditions");
@@ -88,14 +89,14 @@ describe("Expedições · subabas", () => {
     fireEvent.click(screen.getByRole("button", { name: "7 dias" }));
     expect(screen.getByTestId("explore-empty")).toBeInTheDocument();
   });
-  it("Cordadas mostra o aviso 'em breve'; Selos abre o Passaporte e as Medalhas (sem aviso)", async () => {
+  it("Cordadas abre o perfil e o estado vazio (sem 'em breve'); Selos abre o Passaporte e as Medalhas", async () => {
     renderIt();
     await screen.findByTestId("altitude-card");
     fireEvent.click(screen.getByRole("tab", { name: "Cordadas" }));
-    expect(screen.getByTestId("soon-notice")).toHaveTextContent("Em breve"); expect(screen.getByTestId("soon-notice")).toHaveTextContent("Cordadas");
+    expect(await screen.findByTestId("cordadas-empty")).toHaveTextContent("Ninguém sobe sozinho");
+    expect(screen.queryByTestId("soon-notice")).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "Selos" }));
     expect(await screen.findByTestId("selos-tab")).toBeInTheDocument();
-    expect(screen.queryByTestId("soon-notice")).toBeNull();
     expect(screen.getByRole("tab", { name: /Passaporte · 0\/23/ })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Medalhas · 0\/21/ })).toBeInTheDocument();
   });

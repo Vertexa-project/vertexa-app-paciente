@@ -6,7 +6,8 @@ import ExpeditionCover from "./ExpeditionCover";
 
 function ActiveCard({ a, first }: { a: ActiveExpedition; first: boolean }) {
   const navigate = useNavigate();
-  const frac = progressFraction(a.meters, a.goal_meters);
+  const progress = a.progress_meters ?? a.meters;
+  const frac = progressFraction(progress, a.goal_meters);
   return (
     <button type="button" onClick={() => navigate(`/expeditions/${a.expedition_id}/day`)} data-testid="active-card"
       className="w-full text-left rounded-3xl bg-[#161618] border border-white/5 overflow-hidden active:scale-[0.99] transition-transform">
@@ -14,7 +15,7 @@ function ActiveCard({ a, first }: { a: ActiveExpedition; first: boolean }) {
       <div className="p-4">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-base font-display font-bold text-foreground truncate">{a.title}{a.mode === "solo" && <span className="ml-2 align-middle text-[10px] font-semibold tracking-wide rounded-full bg-white/10 px-2 py-0.5 text-muted-foreground">SOLO</span>}</p>
+            <p className="text-base font-display font-bold text-foreground truncate">{a.title}{a.mode === "solo" && <span className="ml-2 align-middle text-[10px] font-semibold tracking-wide rounded-full bg-white/10 px-2 py-0.5 text-muted-foreground">SOLO</span>}{a.mode === "cordada" && <span className="ml-2 align-middle text-[10px] font-semibold tracking-wide rounded-full bg-[#5B8CFF]/20 px-2 py-0.5 text-[#5B8CFF]" data-testid="cordada-chip">CORDADA{a.cordada_members ? ` · ${a.cordada_members}` : ""}</span>}</p>
             <p className="text-xs text-muted-foreground">Dia {a.day_index} de {a.total_days}</p>
           </div>
           {a.today_claimed
@@ -22,7 +23,7 @@ function ActiveCard({ a, first }: { a: ActiveExpedition; first: boolean }) {
             : <span className="text-xs font-semibold text-[#FE4927] shrink-0">Ver o dia</span>}
         </div>
         <div className="h-1.5 rounded-full bg-white/10 mt-3 overflow-hidden"><div className="h-full rounded-full bg-[#FE4927]" style={{ width: `${Math.round(frac * 100)}%` }} /></div>
-        <p className="text-xs text-muted-foreground mt-1.5">{fmtM(a.meters)} de {fmtM(a.goal_meters)}</p>
+        <p className="text-xs text-muted-foreground mt-1.5">{fmtM(progress)} de {fmtM(a.goal_meters)}</p>
       </div>
     </button>
   );
