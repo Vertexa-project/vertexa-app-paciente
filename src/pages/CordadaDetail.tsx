@@ -10,6 +10,7 @@ import { EXPEDITIONS_HUB_KEY } from "@/hooks/useExpeditions";
 import CommunityAvatar from "@/components/cordadas/CommunityAvatar";
 import InviteSheet from "@/components/cordadas/InviteSheet";
 import Sheet from "@/components/cordadas/Sheet";
+import MuralFeed from "@/components/mural/MuralFeed";
 
 const CHIP: Record<string, string> = { subiu: "bg-[#34C77B]/15 text-[#34C77B]", protegido: "bg-[#5B8CFF]/15 text-[#5B8CFF]", nao_subiu: "bg-white/10 text-muted-foreground" };
 
@@ -104,6 +105,9 @@ export default function CordadaDetail() {
         )}
         {note && <p role="status" className="text-sm text-[#34C77B] mt-3" data-testid="cordada-note">{note}</p>}
         {error && <p role="alert" className="text-sm text-red-400 mt-3">{error}</p>}
+
+        <p className="text-[11px] tracking-[0.14em] text-muted-foreground font-semibold uppercase mt-8 mb-3">Mural da cordada</p>
+        <MuralFeed scope="cordada" cordadaId={data.cordada_id} canPost={open} placeholder="Mande um recado para a cordada…" emptyText="Ainda não há mensagens. Chame o pessoal para subir!" closedText="Cordada encerrada: o mural fica só para leitura." />
 
         {open && data.is_leader && data.pending_invites.length > 0 && (
           <div className="mt-6" data-testid="pending-invites">

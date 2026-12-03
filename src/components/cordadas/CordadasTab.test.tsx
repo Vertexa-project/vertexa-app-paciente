@@ -3,8 +3,9 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const st = vi.hoisted(() => ({ data: null as unknown, respond: vi.fn(), create: vi.fn(), update: vi.fn(), respondErr: null as unknown, createErr: null as unknown }));
+const st = vi.hoisted(() => ({ unread: { community: 0, cordadas: [] as Array<{ cordada_id: string; count: number }>, total: 0 }, data: null as unknown, respond: vi.fn(), create: vi.fn(), update: vi.fn(), respondErr: null as unknown, createErr: null as unknown }));
 vi.mock("@/lib/api", () => ({
+  getMuralUnread: vi.fn(async () => st.unread),
   getMyCordadas: vi.fn(async () => st.data),
   respondCordadaInvite: (...a: unknown[]) => { st.respond(...a); return st.respondErr ? Promise.reject(st.respondErr) : Promise.resolve({ accepted: (a[0] as boolean), cordada_id: "c9" }); },
   createCordada: (...a: unknown[]) => { st.create(...a); return st.createErr ? Promise.reject(st.createErr) : Promise.resolve({ cordada_id: "cNew", invite_code: "ABCD2345", expedition_id: "x" }); },
@@ -22,7 +23,7 @@ function renderIt(catalog = [cat({})]) {
   return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/expeditions"]}><Routes>
     <Route path="/expeditions" element={<CordadasTab catalog={catalog as never} />} /><Route path="/expeditions/cordada/:cordadaId" element={<div>CORDADA</div>} /></Routes><Where /></MemoryRouter></QueryClientProvider>);
 }
-beforeEach(() => { st.data = base; st.respond.mockClear(); st.create.mockClear(); st.update.mockClear(); st.respondErr = null; st.createErr = null; });
+beforeEach(() => { st.unread = { community: 0, cordadas: [], total: 0 }; st.data = base; st.respond.mockClear(); st.create.mockClear(); st.update.mockClear(); st.respondErr = null; st.createErr = null; });
 
 describe("Aba Cordadas", () => {
   it("mostra o perfil de comunidade (apelido, avatar, aceita convites) e o estado vazio com os limites", async () => {
@@ -102,5 +103,13 @@ describe("Aba Cordadas", () => {
     st.data = null;
     renderIt();
     expect(await screen.findByText("Não foi possível carregar as cordadas.")).toBeInTheDocument();
+  });
+  it("cada cordada mostra quantas mensagens novas tem no mural (só dentro do app)", async () => {
+    st.data = { ...base, cordadas: [{ cordada_id: "c1", status: "ativa", role: "leader", expedition: exp, members: 2, up_today: 1, my_today: "nao_subiu" }, { cordada_id: "c2", status: "ativa", role: "member", expedition: exp, members: 3, up_today: 0, my_today: null }] };
+    st.unread = { community: 0, cordadas: [{ cordada_id: "c1", count: 2 }], total: 2 };
+    renderIt();
+    const cards = await screen.findAllByTestId("cordada-card");
+    await waitFor(() => expect(within(cards[0]).getByTestId("cordada-new")).toHaveTextContent("2 mensagens novas no mural"));
+    expect(within(cards[1]).queryByTestId("cordada-new")).toBeNull();
   });
 });

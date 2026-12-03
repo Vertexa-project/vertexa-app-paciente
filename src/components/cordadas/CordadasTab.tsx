@@ -8,6 +8,7 @@ import { cordadaErrorMessage, upText } from "@/lib/cordadas";
 import { fmtM } from "@/lib/expeditions";
 import { CORDADAS_KEY, useMyCordadas } from "@/hooks/useCordadas";
 import { EXPEDITIONS_HUB_KEY } from "@/hooks/useExpeditions";
+import { useMuralUnread } from "@/hooks/useMural";
 import CommunityAvatar from "./CommunityAvatar";
 import CommunityProfileSheet from "./CommunityProfileSheet";
 import Sheet from "./Sheet";
@@ -32,7 +33,7 @@ function InviteCard({ inv, onAnswer, busy }: { inv: CordadaInviteItem; onAnswer:
   );
 }
 
-function CordadaCard({ c }: { c: CordadaSummary }) {
+function CordadaCard({ c, fresh }: { c: CordadaSummary; fresh: number }) {
   const navigate = useNavigate();
   const chip = STATUS_CHIP[c.status];
   return (
@@ -42,6 +43,7 @@ function CordadaCard({ c }: { c: CordadaSummary }) {
       <span className="min-w-0 flex-1">
         <span className="block text-base font-display font-bold text-foreground truncate">{c.expedition.title}</span>
         <span className="block text-xs text-muted-foreground">{c.members} {c.members === 1 ? "pessoa" : "pessoas"} · {c.status === "ativa" ? upText(c.up_today, c.members) + " hoje" : chip}</span>
+        {fresh > 0 && <span className="block text-xs font-semibold text-[#FE4927] mt-0.5" data-testid="cordada-new">{fresh === 1 ? "1 mensagem nova no mural" : `${fresh} mensagens novas no mural`}</span>}
       </span>
       {c.status === "ativa" && (c.my_today === "subiu" || c.my_today === "protegido"
         ? <span className="w-8 h-8 rounded-full bg-[#34C77B] flex items-center justify-center shrink-0" aria-label="Seu dia está cumprido"><MsIcon name="check" size={20} className="text-white" /></span>
@@ -83,6 +85,8 @@ export default function CordadasTab({ catalog }: { catalog: ExpeditionCatalogIte
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data, isLoading, isError, refetch } = useMyCordadas();
+  const unread = useMuralUnread();
+  const freshBy = (id: string) => unread.data?.cordadas.find((x) => x.cordada_id === id)?.count ?? 0;
   const [profileOpen, setProfileOpen] = useState(false);
   const [pickOpen, setPickOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -126,7 +130,7 @@ export default function CordadasTab({ catalog }: { catalog: ExpeditionCatalogIte
           <p className="text-sm font-semibold text-foreground">Ninguém sobe sozinho</p>
           <p className="text-xs text-muted-foreground mt-1">Monte uma cordada de {limits.min} a {limits.max} pessoas da sua clínica. Uma segura a outra no dia difícil.</p>
         </div>
-      ) : <div className="flex flex-col gap-3">{cordadas.map((c) => <CordadaCard key={c.cordada_id} c={c} />)}</div>}
+      ) : <div className="flex flex-col gap-3">{cordadas.map((c) => <CordadaCard key={c.cordada_id} c={c} fresh={freshBy(c.cordada_id)} />)}</div>}
 
       <button type="button" onClick={() => setPickOpen(true)} data-testid="create-cordada" className="mt-5 w-full h-14 rounded-full bg-[#FE4927] text-white font-semibold flex items-center justify-center gap-2"><MsIcon name="add" size={22} /> Montar uma cordada</button>
       {profileOpen && <CommunityProfileSheet profile={profile} onClose={() => setProfileOpen(false)} />}

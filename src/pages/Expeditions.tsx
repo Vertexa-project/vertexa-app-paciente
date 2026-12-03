@@ -6,10 +6,12 @@ import AltitudeCard from "@/components/expeditions/AltitudeCard";
 import SubindoTab from "@/components/expeditions/SubindoTab";
 import ExploreTab from "@/components/expeditions/ExploreTab";
 import CordadasTab from "@/components/cordadas/CordadasTab";
+import ComunidadeTab from "@/components/mural/ComunidadeTab";
 import SelosTab from "@/components/conquistas/SelosTab";
 import { useExpeditionsHub } from "@/hooks/useExpeditions";
+import { useMuralUnread } from "@/hooks/useMural";
 
-const TABS = [{ key: "subindo", label: "Subindo" }, { key: "explorar", label: "Explorar" }, { key: "cordadas", label: "Cordadas" }, { key: "selos", label: "Selos" }] as const;
+const TABS = [{ key: "subindo", label: "Subindo" }, { key: "explorar", label: "Explorar" }, { key: "cordadas", label: "Cordadas" }, { key: "comunidade", label: "Comunidade" }, { key: "selos", label: "Selos" }] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
 export default function Expeditions() {
@@ -18,16 +20,19 @@ export default function Expeditions() {
   const initial = (TABS.find((t) => t.key === params.get("aba"))?.key ?? "subindo") as TabKey;
   const [tab, setTabState] = useState<TabKey>(initial);
   const { data, isLoading, isError, refetch } = useExpeditionsHub();
+  const unread = useMuralUnread(!!data?.enabled);
+  const cordadaNew = (unread.data?.cordadas ?? []).reduce((n, c) => n + c.count, 0);
+  const badge = (n: number, testId: string, label: string) => n > 0 && <span className="absolute -top-1 right-0 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#FE4927] text-white text-[10px] font-bold" data-testid={testId} aria-label={label}>{n}</span>;
   const setTab = (k: TabKey) => { setTabState(k); setParams(k === "subindo" ? {} : { aba: k }, { replace: true }); };
 
   return (
     <div className="min-h-screen bg-[#0B0B0C] pb-40 overflow-x-hidden">
       <div className="max-w-[430px] mx-auto px-5 pt-14">
         <h1 className="text-[34px] leading-none font-display font-bold text-foreground">Expedições</h1>
-        <div role="tablist" aria-label="Expedições" className="grid grid-cols-4 gap-1 mt-5 p-1 rounded-2xl bg-[#161618] border border-white/5">
+        <div role="tablist" aria-label="Expedições" className="grid grid-cols-[1fr_1fr_1fr_1.3fr_1fr] gap-0.5 mt-5 p-1 rounded-2xl bg-[#161618] border border-white/5">
           {TABS.map((t) => (
             <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-              className={`h-10 rounded-xl text-sm font-medium ${tab === t.key ? "bg-white/10 text-foreground" : "text-muted-foreground"}`}>{t.label}{t.key === "cordadas" && (data?.pending_invites ?? 0) > 0 && <span className="ml-1 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#FE4927] text-white text-[10px] font-bold align-middle" data-testid="invites-badge" aria-label={`${data?.pending_invites} convite(s) para você`}>{data?.pending_invites}</span>}</button>
+              className={`relative h-10 rounded-xl text-[12.5px] font-medium px-0 min-w-0 whitespace-nowrap ${tab === t.key ? "bg-white/10 text-foreground" : "text-muted-foreground"}`}>{t.label}{t.key === "cordadas" && (data?.pending_invites ?? 0) > 0 && <span className="absolute -top-1 right-0 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#FE4927] text-white text-[10px] font-bold" data-testid="invites-badge" aria-label={`${data?.pending_invites} convite(s) para você`}>{data?.pending_invites}</span>}{t.key === "cordadas" && (data?.pending_invites ?? 0) === 0 && badge(cordadaNew, "cordadas-new-badge", `${cordadaNew} mensagem(ns) nova(s) nas cordadas`)}{t.key === "comunidade" && badge(unread.data?.community ?? 0, "community-new-badge", `${unread.data?.community} mensagem(ns) nova(s) na comunidade`)}</button>
           ))}
         </div>
 
@@ -47,6 +52,8 @@ export default function Expeditions() {
           <ExploreTab catalog={data.catalog} />
         ) : tab === "cordadas" ? (
           <CordadasTab catalog={data.catalog} />
+        ) : tab === "comunidade" ? (
+          <ComunidadeTab />
         ) : (
           <SelosTab />
         )}

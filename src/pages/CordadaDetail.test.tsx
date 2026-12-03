@@ -10,6 +10,8 @@ vi.mock("@/lib/api", () => ({
   sendCordadaIncentive: (...a: unknown[]) => { st.cheer(...a); return Promise.resolve({ sent: true, total_sent: 1 }); },
   leaveCordada: (...a: unknown[]) => { st.leave(...a); return Promise.resolve({ left: true }); },
   listInvitablePatients: vi.fn(async () => st.invitable),
+  listMural: vi.fn(async () => ({ items: [{ id: "m1", scope: "cordada", body: "Bora, cordada!", created_at: new Date().toISOString(), is_mine: false, author: { handle: "h", nickname: "Pico Azul", avatar_key: "raposa" }, reactions: [] }], has_more: false, next_before_at: null, next_before_id: null })),
+  postMural: vi.fn(), reactMural: vi.fn(), deleteMural: vi.fn(), reportMural: vi.fn(), markMuralRead: vi.fn(async () => ({ read: true })), getMuralUnread: vi.fn(async () => ({ community: 0, cordadas: [], total: 0 })),
   inviteToCordada: (...a: unknown[]) => { st.invite(...a); return Promise.resolve({ invite_id: "i", nickname: "Gabi Cume", avatar_key: "aguia" }); },
 }));
 const { default: CordadaDetail } = await import("./CordadaDetail");
@@ -130,5 +132,17 @@ describe("Tela da cordada", () => {
     renderIt();
     fireEvent.click(await screen.findByTestId("go-day"));
     expect(screen.getByTestId("where")).toHaveTextContent("/expeditions/e1/day");
+  });
+  it("o mural da cordada aparece na tela, com a caixa de mensagem e as mensagens só com apelido", async () => {
+    renderIt();
+    expect(await screen.findByTestId("mural-cordada")).toBeInTheDocument();
+    expect(await screen.findByTestId("mural-author")).toHaveTextContent("Pico Azul");
+    expect(screen.getByTestId("mural-composer")).toBeInTheDocument();
+  });
+  it("cordada encerrada: mural só para leitura (sem caixa de mensagem)", async () => {
+    st.data = detail({ status: "encerrada" });
+    renderIt();
+    expect(await screen.findByTestId("mural-closed")).toHaveTextContent("só para leitura");
+    expect(screen.queryByTestId("mural-composer")).toBeNull();
   });
 });

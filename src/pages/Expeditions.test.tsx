@@ -4,7 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const hub = vi.hoisted(() => ({ value: null as unknown, throws: false }));
-vi.mock("@/lib/api", () => ({ getExpeditionsHub: vi.fn(async () => { if (hub.throws) throw new Error("x"); return hub.value; }), getMyAchievements: vi.fn(async () => ({ enabled: true, items: [], progress: {}, medal_animated_today: false, altitude: null })), markAchievementsSeen: vi.fn(async () => []),
+const mural = vi.hoisted(() => ({ unread: { community: 0, cordadas: [] as Array<{ cordada_id: string; count: number }>, total: 0 } as unknown, page: { items: [] as unknown[], has_more: false, next_before_at: null, next_before_id: null } as unknown }));
+vi.mock("@/lib/api", () => ({ getMuralUnread: vi.fn(async () => mural.unread), listMural: vi.fn(async () => mural.page), markMuralRead: vi.fn(async () => ({ read: true })), getExpeditionsHub: vi.fn(async () => { if (hub.throws) throw new Error("x"); return hub.value; }), getMyAchievements: vi.fn(async () => ({ enabled: true, items: [], progress: {}, medal_animated_today: false, altitude: null })), markAchievementsSeen: vi.fn(async () => []),
   getMyCordadas: vi.fn(async () => ({ limits: { min: 2, max: 4, weekly_protections: 1 }, profile: { nickname: "Pico Azul", avatar_key: "urso", accepts_invites: true, avatars: [] }, cordadas: [], invites: [] })) }));
 vi.mock("@/lib/conquistas/loader", () => ({ CONQUISTAS_BASE: "/conquistas/", carregarConquistas: () => new Promise(() => {}) }));
 
@@ -26,7 +27,7 @@ function renderIt(path = "/expeditions") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[path]}><Expeditions /></MemoryRouter></QueryClientProvider>);
 }
-beforeEach(() => { hub.value = HUB; hub.throws = false; });
+beforeEach(() => { hub.value = HUB; hub.throws = false; mural.unread = { community: 0, cordadas: [], total: 0 }; mural.page = { items: [], has_more: false, next_before_at: null, next_before_id: null }; });
 
 describe("Expedições · aba Subindo", () => {
   it("mostra a altitude, o nível e quanto falta para o próximo acampamento", async () => {
@@ -64,10 +65,29 @@ describe("Expedições · aba Subindo", () => {
 });
 
 describe("Expedições · subabas", () => {
-  it("as 4 subabas existem", async () => {
+  it("as 5 subabas existem (Comunidade entre Cordadas e Selos)", async () => {
     renderIt();
     await screen.findByTestId("altitude-card");
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Subindo", "Explorar", "Cordadas", "Selos"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Subindo", "Explorar", "Cordadas", "Comunidade", "Selos"]);
+  });
+  it("contador de novas mensagens: na aba Comunidade e, somado, na aba Cordadas (só dentro do app)", async () => {
+    mural.unread = { community: 3, cordadas: [{ cordada_id: "c1", count: 2 }, { cordada_id: "c2", count: 1 }], total: 6 };
+    renderIt();
+    expect(await screen.findByTestId("community-new-badge")).toHaveTextContent("3");
+    expect(screen.getByTestId("cordadas-new-badge")).toHaveTextContent("3");
+  });
+  it("sem mensagem nova não aparece contador", async () => {
+    renderIt();
+    await screen.findByTestId("altitude-card");
+    expect(screen.queryByTestId("community-new-badge")).toBeNull();
+    expect(screen.queryByTestId("cordadas-new-badge")).toBeNull();
+  });
+  it("Comunidade abre o mural da clínica, com a caixa de mensagem e as mensagens só com apelido", async () => {
+    mural.page = { items: [{ id: "m1", scope: "comunidade", body: "Subi hoje!", created_at: new Date().toISOString(), is_mine: false, author: { handle: "h1", nickname: "Pico Verde", avatar_key: "urso" }, reactions: [{ kind: "forca", count: 1, mine: false }, { kind: "aplauso", count: 0, mine: false }, { kind: "coracao", count: 0, mine: false }] }], has_more: false, next_before_at: null, next_before_id: null };
+    renderIt("/expeditions?aba=comunidade");
+    expect(await screen.findByTestId("mural-comunidade")).toBeInTheDocument();
+    expect(await screen.findByTestId("mural-author")).toHaveTextContent("Pico Verde");
+    expect(screen.getByTestId("mural-input")).toBeInTheDocument();
   });
   it("Explorar: destaque, próximas temporadas e sempre disponíveis", async () => {
     renderIt("/expeditions?aba=explorar");
