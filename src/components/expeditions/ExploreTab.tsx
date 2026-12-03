@@ -1,0 +1,59 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import type { ExpeditionCatalogItem } from "@/lib/api";
+import { CATALOG_FILTERS, filterCatalog, groupCatalog, modeLabel, statusBadge, type CatalogFilter } from "@/lib/expeditions";
+import { localDateKey } from "@/lib/pendingLogic";
+import ExpeditionCover from "./ExpeditionCover";
+
+function MiniCard({ e, onOpen }: { e: ExpeditionCatalogItem; onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} data-testid="catalog-card" className="w-[168px] shrink-0 text-left">
+      <ExpeditionCover slug={e.slug} src={e.cover_url} className="w-full h-24 rounded-2xl" />
+      <p className="text-sm font-semibold text-foreground mt-2 truncate">{e.title.replace(/^Expedição /, "")}</p>
+      <p className="text-xs text-muted-foreground truncate">{e.season_label ?? `${e.duration_days} dias · ${modeLabel(e.mode)}`}</p>
+    </button>
+  );
+}
+
+export default function ExploreTab({ catalog }: { catalog: ExpeditionCatalogItem[] }) {
+  const navigate = useNavigate();
+  const [filter, setFilter] = useState<CatalogFilter>("todas");
+  const today = localDateKey(new Date());
+  const { featured, upcoming, always } = groupCatalog(filterCatalog(catalog, filter));
+  const open = (e: ExpeditionCatalogItem) => navigate(`/expeditions/${e.id}`);
+  const nothing = !featured && upcoming.length === 0 && always.length === 0;
+  return (
+    <div className="pt-4">
+      <div className="flex gap-2 overflow-x-auto -mx-5 px-5 pb-1 [scrollbar-width:none]" role="group" aria-label="Filtrar expedições">
+        {CATALOG_FILTERS.map((f) => (
+          <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}
+            className={`shrink-0 h-9 px-4 rounded-full text-sm font-medium border ${filter === f.key ? "bg-white text-black border-white" : "bg-[#161618] text-foreground border-white/10"}`}>{f.label}</button>
+        ))}
+      </div>
+      {nothing && <p className="text-sm text-muted-foreground text-center py-10" data-testid="explore-empty">Nenhuma expedição neste filtro.</p>}
+      {featured && (
+        <button type="button" onClick={() => open(featured)} data-testid="featured-card" className="relative block w-full mt-4 rounded-3xl overflow-hidden text-left">
+          <ExpeditionCover slug={featured.slug} src={featured.cover_url} eager className="w-full h-52" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+          {statusBadge(featured, today) && <span className="absolute top-3 left-3 rounded-full bg-[#FE4927] text-white text-[11px] font-bold px-3 py-1 uppercase tracking-wide">{statusBadge(featured, today)}</span>}
+          <div className="absolute left-4 right-4 bottom-4">
+            <p className="text-xl font-display font-bold text-white">{featured.title}</p>
+            <p className="text-xs text-white/80">{featured.season_label ?? `${featured.duration_days} dias`} · {modeLabel(featured.mode)}{featured.climbing > 0 ? ` · ${featured.climbing} ${featured.climbing === 1 ? "inscrito" : "inscritos"}` : ""}</p>
+          </div>
+        </button>
+      )}
+      {upcoming.length > 0 && (
+        <section className="mt-6" data-testid="upcoming">
+          <p className="text-[11px] tracking-[0.14em] text-muted-foreground font-semibold uppercase mb-3">Próximas temporadas</p>
+          <div className="flex gap-3 overflow-x-auto -mx-5 px-5 pb-1 [scrollbar-width:none]">{upcoming.map((e) => <MiniCard key={e.id} e={e} onOpen={() => open(e)} />)}</div>
+        </section>
+      )}
+      {always.length > 0 && (
+        <section className="mt-6" data-testid="always">
+          <p className="text-[11px] tracking-[0.14em] text-muted-foreground font-semibold uppercase mb-3">Sempre disponíveis</p>
+          <div className="flex gap-3 overflow-x-auto -mx-5 px-5 pb-1 [scrollbar-width:none]">{always.map((e) => <MiniCard key={e.id} e={e} onOpen={() => open(e)} />)}</div>
+        </section>
+      )}
+    </div>
+  );
+}

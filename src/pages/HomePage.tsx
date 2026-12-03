@@ -1,3 +1,4 @@
+import ExpeditionEntryCard from "@/components/expeditions/ExpeditionEntryCard";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -281,6 +282,7 @@ export default function HomePage() {
         <MascotCard />
         <TeamNoteCard />
         <RoutineMissionCards />
+        <ExpeditionEntryCard />
 
         {/* Status badge + journey phase */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="flex items-center gap-2 mb-5">

@@ -1,0 +1,58 @@
+// Expedições (Quadro #2280, E1): leitura e escrita só por RPC SECURITY DEFINER; o servidor decide o dia cumprido e os metros.
+import { supabase } from "@/lib/supabase";
+
+export type ExpeditionKind = "temporada" | "sempre" | "clinica" | "coletiva";
+export type ExpeditionMode = "solo" | "cordada" | "ambos";
+export type ExpeditionStatus = "aberta" | "em_breve" | "encerrada";
+
+export interface ExpeditionCatalogItem {
+  id: string; slug: string; title: string; kind: ExpeditionKind; duration_days: number; goal_meters: number; mode: ExpeditionMode;
+  window_start: string | null; window_end: string | null; season_label: string | null; description: string | null; cover_url: string | null;
+  from_clinic: boolean; status: ExpeditionStatus; joined: boolean; climbing: number;
+}
+export interface ActiveExpedition {
+  participant_id: string; expedition_id: string; slug: string; title: string; cover_url: string | null; mode: "solo" | "cordada";
+  day_index: number; total_days: number; days_done: number; meters: number; goal_meters: number; today_claimed: boolean;
+}
+export interface ExpeditionLevelInfo { index: number; name: string; floor: number; next_name: string | null; next_floor: number | null; remaining: number | null }
+export interface ExpeditionsHub { enabled: boolean; altitude: number; level: ExpeditionLevelInfo | null; active: ActiveExpedition[]; catalog: ExpeditionCatalogItem[] }
+
+export interface ExpeditionTask { kind: "workout" | "meal" | "supplement"; id: string; title: string; detail: string; done: boolean }
+export interface ExpeditionToday {
+  expedition_id: string; title: string; slug: string; cover_url: string | null; participant_id: string; date: string; day_index: number; total_days: number;
+  goal_meters: number; meters: number; day_meters: number; tasks: ExpeditionTask[]; planned: number; done_count: number; fallback_rule: boolean;
+  fulfilled: boolean; claimed: boolean; altitude: number; level: ExpeditionLevelInfo;
+}
+export interface ClaimResult {
+  fulfilled: boolean; claimed: boolean; new: boolean; gained: number; altitude_from: number; altitude_to: number;
+  expedition_meters_from: number; expedition_meters_to: number; goal_meters: number; level_from: ExpeditionLevelInfo; level_to: ExpeditionLevelInfo;
+  level_up: boolean; expedition_completed: boolean;
+}
+
+/** Hub: altitude, nível, subidas ativas e catálogo da clínica. `enabled=false` quando a clínica não ligou Expedições; null sem paciente. */
+export async function getExpeditionsHub(): Promise<ExpeditionsHub | null> {
+  const { data, error } = await supabase.rpc("my_expeditions_hub");
+  if (error) throw error;
+  if (!data) return null;
+  const d = data as Partial<ExpeditionsHub>;
+  if (!d.enabled) return { enabled: false, altitude: 0, level: null, active: [], catalog: [] };
+  return { enabled: true, altitude: Number(d.altitude ?? 0), level: d.level ?? null, active: Array.isArray(d.active) ? d.active : [], catalog: Array.isArray(d.catalog) ? d.catalog : [] };
+}
+
+export async function joinExpedition(expeditionId: string, mode: "solo" = "solo"): Promise<{ participant_id: string }> {
+  const { data, error } = await supabase.rpc("join_expedition", { p_expedition: expeditionId, p_mode: mode });
+  if (error) throw error;
+  return data as { participant_id: string };
+}
+
+export async function getExpeditionToday(expeditionId: string): Promise<ExpeditionToday | null> {
+  const { data, error } = await supabase.rpc("expedition_today", { p_expedition: expeditionId });
+  if (error) throw error;
+  return (data as ExpeditionToday | null) ?? null;
+}
+
+export async function claimExpeditionDay(expeditionId: string): Promise<ClaimResult> {
+  const { data, error } = await supabase.rpc("claim_expedition_day", { p_expedition: expeditionId });
+  if (error) throw error;
+  return data as ClaimResult;
+}

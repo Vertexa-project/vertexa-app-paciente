@@ -9,6 +9,7 @@ import { startedOnLabel } from "@/lib/journey";
 import { NextMilestoneCard, JourneyShortcuts, AchievementsRow } from "@/components/JourneyExtras";
 import { tracker } from "@/lib/eventTracker";
 import BottomNav from "@/components/BottomNav";
+import ExpeditionEntryCard from "@/components/expeditions/ExpeditionEntryCard";
 
 // Ícones das fases: PHASE_ICON (Material Symbols, Quadro #2279), não emoji.
 const phaseLabels: Record<string, { label: string; description: string }> = {
@@ -111,6 +112,7 @@ export default function Journey() {
               </div>
             </motion.div>
 
+            <ExpeditionEntryCard />
             <NextMilestoneCard dayNumber={data?.dayNumber ?? 0} />
             <JourneyShortcuts streak={data?.streak ?? 0} />
             <AchievementsRow all={allAchievements} />

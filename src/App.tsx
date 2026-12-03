@@ -1,3 +1,4 @@
+import { Suspense, lazy } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router-dom";
 import { queryClient } from "@/lib/queryClient";
@@ -31,6 +32,12 @@ import TeamChat from "./pages/TeamChat";
 import ShareStory from "./pages/ShareStory";
 import LogActivity from "./pages/LogActivity";
 import NotFound from "./pages/NotFound";
+
+// Expedições (Quadro #2280): telas em pedaço separado para não pesar a abertura do app.
+const Expeditions = lazy(() => import("./pages/Expeditions"));
+const ExpeditionDetail = lazy(() => import("./pages/ExpeditionDetail"));
+const ExpeditionDay = lazy(() => import("./pages/ExpeditionDay"));
+const lazyPage = (node: JSX.Element) => <Suspense fallback={<div className="min-h-screen bg-background" />}>{node}</Suspense>;
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -68,6 +75,9 @@ const App = () => (
               <Route path="/documents" element={<Documents />} />
               <Route path="/pre-consulta" element={<PreConsulta />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/expeditions" element={lazyPage(<Expeditions />)} />
+              <Route path="/expeditions/:id" element={lazyPage(<ExpeditionDetail />)} />
+              <Route path="/expeditions/:id/day" element={lazyPage(<ExpeditionDay />)} />
             </Route>
 
             <Route path="*" element={<NotFound />} />

@@ -1,0 +1,112 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+const hub = vi.hoisted(() => ({ value: null as unknown, throws: false }));
+vi.mock("@/lib/api", () => ({ getExpeditionsHub: vi.fn(async () => { if (hub.throws) throw new Error("x"); return hub.value; }) }));
+
+const { default: Expeditions } = await import("./Expeditions");
+
+const cat = (o: Record<string, unknown>) => ({ id: "x", slug: "natal", title: "Expedição Natal", kind: "temporada", duration_days: 24, goal_meters: 2400, mode: "ambos", window_start: "2026-12-01", window_end: "2026-12-24",
+  season_label: "1 a 24/12", description: null, cover_url: null, from_clinic: false, status: "aberta", joined: false, climbing: 46, ...o });
+const HUB = {
+  enabled: true, altitude: 1840, level: { index: 2, name: "Acampamento 2", floor: 1000, next_name: "Acampamento 3", next_floor: 2000, remaining: 160 },
+  active: [
+    { participant_id: "p1", expedition_id: "e1", slug: "natal", title: "Expedição Natal", cover_url: null, mode: "solo", day_index: 7, total_days: 24, days_done: 7, meters: 700, goal_meters: 2400, today_claimed: false },
+    { participant_id: "p2", expedition_id: "e2", slug: "habito-21", title: "Hábito 21", cover_url: null, mode: "solo", day_index: 12, total_days: 21, days_done: 12, meters: 1200, goal_meters: 2100, today_claimed: true },
+  ],
+  catalog: [cat({ id: "e1", joined: true }), cat({ id: "e3", slug: "ano-novo", title: "Expedição Ano Novo", status: "em_breve", window_start: "2027-01-01", season_label: "jan · 21 dias" }),
+    cat({ id: "e4", slug: "primeira-trilha", title: "Primeira Trilha", kind: "sempre", duration_days: 7, mode: "solo", window_start: null, season_label: "7 dias · solo" }),
+    cat({ id: "e5", slug: "trilha-clinica", title: "Trilha da Clínica", kind: "clinica", from_clinic: true, status: "aberta" })],
+};
+function renderIt(path = "/expeditions") {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[path]}><Expeditions /></MemoryRouter></QueryClientProvider>);
+}
+beforeEach(() => { hub.value = HUB; hub.throws = false; });
+
+describe("Expedições · aba Subindo", () => {
+  it("mostra a altitude, o nível e quanto falta para o próximo acampamento", async () => {
+    renderIt();
+    expect(await screen.findByTestId("altitude-value")).toHaveTextContent("1.840 m");
+    expect(screen.getByTestId("altitude-card")).toHaveTextContent("Acampamento 2");
+    expect(screen.getByTestId("altitude-next")).toHaveTextContent("160 m para o Acampamento 3");
+  });
+  it("lista as subidas ativas com dia, metros e a marca de dia cumprido", async () => {
+    renderIt();
+    const cards = await screen.findAllByTestId("active-card");
+    expect(screen.getByTestId("active-heading")).toHaveTextContent("Suas subidas · 2 ativas");
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveTextContent("Dia 7 de 24"); expect(cards[0]).toHaveTextContent("700 m de 2.400 m"); expect(cards[0]).toHaveTextContent("Ver o dia");
+    expect(within(cards[1]).getByLabelText("Dia cumprido")).toBeInTheDocument();
+  });
+  it("botão fixo 'Subir hoje · +100 m' quando há dia pendente", async () => {
+    renderIt();
+    expect(await screen.findByRole("button", { name: /Subir hoje · \+100 m/ })).toBeInTheDocument();
+  });
+  it("tudo cumprido: avisa para voltar amanhã", async () => {
+    hub.value = { ...HUB, active: [HUB.active[1]] };
+    renderIt();
+    expect(await screen.findByTestId("all-done")).toHaveTextContent("volte amanhã");
+  });
+  it("sem subida ativa: estado vazio e botão para escolher", async () => {
+    hub.value = { ...HUB, active: [], altitude: 0, level: null };
+    renderIt();
+    expect(await screen.findByTestId("active-empty")).toBeInTheDocument();
+    expect(screen.getByTestId("altitude-value")).toHaveTextContent("0 m");
+    expect(screen.getByTestId("altitude-next")).toHaveTextContent("300 m para o Acampamento 1");
+    fireEvent.click(screen.getByRole("button", { name: "Escolher uma expedição" }));
+    expect(await screen.findByTestId("featured-card")).toBeInTheDocument();
+  });
+});
+
+describe("Expedições · subabas", () => {
+  it("as 4 subabas existem", async () => {
+    renderIt();
+    await screen.findByTestId("altitude-card");
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Subindo", "Explorar", "Cordadas", "Selos"]);
+  });
+  it("Explorar: destaque, próximas temporadas e sempre disponíveis", async () => {
+    renderIt("/expeditions?aba=explorar");
+    expect(await screen.findByTestId("featured-card")).toHaveTextContent("Expedição Natal");
+    expect(within(screen.getByTestId("upcoming")).getByText("Ano Novo")).toBeInTheDocument();
+    expect(within(screen.getByTestId("always")).getByText("Primeira Trilha")).toBeInTheDocument();
+  });
+  it("Explorar: filtro 'Da clínica' mostra só a da clínica", async () => {
+    renderIt("/expeditions?aba=explorar");
+    await screen.findByTestId("featured-card");
+    fireEvent.click(screen.getByRole("button", { name: "Da clínica" }));
+    expect(screen.getByTestId("featured-card")).toHaveTextContent("Trilha da Clínica");
+    expect(screen.queryByTestId("always")).toBeNull();
+  });
+  it("Explorar: filtro sem resultado avisa", async () => {
+    hub.value = { ...HUB, catalog: [cat({ id: "z", kind: "sempre", window_start: null, status: "aberta", duration_days: 30 })] };
+    renderIt("/expeditions?aba=explorar");
+    await screen.findByRole("button", { name: "7 dias" });
+    fireEvent.click(screen.getByRole("button", { name: "7 dias" }));
+    expect(screen.getByTestId("explore-empty")).toBeInTheDocument();
+  });
+  it("Cordadas e Selos mostram o aviso 'em breve'", async () => {
+    renderIt();
+    await screen.findByTestId("altitude-card");
+    fireEvent.click(screen.getByRole("tab", { name: "Cordadas" }));
+    expect(screen.getByTestId("soon-notice")).toHaveTextContent("Em breve"); expect(screen.getByTestId("soon-notice")).toHaveTextContent("Cordadas");
+    fireEvent.click(screen.getByRole("tab", { name: "Selos" }));
+    expect(screen.getByTestId("soon-notice")).toHaveTextContent("Selos");
+  });
+});
+
+describe("Expedições · estados", () => {
+  it("clínica sem Expedições ligada: aviso e volta para a Hoje", async () => {
+    hub.value = { enabled: false, altitude: 0, level: null, active: [], catalog: [] };
+    renderIt();
+    expect(await screen.findByTestId("exp-off")).toHaveTextContent("ainda não estão ativas");
+  });
+  it("erro de rede: mensagem e 'Tentar de novo'", async () => {
+    hub.throws = true;
+    renderIt();
+    expect(await screen.findByText("Não foi possível carregar as expedições.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+  });
+});

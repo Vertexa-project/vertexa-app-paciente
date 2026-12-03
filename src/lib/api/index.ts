@@ -82,3 +82,5 @@ export {
 } from "./photos";
 export type { UploadProgressPhotoResult, ProgressPhotoRow, ProgressPhotoWithUrl } from "./photos";
 export { getPendingSummary } from "./pending";
+export { getExpeditionsHub, joinExpedition, getExpeditionToday, claimExpeditionDay } from "./expeditions";
+export type { ExpeditionsHub, ExpeditionCatalogItem, ActiveExpedition, ExpeditionToday, ExpeditionTask, ClaimResult, ExpeditionLevelInfo } from "./expeditions";

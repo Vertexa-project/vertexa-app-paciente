@@ -47,6 +47,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 vi.mock("@/components/RoutineMissionCards", () => ({ default: () => null })); // A4+A5: tem teste próprio
+vi.mock("@/components/expeditions/ExpeditionEntryCard", () => ({ default: () => null })); // Expedições (Quadro #2280): tem teste próprio
 vi.mock("@/hooks/useMe", () => ({
   useMe: () => ({
     me: {
