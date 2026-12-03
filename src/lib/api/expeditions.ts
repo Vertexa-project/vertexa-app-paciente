@@ -77,3 +77,11 @@ export async function claimExpeditionDay(expeditionId: string): Promise<ClaimRes
   if (error) throw error;
   return data as ClaimResult;
 }
+
+/** Meta coletiva do Cume Coletivo (Entrega 5): metros somados da CLÍNICA no mês, só agregado (nenhum nome). `enabled=false` quando a clínica não ligou Expedições. */
+export interface CollectiveGoal { enabled: boolean; goal?: number; meters?: number; contributors?: number; reached?: boolean; remaining?: number; my_meters?: number; month_start?: string; month_end?: string }
+export async function getCollectiveGoal(): Promise<CollectiveGoal | null> {
+  const { data, error } = await supabase.rpc("my_collective_goal");
+  if (error) throw error;
+  return (data as CollectiveGoal | null) ?? null;
+}

@@ -82,11 +82,11 @@ export {
 } from "./photos";
 export type { UploadProgressPhotoResult, ProgressPhotoRow, ProgressPhotoWithUrl } from "./photos";
 export { getPendingSummary } from "./pending";
-export { getExpeditionsHub, joinExpedition, getExpeditionToday, claimExpeditionDay } from "./expeditions";
+export { getExpeditionsHub, joinExpedition, getExpeditionToday, claimExpeditionDay, getCollectiveGoal } from "./expeditions";
 export { getMyCordadas, getCordada, createCordada, listInvitablePatients, inviteToCordada, previewCordadaInvite, respondCordadaInvite, leaveCordada, holdRope, sendCordadaIncentive, updateCommunityProfile } from "./cordadas";
 export type { MyCordadas, CordadaDetailData, CordadaMember, CordadaSummary, CordadaInviteItem, CommunityProfile, InvitablePerson, InvitePreview, MemberDay } from "./cordadas";
 export { listMural, postMural, reactMural, deleteMural, reportMural, getMuralUnread, markMuralRead } from "./mural";
 export type { MuralItem, MuralPage, MuralCursor, MuralUnread, MuralScope, MuralReaction, ReactionKind, ReportReason } from "./mural";
 export { getMyAchievements, markAchievementsSeen } from "./expeditionAchievements";
 export type { MyAchievements, AchievementRow } from "./expeditionAchievements";
-export type { ExpeditionsHub, ExpeditionCatalogItem, ActiveExpedition, CompletedExpedition, ExpeditionToday, ExpeditionTask, ClaimResult, ClaimEvent, ExpeditionLevelInfo } from "./expeditions";
+export type { ExpeditionsHub, ExpeditionCatalogItem, ActiveExpedition, CompletedExpedition, ExpeditionToday, ExpeditionTask, ClaimResult, ClaimEvent, ExpeditionLevelInfo, CollectiveGoal } from "./expeditions";

@@ -3,9 +3,9 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const hub = vi.hoisted(() => ({ value: null as unknown, throws: false }));
+const hub = vi.hoisted(() => ({ value: null as unknown, throws: false, collective: null as unknown }));
 const mural = vi.hoisted(() => ({ unread: { community: 0, cordadas: [] as Array<{ cordada_id: string; count: number }>, total: 0 } as unknown, page: { items: [] as unknown[], has_more: false, next_before_at: null, next_before_id: null } as unknown }));
-vi.mock("@/lib/api", () => ({ getMuralUnread: vi.fn(async () => mural.unread), listMural: vi.fn(async () => mural.page), markMuralRead: vi.fn(async () => ({ read: true })), getExpeditionsHub: vi.fn(async () => { if (hub.throws) throw new Error("x"); return hub.value; }), getMyAchievements: vi.fn(async () => ({ enabled: true, items: [], progress: {}, medal_animated_today: false, altitude: null })), markAchievementsSeen: vi.fn(async () => []),
+vi.mock("@/lib/api", () => ({ getMuralUnread: vi.fn(async () => mural.unread), listMural: vi.fn(async () => mural.page), markMuralRead: vi.fn(async () => ({ read: true })), getExpeditionsHub: vi.fn(async () => { if (hub.throws) throw new Error("x"); return hub.value; }), getCollectiveGoal: vi.fn(async () => hub.collective), getMyAchievements: vi.fn(async () => ({ enabled: true, items: [], progress: {}, medal_animated_today: false, altitude: null })), markAchievementsSeen: vi.fn(async () => []),
   getMyCordadas: vi.fn(async () => ({ limits: { min: 2, max: 4, weekly_protections: 1 }, profile: { nickname: "Pico Azul", avatar_key: "urso", accepts_invites: true, avatars: [] }, cordadas: [], invites: [] })) }));
 vi.mock("@/lib/conquistas/loader", () => ({ CONQUISTAS_BASE: "/conquistas/", carregarConquistas: () => new Promise(() => {}) }));
 
@@ -27,7 +27,7 @@ function renderIt(path = "/expeditions") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[path]}><Expeditions /></MemoryRouter></QueryClientProvider>);
 }
-beforeEach(() => { hub.value = HUB; hub.throws = false; mural.unread = { community: 0, cordadas: [], total: 0 }; mural.page = { items: [], has_more: false, next_before_at: null, next_before_id: null }; });
+beforeEach(() => { hub.value = HUB; hub.throws = false; hub.collective = null; mural.unread = { community: 0, cordadas: [], total: 0 }; mural.page = { items: [], has_more: false, next_before_at: null, next_before_id: null }; });
 
 describe("Expedições · aba Subindo", () => {
   it("mostra a altitude, o nível e quanto falta para o próximo acampamento", async () => {
@@ -101,6 +101,46 @@ describe("Expedições · subabas", () => {
     fireEvent.click(screen.getByRole("button", { name: "Da clínica" }));
     expect(screen.getByTestId("featured-card")).toHaveTextContent("Trilha da Clínica");
     expect(screen.queryByTestId("always")).toBeNull();
+  });
+  it("Explorar: a expedição criada pela clínica aparece com capa, datas e modo (e a etiqueta «Da sua clínica»)", async () => {
+    hub.value = { ...HUB, catalog: [cat({ id: "k1", slug: "verao-da-clinica-ab12cd", title: "Verão da Clínica", kind: "clinica", from_clinic: true, status: "em_breve", window_start: "2026-12-10", window_end: "2026-12-30",
+      season_label: "10/12 a 30/12 · 21 dias", mode: "cordada", goal_meters: 2100, cover_url: "https://x.supabase.co/storage/v1/object/public/expedition-covers/c1/verao.webp", climbing: 0 })] };
+    renderIt("/expeditions?aba=explorar");
+    const card = await screen.findByTestId("catalog-card");
+    expect(card).toHaveTextContent("Verão da Clínica"); expect(card).toHaveTextContent("10/12 a 30/12 · 21 dias"); expect(within(card).getByTestId("exp-goal")).toHaveTextContent("2.100 m até o cume");
+    expect(within(card).getByTestId("from-clinic")).toHaveTextContent("Da sua clínica");
+    expect(card.querySelector("img")).toHaveAttribute("src", "https://x.supabase.co/storage/v1/object/public/expedition-covers/c1/verao.webp");
+  });
+  it("Explorar: a expedição da clínica aberta vira o destaque, com capa, datas, modo e a etiqueta", async () => {
+    hub.value = { ...HUB, catalog: [cat({ id: "k2", slug: "trilha-x", title: "Trilha X", kind: "clinica", from_clinic: true, status: "aberta", season_label: "01/12 a 21/12 · 21 dias", mode: "ambos", cover_url: "/expeditions/verao.webp" })] };
+    renderIt("/expeditions?aba=explorar");
+    const f = await screen.findByTestId("featured-card");
+    expect(f).toHaveTextContent("Trilha X"); expect(f).toHaveTextContent("01/12 a 21/12 · 21 dias · solo ou em cordada"); expect(within(f).getByTestId("from-clinic")).toBeInTheDocument();
+    expect(f.querySelector("img")).toHaveAttribute("src", "/expeditions/verao.webp");
+  });
+  it("Explorar: meta coletiva da clínica (Cume Coletivo) com barra e só agregado; some quando não está ligada ou não há Cume Coletivo", async () => {
+    const withCume = { ...HUB, catalog: [...HUB.catalog, cat({ id: "cc", slug: "cume-coletivo", title: "Cume Coletivo", kind: "coletiva", mode: "cordada", goal_meters: 8848, window_start: null, season_label: null })] };
+    hub.value = withCume; hub.collective = { enabled: true, goal: 8848, meters: 2212, contributors: 4, reached: false, remaining: 6636, my_meters: 300 };
+    const { unmount } = renderIt("/expeditions?aba=explorar");
+    const card = await screen.findByTestId("collective-card");
+    expect(within(card).getByTestId("collective-meters")).toHaveTextContent("2.212 m de 8.848 m neste mês");
+    expect(within(card).getByTestId("collective-note")).toHaveTextContent("4 pessoas já subiram · faltam 6.636 m · você: 300 m");
+    expect(within(card).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2212");
+    unmount();
+    hub.collective = { enabled: true, goal: 8848, meters: 9000, contributors: 1, reached: true, remaining: 0, my_meters: 100 };
+    const r2 = renderIt("/expeditions?aba=explorar");
+    expect(await screen.findByTestId("collective-note")).toHaveTextContent("A clínica chegou ao cume! Quem contribuiu ganhou o selo Cume Coletivo.");
+    r2.unmount();
+    hub.collective = { enabled: false };
+    const r3 = renderIt("/expeditions?aba=explorar");
+    await screen.findByTestId("featured-card");
+    expect(screen.queryByTestId("collective-card")).toBeNull();
+    r3.unmount();
+    hub.collective = { enabled: true, goal: 8848, meters: 10, contributors: 1, reached: false, remaining: 8838, my_meters: 0 };
+    hub.value = HUB;
+    renderIt("/expeditions?aba=explorar");
+    await screen.findByTestId("featured-card");
+    expect(screen.queryByTestId("collective-card")).toBeNull();
   });
   it("Explorar: filtro sem resultado avisa", async () => {
     hub.value = { ...HUB, catalog: [cat({ id: "z", kind: "sempre", window_start: null, status: "aberta", duration_days: 30 })] };
