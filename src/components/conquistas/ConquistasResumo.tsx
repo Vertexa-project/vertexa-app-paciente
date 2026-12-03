@@ -17,9 +17,14 @@ export default function ConquistasResumo() {
       <MsIcon name="award_star" size={20} className="text-primary shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block text-sm text-foreground">Selos e medalhas</span>
-        <span className="block text-xs text-muted-foreground truncate" data-testid="perfil-conquistas-contagem">
-          {r.selosGanhos === 0 && r.medalhasGanhas === 0 ? "Cumpra um dia do plano em uma expedição para ganhar o primeiro" : `${r.selosGanhos} de ${r.selosTotal} selos · ${r.medalhasGanhas} de ${r.medalhasTotal} medalhas`}
+        <span className="block text-xs text-muted-foreground" data-testid="perfil-conquistas-contagem">
+          {`${r.selosGanhos} de ${r.selosTotal} selos · ${r.medalhasGanhas} de ${r.medalhasTotal} medalhas`}
         </span>
+        {r.selosGanhos === 0 && r.medalhasGanhas === 0 && (
+          <span className="block text-xs text-muted-foreground" data-testid="perfil-conquistas-convite">
+            Chegue ao cume da sua primeira expedição para ganhar o primeiro selo.
+          </span>
+        )}
       </span>
       {r.ultimosSelos.length > 0 && (
         <span className="flex -space-x-2 shrink-0" aria-hidden="true">

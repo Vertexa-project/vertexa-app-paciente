@@ -20,9 +20,9 @@ describe("Selos no Perfil", () => {
     fireEvent.click(screen.getByTestId("perfil-conquistas"));
     expect(st.navigate).toHaveBeenCalledWith("/expeditions?aba=selos");
   });
-  it("sem nada conquistado, convida a cumprir o primeiro dia; sem Expedições na clínica, não aparece", async () => {
+  it("sem nada conquistado, mostra 0 de 23 e convida a chegar ao primeiro cume; sem Expedições na clínica, não aparece", async () => {
     st.ach = { enabled: true, items: [], progress: {}, medal_animated_today: false, altitude: null };
-    const a = renderIt(); expect(await screen.findByTestId("perfil-conquistas-contagem")).toHaveTextContent("Cumpra um dia do plano"); a.unmount();
+    const a = renderIt(); expect(await screen.findByTestId("perfil-conquistas-contagem")).toHaveTextContent("0 de 23 selos · 0 de 21 medalhas"); expect(screen.getByTestId("perfil-conquistas-convite")).toHaveTextContent("primeira expedição"); a.unmount();
     st.ach = { enabled: false, items: [], progress: {}, medal_animated_today: false, altitude: null };
     const { container } = renderIt(); await new Promise((r) => setTimeout(r, 20));
     expect(container.querySelector('[data-testid="perfil-conquistas"]')).toBeNull();
