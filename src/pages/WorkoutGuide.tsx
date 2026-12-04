@@ -19,6 +19,7 @@ import ExerciseThumb from "@/components/ExerciseThumb";
 import NoPrescriptionYet, { NO_WORKOUT_PLAN_TITLE, NO_WORKOUT_PLAN_MESSAGE } from "@/components/NoPrescriptionYet";
 import ComingSoonLock, { ComingSoonBadge } from "@/components/ComingSoonLock";
 import { warmupCountLabel } from "@/lib/workoutStats";
+import { muscleLabel } from "@/lib/muscleVolume";
 
 /** Motivo do cadeado da análise por vídeo. Honesto: falta a análise de verdade, não é bug. */
 const ANALYSIS_LOCK_REASON =
@@ -723,7 +724,7 @@ export default function WorkoutGuide() {
             </div>
             <div className="flex-1">
               <h2 className="text-lg font-bold text-foreground">{currentExercise.name}</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">{currentExercise.muscleGroups.join(", ")}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{currentExercise.muscleGroups.map(muscleLabel).join(", ")}</p>
               {/* Analysis badge */}
               {hasAnalysis && (
                 <button

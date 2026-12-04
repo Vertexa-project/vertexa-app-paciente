@@ -43,7 +43,7 @@ describe("MuscleVolumeCard (app, 'Músculos trabalhados')", () => {
     api.fail = false; api.map = base({ previous: period({ muscles: CANONICAL_MUSCLES.map((k) => row(k, k === "chest" ? 5 : 0)) }), current: period({ unclassified_sets: 5 }) });
     renderIt();
     expect(await screen.findByTestId("mm-delta-chest")).toHaveTextContent("3 a mais que o anterior");
-    expect(screen.getByTestId("mm-unclassified")).toHaveTextContent("não classificado: 5 séries");
+    expect(screen.getByTestId("mm-unclassified")).toHaveTextContent("Não classificado: 5 séries");
   });
   it("mobilidade por região separada da força", async () => {
     api.fail = false; api.map = base({ current: period({ has_strength: false, sets_total: 0, source: "nenhuma", muscles: CANONICAL_MUSCLES.map((k) => row(k)), mobility: { sessions: 2, minutes: 30, has_data: true, regions: [{ region: "quadril", sessions: 2, minutes: 25 }] } }) });
