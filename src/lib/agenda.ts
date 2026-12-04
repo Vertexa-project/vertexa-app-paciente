@@ -65,6 +65,8 @@ export function groupSlotsByDay(slots: AgendaSlot[]): { day: string; slots: Agen
 
 export function statusText(a: Pick<MyAppointment, "status" | "patient_confirmed_at" | "canceled_by">): { label: string; tone: "ok" | "wait" | "off" } {
   if (a.status === "desmarcado") return { label: a.canceled_by === "paciente" ? "Cancelada por você" : "Cancelada pela clínica", tone: "off" };
+  if (a.patient_confirmed_at && a.status === "pendente")
+    return { label: "Presença confirmada · aguardando a clínica", tone: "wait" };
   if (a.patient_confirmed_at) return { label: "Presença confirmada", tone: "ok" };
   if (a.status === "pendente") return { label: "Aguardando a clínica confirmar", tone: "wait" };
   return { label: "Confirmada pela clínica", tone: "ok" };

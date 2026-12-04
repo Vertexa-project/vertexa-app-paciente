@@ -19,6 +19,7 @@ describe("agenda do paciente (regras puras)", () => {
     expect(statusText({ status: "pendente", patient_confirmed_at: null, canceled_by: null }).label).toBe("Aguardando a clínica confirmar");
     expect(statusText({ status: "confirmado", patient_confirmed_at: null, canceled_by: null }).label).toBe("Confirmada pela clínica");
     expect(statusText({ status: "confirmado", patient_confirmed_at: "2026-12-05T10:00:00Z", canceled_by: null }).label).toBe("Presença confirmada");
+    expect(statusText({ status: "pendente", patient_confirmed_at: "2026-12-05T10:00:00Z", canceled_by: null }).label).toBe("Presença confirmada · aguardando a clínica");
     expect(statusText({ status: "desmarcado", patient_confirmed_at: null, canceled_by: "paciente" }).label).toBe("Cancelada por você");
     expect(statusText({ status: "desmarcado", patient_confirmed_at: null, canceled_by: "equipe" }).label).toBe("Cancelada pela clínica");
   });
