@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
   completions: [] as unknown[],
   nutrition: null as unknown,
   register: vi.fn(async () => undefined),
+  simulate: vi.fn(async () => ({ has_plan: false })),
   optionToday: {} as Record<string, number>,
   done: new Set<string>(),
 }));
@@ -26,6 +27,7 @@ vi.mock("@/lib/api", () => ({
   getWorkoutCompletionsSince: vi.fn(async () => api.completions),
   toggleSupplementTaken: vi.fn(),
   getMyWorkoutPlan: vi.fn(async () => api.workouts),
+  getMyNutritionSimulation: api.simulate,
 }));
 
 const { default: Plan } = await import("./Plan");
@@ -153,6 +155,25 @@ describe("Meu Plano / Treino — 'feito' na semana (PDF do Ernâni, tela 20)", (
 
 const MEAL = { id: "m1", time: "09:00", name: "Café da manhã", items: ["Leite 200 mL"], calories: 325, done: false,
   options: [{ items: ["Pão integral 2 fatias", "Ovos 2"], calories: 330 }, { items: ["Tapioca 40 g"], calories: 310 }] };
+
+describe("Plano › Alimentar — Simular meu dia (Quadro #2055, Entrega 4)", () => {
+  it("com plano, o botão 'Simular meu dia' abre a simulação (uma chamada, escolha vazia); sem plano o botão não existe", async () => {
+    api.nutrition = null;
+    const { unmount } = renderPlan();
+    await screen.findAllByText(/ainda não/i);
+    expect(screen.queryByTestId("open-day-simulator")).not.toBeInTheDocument();
+    unmount();
+    api.nutrition = { title: "Plano", status: "active", meals: [MEAL] };
+    api.simulate.mockClear();
+    renderPlan();
+    const btn = await screen.findByTestId("open-day-simulator");
+    expect(btn).toHaveTextContent("Simular meu dia");
+    expect(api.simulate).not.toHaveBeenCalled();           // a conta só roda quando a folha abre
+    fireEvent.click(btn);
+    expect(await screen.findByText("Você ainda não tem plano alimentar para simular.")).toBeInTheDocument();
+    expect(api.simulate).toHaveBeenCalledWith({ options: {}, optional: [] });
+  });
+});
 
 describe("Plano › Alimentar — opções de troca (tela 19 do PDF do Ernâni)", () => {
   it("sem alternativas cadastradas não mostra 'Ver opções'", async () => {

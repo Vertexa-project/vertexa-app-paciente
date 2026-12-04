@@ -26,6 +26,7 @@ import { reminderLabel } from "@/lib/supplementReminders";
 import { localDateKey } from "@/lib/pendingLogic";
 import BottomNav from "@/components/BottomNav";
 import MealOptionsSheet from "@/components/MealOptionsSheet";
+import DaySimulatorSheet from "@/components/DaySimulatorSheet";
 import { allOptions, type MealOption } from "@/lib/mealOptions";
 import NoPrescriptionYet, {
   NO_MEAL_PLAN_TITLE,
@@ -131,6 +132,7 @@ export default function Plan() {
   const optionsKey = ["mealOptionsToday", todayKey];
   const { data: optionToday = {} } = useQuery({ queryKey: optionsKey, queryFn: getMealOptionsToday, enabled: usingRealMeals });
   const [optionsMealId, setOptionsMealId] = useState<string | null>(null);
+  const [simOpen, setSimOpen] = useState(false);
   const optionMutation = useMutation({
     mutationFn: ({ mealId, optionIndex }: { mealId: string; optionIndex: number }) => registerMealOption({ mealId, optionIndex }),
     onSuccess: (_d, { mealId }) => {
@@ -292,6 +294,10 @@ export default function Plan() {
                       <span className="text-sm font-semibold text-foreground">{planTitle}</span>
                     </div>
                   )}
+                  <button type="button" onClick={() => setSimOpen(true)} data-testid="open-day-simulator"
+                    className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary">
+                    <Utensils size={18} /> Simular meu dia
+                  </button>
                   {meals.map((meal) => {
                     const isDone = doneToday?.has(meal.id) ?? false;
                     return (
@@ -337,6 +343,7 @@ export default function Plan() {
                   })}
                 </>
               )}
+              {usingRealMeals ? <DaySimulatorSheet open={simOpen} onOpenChange={setSimOpen} /> : null}
               {meals.filter((m) => m.id === optionsMealId).map((m) => (
                 <MealOptionsSheet
                   key={m.id}
