@@ -74,11 +74,11 @@ export default function TrainingWeekCard() {
 
       <ul className="mt-3 grid grid-cols-7 gap-1" aria-label="Calendário da semana" data-testid="tw-calendar">
         {week.days.map((d) => (
-          <li key={d.date} aria-label={dayAria(d)} data-state={d.state} className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1.5 text-center ${STATE_CLASS[d.state]} ${d.is_today ? "ring-2 ring-primary" : ""}`}>
+          <li key={d.date} aria-label={dayAria(d)} data-state={d.state} className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0 py-1.5 text-center ${STATE_CLASS[d.state]} ${d.is_today ? "ring-2 ring-primary" : ""}`}>
             <span className="text-[10px] font-medium uppercase">{WEEKDAY_SHORT[d.dow - 1]}</span>
             <span className="text-xs font-bold">{dayBR(d.date).slice(0, 2)}</span>
             <MsIcon name={STATE_ICON[d.state]} size={18} filled={d.state === "realizado"} />
-            <span className="w-full break-words text-[9px] leading-tight">{STATE_LABEL[d.state]}</span>
+            <span className="w-full whitespace-pre-line text-[9px] leading-tight tracking-tight [overflow-wrap:normal] [word-break:keep-all]">{STATE_LABEL[d.state].replace(" ", "\n")}</span>
           </li>
         ))}
       </ul>
