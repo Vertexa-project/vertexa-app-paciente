@@ -99,6 +99,7 @@ export default function WorkoutGuide() {
 
   // Execution state
   const [exerciseIndex, setExerciseIndex] = useState(0);
+  const [showExerciseList, setShowExerciseList] = useState(false);
   const [setIndex, setSetIndex] = useState(0);
   const [completedSets, setCompletedSets] = useState<Record<string, boolean[]>>({});
   const [isResting, setIsResting] = useState(false);
@@ -699,9 +700,9 @@ export default function WorkoutGuide() {
             <button onClick={() => { setScreen("detail"); setIsResting(false); if (timerRef.current) clearInterval(timerRef.current); }} className="w-9 h-9 rounded-full bg-card flex items-center justify-center">
               <X size={18} className="text-foreground" />
             </button>
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-primary font-medium">Estatísticas</span>
-              <span className="text-xs text-muted-foreground">Lista de exercícios</span>
+            <div className="flex items-center gap-1" role="tablist" aria-label="Visão do treino">
+              <button type="button" role="tab" aria-selected={!showExerciseList} onClick={() => setShowExerciseList(false)} className={`min-h-[36px] px-2 text-xs font-medium ${!showExerciseList ? "text-primary" : "text-muted-foreground"}`}>Estatísticas</button>
+              <button type="button" role="tab" aria-selected={showExerciseList} onClick={() => setShowExerciseList(true)} className={`min-h-[36px] px-2 text-xs font-medium ${showExerciseList ? "text-primary" : "text-muted-foreground"}`}>Lista de exercícios</button>
             </div>
           </div>
 
@@ -716,6 +717,25 @@ export default function WorkoutGuide() {
           </div>
         </div>
 
+        {showExerciseList && selectedWorkout ? (
+        <div className="flex-1 max-w-[430px] w-full mx-auto px-5 overflow-y-auto pb-4">
+          <ol className="space-y-2" aria-label="Exercícios do treino">
+            {selectedWorkout.exercises.map((ex, i) => (
+              <li key={ex.id}>
+                <div aria-current={i === exerciseIndex ? "step" : undefined} className={`w-full bg-card rounded-xl p-3 flex items-center gap-3 ${i === exerciseIndex ? "ring-2 ring-primary" : ""} ${i < exerciseIndex ? "opacity-60" : ""}`}>
+                  <div className="w-12 h-12 rounded-lg bg-white overflow-hidden flex-shrink-0">
+                    <ExerciseThumb key={ex.id} src={ex.gifUrl} alt={ex.name} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">{i + 1}. {ex.name}</p>
+                    <p className="text-xs text-muted-foreground">{ex.sets.length} séries • {ex.muscleGroups.map(muscleLabel).join(", ")}</p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        ) : (
         <div className="flex-1 max-w-[430px] w-full mx-auto px-5 overflow-y-auto pb-4">
           {/* Exercise info */}
           <div className="flex items-start gap-3 mb-5">
@@ -838,6 +858,7 @@ export default function WorkoutGuide() {
             </div>
           )}
         </div>
+        )}
 
         {/* ── FAB: Analyze execution ── */}
         <motion.button
