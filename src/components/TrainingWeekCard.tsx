@@ -72,7 +72,7 @@ export default function TrainingWeekCard() {
         <Block icon="self_improvement" title="Mobilidade" main={mobilityText(week.mobility)} sub={mobilitySub(week.mobility)} pct={week.mobility.pct} testId="tw-mobility" />
       </div>
 
-      <ul className="mt-3 grid grid-cols-7 gap-1" aria-label="Calendário da semana" data-testid="tw-calendar">
+      <ul className="mt-3 grid grid-cols-7 gap-0.5" aria-label="Calendário da semana" data-testid="tw-calendar">
         {week.days.map((d) => (
           <li key={d.date} aria-label={dayAria(d)} data-state={d.state} className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0 py-1.5 text-center ${STATE_CLASS[d.state]} ${d.is_today ? "ring-2 ring-primary" : ""}`}>
             <span className="text-[10px] font-medium uppercase">{WEEKDAY_SHORT[d.dow - 1]}</span>

@@ -47,7 +47,7 @@ describe("TrainingWeekCard (app, 'Minha semana')", () => {
     renderIt();
     await screen.findByTestId("tw-calendar");
     expect(screen.getAllByRole("listitem").map((i) => i.getAttribute("data-state"))).toEqual(["realizado", "parcial", "planejado", "sem_registro", "descanso", "planejado", "planejado"]);
-    for (const t of ["Feito", "Parcial", "Previsto", "Sem registro", "Descanso"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+    for (const t of ["Feito", "Parcial", "Previsto", "Sem registro", "Folga"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
     expect(screen.getByTestId("tw-calendar").querySelectorAll("svg[data-ms-icon]")).toHaveLength(7);
   });
   it("cobertura em palavras simples e aviso de que não registrar não é não treinar", async () => {
