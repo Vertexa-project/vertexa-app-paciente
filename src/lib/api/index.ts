@@ -92,4 +92,4 @@ export type { MyAchievements, AchievementRow } from "./expeditionAchievements";
 export type { ExpeditionsHub, ExpeditionCatalogItem, ActiveExpedition, CompletedExpedition, ExpeditionToday, ExpeditionTask, ClaimResult, ClaimEvent, ExpeditionLevelInfo, CollectiveGoal } from "./expeditions";
 export { logMobilitySession, getMyMobilityWeek, listMobilityExercises } from "./mobility";
 export type { LogMobilityInput, LogMobilityResult, MobilityExerciseOption } from "./mobility";
-export { getMyTrainingWeek } from "./trainingWeek";
+export { getMyTrainingWeek, getMyMuscleMap } from "./trainingWeek";

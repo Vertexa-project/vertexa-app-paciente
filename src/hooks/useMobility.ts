@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMyMobilityWeek, listMobilityExercises, logMobilitySession } from "@/lib/api";
 import type { LogMobilityInput } from "@/lib/api";
-import { TRAINING_WEEK_ROOT } from "@/hooks/useTrainingWeek";
+import { MUSCLE_MAP_ROOT, TRAINING_WEEK_ROOT } from "@/hooks/useTrainingWeek";
 
 export const MOBILITY_WEEK_KEY = ["mobility", "week"] as const;
 
@@ -22,6 +22,7 @@ export function useLogMobility() {
     onSuccess: (r) => {
       qc.setQueryData(MOBILITY_WEEK_KEY, r.week);
       void qc.invalidateQueries({ queryKey: TRAINING_WEEK_ROOT }); // a semana de treinamento também conta a mobilidade
+      void qc.invalidateQueries({ queryKey: MUSCLE_MAP_ROOT }); // e o mapa muscular separa a mobilidade por região
     },
   });
 }

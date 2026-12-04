@@ -13,6 +13,7 @@ import BottomNav from "@/components/BottomNav";
 import WorkoutList from "@/components/WorkoutList";
 import MobilityWeekCard from "@/components/MobilityWeekCard";
 import TrainingWeekCard from "@/components/TrainingWeekCard";
+import MuscleVolumeCard from "@/components/MuscleVolumeCard";
 import { MsIcon } from "@/components/icons";
 import ExerciseThumb from "@/components/ExerciseThumb";
 import NoPrescriptionYet, { NO_WORKOUT_PLAN_TITLE, NO_WORKOUT_PLAN_MESSAGE } from "@/components/NoPrescriptionYet";
@@ -346,6 +347,7 @@ export default function WorkoutGuide() {
           )}
           <div className="mt-5"><TrainingWeekCard /></div>
           <div className="mt-3"><MobilityWeekCard /></div>
+          <div className="mt-3"><MuscleVolumeCard /></div>
         </div>
         <BottomNav />
       </div>
