@@ -12,6 +12,7 @@ import { tracker } from "@/lib/eventTracker";
 import BottomNav from "@/components/BottomNav";
 import WorkoutList from "@/components/WorkoutList";
 import MobilityWeekCard from "@/components/MobilityWeekCard";
+import TrainingWeekCard from "@/components/TrainingWeekCard";
 import { MsIcon } from "@/components/icons";
 import ExerciseThumb from "@/components/ExerciseThumb";
 import NoPrescriptionYet, { NO_WORKOUT_PLAN_TITLE, NO_WORKOUT_PLAN_MESSAGE } from "@/components/NoPrescriptionYet";
@@ -343,7 +344,8 @@ export default function WorkoutGuide() {
           <WorkoutList schedule={schedule} todayId={todayId} onOpen={openDetail} />
           </>
           )}
-          <div className="mt-5"><MobilityWeekCard /></div>
+          <div className="mt-5"><TrainingWeekCard /></div>
+          <div className="mt-3"><MobilityWeekCard /></div>
         </div>
         <BottomNav />
       </div>

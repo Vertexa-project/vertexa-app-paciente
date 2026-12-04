@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMyMobilityWeek, listMobilityExercises, logMobilitySession } from "@/lib/api";
 import type { LogMobilityInput } from "@/lib/api";
+import { TRAINING_WEEK_ROOT } from "@/hooks/useTrainingWeek";
 
 export const MOBILITY_WEEK_KEY = ["mobility", "week"] as const;
 
@@ -18,6 +19,9 @@ export function useLogMobility() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (i: LogMobilityInput) => logMobilitySession(i),
-    onSuccess: (r) => qc.setQueryData(MOBILITY_WEEK_KEY, r.week),
+    onSuccess: (r) => {
+      qc.setQueryData(MOBILITY_WEEK_KEY, r.week);
+      void qc.invalidateQueries({ queryKey: TRAINING_WEEK_ROOT }); // a semana de treinamento também conta a mobilidade
+    },
   });
 }

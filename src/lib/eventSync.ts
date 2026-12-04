@@ -102,6 +102,7 @@ async function handleEvent(event: AppEvent): Promise<void> {
   ) {
     // A recuperação já foi escrita pelo trigger no INSERT do evento acima; só repintar o body map.
     void queryClient.invalidateQueries({ queryKey: ["recovery"] });
+    void queryClient.invalidateQueries({ queryKey: ["training", "week"] }); // Minha semana: o treino concluído entra no calendário
   }
 
   await updateAdherence();
