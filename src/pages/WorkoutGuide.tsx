@@ -11,6 +11,8 @@ import { getMyWorkoutPlan } from "@/lib/api";
 import { tracker } from "@/lib/eventTracker";
 import BottomNav from "@/components/BottomNav";
 import WorkoutList from "@/components/WorkoutList";
+import MobilityWeekCard from "@/components/MobilityWeekCard";
+import { MsIcon } from "@/components/icons";
 import ExerciseThumb from "@/components/ExerciseThumb";
 import NoPrescriptionYet, { NO_WORKOUT_PLAN_TITLE, NO_WORKOUT_PLAN_MESSAGE } from "@/components/NoPrescriptionYet";
 import ComingSoonLock, { ComingSoonBadge } from "@/components/ComingSoonLock";
@@ -341,6 +343,7 @@ export default function WorkoutGuide() {
           <WorkoutList schedule={schedule} todayId={todayId} onOpen={openDetail} />
           </>
           )}
+          <div className="mt-5"><MobilityWeekCard /></div>
         </div>
         <BottomNav />
       </div>
@@ -654,6 +657,14 @@ export default function WorkoutGuide() {
           <p className="text-[11px] text-muted-foreground mb-6 px-4 leading-relaxed">
             Boa! A preparação melhora a qualidade da execução e reduz o risco de lesões.
           </p>
+
+          <button
+            onClick={() => navigate("/mobility?context=aquecimento")}
+            className="w-full mb-3 py-3 rounded-xl border border-border bg-card text-sm font-semibold text-foreground flex items-center justify-center gap-2"
+          >
+            <MsIcon name="self_improvement" size={18} className="text-primary" />
+            Registrar mobilidade do aquecimento
+          </button>
 
           <motion.button
             whileTap={{ scale: 0.97 }}
@@ -1195,6 +1206,14 @@ export default function WorkoutGuide() {
               <p className="text-[10px] text-muted-foreground">kcal</p>
             </div>
           </div>
+
+          <button
+            onClick={() => navigate("/mobility?context=final")}
+            className="w-full mb-3 py-3 rounded-xl border border-border bg-card text-sm font-semibold text-foreground flex items-center justify-center gap-2"
+          >
+            <MsIcon name="self_improvement" size={18} className="text-primary" />
+            Registrar mobilidade do final do treino
+          </button>
 
           <EffortPicker onPick={(effort) => tracker.track("workout_effort", { workoutId: selectedWorkout.id, effort })} />
           <EducatorNote workoutLabel={`Treino ${selectedWorkout.letter}`.trim()} />

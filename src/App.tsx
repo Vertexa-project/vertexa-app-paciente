@@ -27,6 +27,7 @@ import Documents from "./pages/Documents";
 import PreConsulta from "./pages/PreConsulta";
 import Profile from "./pages/Profile";
 import WorkoutGuide from "./pages/WorkoutGuide";
+import LogMobility from "./pages/LogMobility";
 import Challenges from "./pages/Challenges";
 import TeamChat from "./pages/TeamChat";
 import ShareStory from "./pages/ShareStory";
@@ -68,6 +69,7 @@ const App = () => (
               <Route path="/team-chat" element={<TeamChat />} />
               <Route path="/share" element={<ShareStory />} />
               <Route path="/log-activity" element={<LogActivity />} />
+              <Route path="/mobility" element={<LogMobility />} />
               <Route path="/habits" element={<Habits />} />
               <Route path="/records" element={<Records />} />
               <Route path="/achievements" element={<Achievements />} />

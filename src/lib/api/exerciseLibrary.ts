@@ -16,7 +16,8 @@ export function normalizeExerciseName(name: string): string {
     .trim();
 }
 
-export function exerciseMediaUrl(supabaseUrl: string | undefined, path: string): string {
+export function exerciseMediaUrl(supabaseUrl: string | undefined, path: string | null | undefined): string {
+  if (!path) return "";
   const base = (supabaseUrl ?? "").replace(/\/+$/, "");
   return `${base}/storage/v1/object/public/${BUCKET}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
@@ -24,7 +25,7 @@ export function exerciseMediaUrl(supabaseUrl: string | undefined, path: string):
 interface LibraryRow {
   name: string;
   aliases: string[] | null;
-  media_webp: string;
+  media_webp: string | null;
 }
 
 /** Índice nome/apelido normalizado → URL. O nome oficial vence um apelido igual de outro item. */
