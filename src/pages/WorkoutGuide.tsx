@@ -615,7 +615,7 @@ export default function WorkoutGuide() {
   // ── WARMUP DONE SCREEN ──
   if (screen === "warmup-done" && selectedWorkout) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center overflow-x-hidden">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -1170,7 +1170,7 @@ export default function WorkoutGuide() {
   // ── COMPLETE SCREEN ──
   if (screen === "complete" && selectedWorkout) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center overflow-x-hidden">
         <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
