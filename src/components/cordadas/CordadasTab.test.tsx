@@ -86,11 +86,11 @@ describe("Aba Cordadas", () => {
     fireEvent.click(await screen.findByTestId("profile-card"));
     const sheet = screen.getByTestId("profile-sheet");
     fireEvent.change(within(sheet).getByTestId("nick-input"), { target: { value: "Neve Alta" } });
-    fireEvent.click(within(sheet).getByRole("radio", { name: "Águia" }));
+    fireEvent.click(within(sheet).getByRole("radio", { name: "Gorila · Boxe" }));
     fireEvent.click(within(sheet).getByTestId("accepts-switch"));
     expect(within(sheet).getByTestId("accepts-switch")).toHaveAttribute("aria-checked", "false");
     fireEvent.click(within(sheet).getByTestId("profile-save"));
-    await waitFor(() => expect(st.update).toHaveBeenCalledWith({ nickname: "Neve Alta", avatarKey: "aguia", acceptsInvites: false }));
+    await waitFor(() => expect(st.update).toHaveBeenCalledWith({ nickname: "Neve Alta", avatarKey: "gorila", acceptsInvites: false }));
     await waitFor(() => expect(screen.queryByTestId("profile-sheet")).toBeNull());
   });
   it("apelido inválido bloqueia o salvar", async () => {

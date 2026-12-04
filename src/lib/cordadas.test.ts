@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { AVATAR_ANIMALS } from "@/lib/avatar/avatarPick";
 import { AVATARS, avatarOf, cordadaErrorMessage, dayLabel, inviteLink, inviteMessage, nicknameProblem, shareInvite, streakText, upText, whatsappUrl } from "./cordadas";
 
 describe("cordadas · puro", () => {
@@ -19,9 +20,11 @@ describe("cordadas · puro", () => {
     expect(await shareInvite("m", "l", { share: vi.fn(async () => { throw new Error("falhou"); }) } as never)).toBe("unsupported");
     expect(await shareInvite("m", "l", {} as never)).toBe("unsupported");
   });
-  it("avatares: os 8 mascotes do servidor, com padrão tigre", () => {
-    expect(AVATARS.map((a) => a.key)).toEqual(["tigre", "urso", "lobo", "aguia", "raposa", "coruja", "leao", "capivara"]);
-    expect(avatarOf("lobo").label).toBe("Lobo"); expect(avatarOf("não-existe").key).toBe("tigre"); expect(avatarOf(null).key).toBe("tigre");
+  it("avatares: os 19 mascotes do servidor (mesmos do perfil), padrão tigre; águia e capivara antigas seguem com emoji", () => {
+    expect(AVATARS).toHaveLength(19);
+    expect(AVATARS.map((a) => a.key)).toEqual(AVATAR_ANIMALS.map((a) => a.key));
+    expect(avatarOf("lobo").label).toBe("Lobo · Corrida"); expect(avatarOf("lobo").src).toBe("/avatars/lobo.webp");
+    expect(avatarOf("aguia")).toMatchObject({ emoji: "🦅", src: null }); expect(avatarOf("capivara").emoji).toBe("🦫"); expect(avatarOf("não-existe").key).toBe("tigre"); expect(avatarOf(null).key).toBe("tigre");
   });
   it("textos: quem subiu, rótulo do dia, sequência", () => {
     expect(upText(1, 3)).toBe("1 de 3 já subiu"); expect(upText(2, 3)).toBe("2 de 3 já subiram");

@@ -1,15 +1,38 @@
-// Avatar do paciente: 8 bichinhos (marcadores; o desenho final é do design) + 5 cores de fundo.
-// Mesma lista da migration redesign_p7 (constraints do banco).
+// Avatar do paciente: 19 mascotes da cliente (9 bichinhos + 10 esportivos 3D, Quadro #2357) + 5 cores de fundo.
+// Mesma lista da migration c2357_avatares (constraints do banco). Arquivos: public/avatars/<key>.webp (160 px) e <key>@2x.webp (384 px).
+// As 8 keys antigas (raposa..sapo) seguem valendo: quem já escolheu continua com a sua, agora com o desenho novo.
+export type AvatarGroup = "bichinhos" | "esportivos";
+
+const pic = (key: string) => `/avatars/${key}.webp`;
+const bicho = <K extends string>(key: K, label: string) => ({ key, label, src: pic(key), group: "bichinhos" as AvatarGroup });
+const esporte = <K extends string>(key: K, label: string) => ({ key, label, src: pic(key), group: "esportivos" as AvatarGroup });
+
 export const AVATAR_ANIMALS = [
-  { key: "raposa", label: "Raposa", emoji: "🦊" },
-  { key: "tigre", label: "Tigre", emoji: "🐯" },
-  { key: "panda", label: "Panda", emoji: "🐼" },
-  { key: "coruja", label: "Coruja", emoji: "🦉" },
-  { key: "coala", label: "Coala", emoji: "🐨" },
-  { key: "leao", label: "Leão", emoji: "🦁" },
-  { key: "pinguim", label: "Pinguim", emoji: "🐧" },
-  { key: "sapo", label: "Sapo", emoji: "🐸" },
+  bicho("raposa", "Raposa"),
+  bicho("tigre", "Tigrinho"),
+  bicho("panda", "Panda"),
+  bicho("coruja", "Coruja"),
+  bicho("coala", "Coala"),
+  bicho("leao", "Leão"),
+  bicho("pinguim", "Pinguim"),
+  bicho("sapo", "Sapo"),
+  bicho("gatinho", "Gatinho"),
+  esporte("gorila", "Gorila · Boxe"),
+  esporte("leao_halter", "Leão · Halterofilismo"),
+  esporte("tigre_muay", "Tigre · Muay Thai"),
+  esporte("urso", "Urso · Academia"),
+  esporte("touro", "Touro · CrossFit"),
+  esporte("rinoceronte", "Rinoceronte · MMA"),
+  esporte("lobo", "Lobo · Corrida"),
+  esporte("leoa", "Leoa · Funcional"),
+  esporte("leopardo", "Leopardo · Jiu-Jitsu"),
+  esporte("onca", "Onça · Jiu-Jitsu"),
 ] as const;
+
+export const AVATAR_GROUPS: ReadonlyArray<{ id: AvatarGroup; title: string }> = [
+  { id: "bichinhos", title: "Bichinhos" },
+  { id: "esportivos", title: "Esportivos" },
+];
 
 export const AVATAR_BGS = ["#E6F6EE", "#FFEDE8", "#EAF0FD", "#FEF5DC", "#F2F2F0"] as const;
 
@@ -31,9 +54,13 @@ export function normalizeAvatarPick(key: unknown, bg: unknown): { key: AvatarKey
   return { key, bg: (bg as string).toUpperCase() as AvatarBg };
 }
 
-export function avatarEmoji(key: AvatarKey): string {
-  return AVATAR_ANIMALS.find((a) => a.key === key)!.emoji;
+export function avatarInfo(key: AvatarKey) {
+  return AVATAR_ANIMALS.find((a) => a.key === key)!;
 }
+
+/** Imagem de 160 px (1x) e de 384 px (2x) da key. */
+export function avatarSrc(key: string): string { return pic(key); }
+export function avatarSrc2x(key: string): string { return `/avatars/${key}@2x.webp`; }
 
 export interface AvatarSource {
   kind?: string | null;
@@ -44,7 +71,7 @@ export interface AvatarSource {
 }
 
 export type AvatarView =
-  | { type: "avatar"; key: AvatarKey; bg: AvatarBg; emoji: string }
+  | { type: "avatar"; key: AvatarKey; bg: AvatarBg; label: string; src: string }
   | { type: "photo" }
   | { type: "initials" };
 
@@ -52,7 +79,7 @@ export type AvatarView =
 export function resolveAvatarView(s: AvatarSource): AvatarView {
   const pick = normalizeAvatarPick(s.key, s.bg);
   const hasPhoto = Boolean(s.avatarPath || s.legacyUrl);
-  const asAvatar = (): AvatarView | null => (pick ? { type: "avatar", ...pick, emoji: avatarEmoji(pick.key) } : null);
+  const asAvatar = (): AvatarView | null => (pick ? { type: "avatar", ...pick, label: avatarInfo(pick.key).label, src: avatarInfo(pick.key).src } : null);
   if (s.kind === "avatar") return asAvatar() ?? (hasPhoto ? { type: "photo" } : { type: "initials" });
   if (s.kind === "photo") return hasPhoto ? { type: "photo" } : (asAvatar() ?? { type: "initials" });
   return hasPhoto ? { type: "photo" } : { type: "initials" };

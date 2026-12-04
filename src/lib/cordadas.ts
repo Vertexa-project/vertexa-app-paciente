@@ -1,15 +1,18 @@
 // Cordadas (Quadro #2280, E3). PURO: avatar, link de convite, texto do WhatsApp, rótulos e mensagens de erro. As regras (2 a 4, 1 proteção por semana,
 // quem pode segurar quem) são do SERVIDOR; a tela só apresenta o que ele devolveu.
 import type { MemberDay } from "@/lib/api/cordadas";
+import { AVATAR_ANIMALS } from "@/lib/avatar/avatarPick";
 
-/** Mascotes de avatar: mesma lista que o servidor aceita (private.community_avatar_ok). */
-export const AVATARS: ReadonlyArray<{ key: string; emoji: string; label: string; color: string }> = [
-  { key: "tigre", emoji: "🐯", label: "Tigre", color: "#FE4927" }, { key: "urso", emoji: "🐻", label: "Urso", color: "#B07A4B" },
-  { key: "lobo", emoji: "🐺", label: "Lobo", color: "#6C7A99" }, { key: "aguia", emoji: "🦅", label: "Águia", color: "#C9A227" },
-  { key: "raposa", emoji: "🦊", label: "Raposa", color: "#E2762D" }, { key: "coruja", emoji: "🦉", label: "Coruja", color: "#8C6BC8" },
-  { key: "leao", emoji: "🦁", label: "Leão", color: "#D9A441" }, { key: "capivara", emoji: "🦫", label: "Capivara", color: "#7A8F5A" },
+type CommunityAvatarDef = { key: string; label: string; color: string; src: string | null; emoji?: string };
+const RING = ["#FE4927", "#B07A4B", "#6C7A99", "#C9A227", "#E2762D", "#8C6BC8", "#D9A441", "#7A8F5A"];
+/** Mascotes de comunidade: os mesmos 19 do perfil (private.community_avatar_ok aceita os 19 + águia e capivara antigas). */
+export const AVATARS: ReadonlyArray<CommunityAvatarDef> = AVATAR_ANIMALS.map((a, i) => ({ key: a.key, label: a.label, color: RING[i % RING.length], src: a.src }));
+/** Quem já tinha águia ou capivara continua válido no banco; sem desenho novo, aparecem com o emoji de antes (não são oferecidas na escolha). */
+const LEGACY: ReadonlyArray<CommunityAvatarDef> = [
+  { key: "aguia", emoji: "🦅", label: "Águia", color: "#C9A227", src: null },
+  { key: "capivara", emoji: "🦫", label: "Capivara", color: "#7A8F5A", src: null },
 ];
-export function avatarOf(key: string | null | undefined) { return AVATARS.find((a) => a.key === key) ?? AVATARS[0]; }
+export function avatarOf(key: string | null | undefined): CommunityAvatarDef { return AVATARS.find((a) => a.key === key) ?? LEGACY.find((a) => a.key === key) ?? AVATARS.find((a) => a.key === "tigre")!; }
 
 /** Link que abre o convite no app do paciente. */
 export function inviteLink(origin: string, code: string): string { return `${origin.replace(/\/$/, "")}/expeditions/convite/${encodeURIComponent(code)}`; }

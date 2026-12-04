@@ -1,3 +1,4 @@
+import { AvatarImage } from "@/components/avatar/AvatarImage";
 import { ProfilePhoto } from "@/components/avatar/ProfilePhoto";
 import { resolveAvatarView } from "@/lib/avatar/avatarPick";
 import { cn } from "@/lib/utils";
@@ -27,14 +28,12 @@ export function PatientAvatar({
   if (view.type === "avatar") {
     return (
       <span
-        role="img"
-        aria-label={`Avatar: ${view.key}`}
         data-testid="patient-avatar-pick"
         data-avatar-key={view.key}
         className={cn("grid shrink-0 place-items-center overflow-hidden rounded-full leading-none", className)}
-        style={{ ...box, backgroundColor: view.bg, fontSize: Math.round(size * 0.58) }}
+        style={{ ...box, backgroundColor: view.bg }}
       >
-        <span aria-hidden>{view.emoji}</span>
+        <AvatarImage avatarKey={view.key} label={view.label} size={size} />
       </span>
     );
   }

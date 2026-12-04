@@ -4,10 +4,11 @@ import { useState } from "react";
 import { PatientAvatar } from "@/components/avatar/PatientAvatar";
 import { Button } from "@/components/ui/button";
 import { saveAvatarPick } from "@/lib/api/avatarPick";
-import { AVATAR_ANIMALS, AVATAR_BGS, normalizeAvatarPick } from "@/lib/avatar/avatarPick";
+import { AvatarImage } from "@/components/avatar/AvatarImage";
+import { AVATAR_ANIMALS, AVATAR_BGS, AVATAR_GROUPS, normalizeAvatarPick } from "@/lib/avatar/avatarPick";
 import { cn } from "@/lib/utils";
 
-/** Aba "Avatar": 8 bichinhos + 5 cores de fundo + "Salvar avatar" (grava no banco; aparece no Início e no Perfil). */
+/** Aba "Avatar": 19 mascotes (Bichinhos e Esportivos) + 5 cores de fundo + "Salvar avatar" (grava no banco; aparece no Início e no Perfil). */
 export function AvatarPicker({
   name,
   savedKey,
@@ -51,23 +52,30 @@ export function AvatarPicker({
       </div>
 
       <p className="mb-2 self-start text-xs font-semibold text-foreground" id="avatar-animals-label">Escolha um avatar</p>
-      <div role="group" aria-labelledby="avatar-animals-label" className="mb-4 grid w-full grid-cols-4 gap-2">
-        {AVATAR_ANIMALS.map((a) => (
-          <button
-            key={a.key}
-            type="button"
-            aria-label={a.label}
-            aria-pressed={key === a.key}
-            onClick={() => { setKey(a.key); setStatus(null); }}
-            className={cn(
-              "grid h-14 place-items-center rounded-xl border bg-muted text-2xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              key === a.key ? "border-primary ring-2 ring-primary" : "border-border",
-            )}
-          >
-            <span aria-hidden>{a.emoji}</span>
-          </button>
-        ))}
-      </div>
+      {AVATAR_GROUPS.map((g) => (
+        <div key={g.id} role="group" aria-labelledby={`avatar-group-${g.id}`} className="mb-4 w-full" data-testid={`avatar-group-${g.id}`}>
+          <p id={`avatar-group-${g.id}`} className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{g.title}</p>
+          <div className="grid w-full grid-cols-4 gap-2">
+            {AVATAR_ANIMALS.filter((a) => a.group === g.id).map((a) => (
+              <button
+                key={a.key}
+                type="button"
+                aria-label={a.label}
+                title={a.label}
+                aria-pressed={key === a.key}
+                onClick={() => { setKey(a.key); setStatus(null); }}
+                className={cn(
+                  "grid aspect-square min-w-0 place-items-center overflow-hidden rounded-xl border p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  key === a.key ? "border-primary ring-2 ring-primary" : "border-border",
+                )}
+                style={{ backgroundColor: bg }}
+              >
+                <AvatarImage avatarKey={a.key} label={a.label} size={64} />
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
 
       <p className="mb-2 self-start text-xs font-semibold text-foreground" id="avatar-bg-label">Cor de fundo</p>
       <div role="group" aria-labelledby="avatar-bg-label" className="mb-4 flex w-full items-center gap-3">

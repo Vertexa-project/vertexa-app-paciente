@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const rpc = vi.hoisted(() => vi.fn());
@@ -24,23 +24,34 @@ beforeEach(() => {
 });
 
 describe("AvatarPicker", () => {
-  it("mostra 8 bichinhos, 5 cores e 'Salvar avatar' desligado até escolher", () => {
+  it("mostra 19 mascotes em Bichinhos (9) e Esportivos (10), 5 cores e 'Salvar avatar' desligado até escolher", () => {
     renderPicker();
     expect(screen.getByText("Escolha um avatar")).toBeInTheDocument();
     expect(screen.getByText("Cor de fundo")).toBeInTheDocument();
-    for (const n of ["Raposa", "Tigre", "Panda", "Coruja", "Coala", "Leão", "Pinguim", "Sapo"]) expect(screen.getByRole("button", { name: n })).toBeInTheDocument();
+    expect(within(screen.getByTestId("avatar-group-bichinhos")).getAllByRole("button")).toHaveLength(9);
+    expect(within(screen.getByTestId("avatar-group-esportivos")).getAllByRole("button")).toHaveLength(10);
+    expect(screen.getByText("Bichinhos")).toBeInTheDocument();
+    expect(screen.getByText("Esportivos")).toBeInTheDocument();
+    for (const n of ["Raposa", "Tigrinho", "Panda", "Coruja", "Coala", "Leão", "Pinguim", "Sapo", "Gatinho", "Gorila · Boxe", "Leão · Halterofilismo", "Tigre · Muay Thai", "Urso · Academia", "Touro · CrossFit", "Rinoceronte · MMA", "Lobo · Corrida", "Leoa · Funcional", "Leopardo · Jiu-Jitsu", "Onça · Jiu-Jitsu"]) expect(screen.getByRole("button", { name: n })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /^Cor de fundo #/ })).toHaveLength(5);
     expect(screen.getByRole("button", { name: "Salvar avatar" })).toBeDisabled();
   });
 
   it("salva a escolha no banco (RPC) e atualiza a identidade", async () => {
     const { invalidate } = renderPicker();
-    fireEvent.click(screen.getByRole("button", { name: "Tigre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tigrinho" }));
     fireEvent.click(screen.getByRole("button", { name: "Cor de fundo #FFEDE8" }));
     fireEvent.click(screen.getByRole("button", { name: "Salvar avatar" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("set_my_avatar_pick", { p_key: "tigre", p_bg: "#FFEDE8" }));
     await waitFor(() => expect(screen.getByText("Avatar salvo.")).toBeInTheDocument());
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["me"] });
+  });
+
+  it("escolher uma esportiva nova grava a key nova", async () => {
+    renderPicker();
+    fireEvent.click(screen.getByRole("button", { name: "Leão · Halterofilismo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar avatar" }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("set_my_avatar_pick", { p_key: "leao_halter", p_bg: "#E6F6EE" }));
   });
 
   it("falha do banco mostra aviso e não diz que salvou", async () => {
