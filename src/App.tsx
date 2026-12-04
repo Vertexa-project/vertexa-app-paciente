@@ -25,6 +25,9 @@ import SOS from "./pages/SOS";
 import Notifications from "./pages/Notifications";
 import Documents from "./pages/Documents";
 import MyMedications from "./pages/MyMedications";
+import MyAppointments from "./pages/MyAppointments";
+import BookAppointment from "./pages/BookAppointment";
+import RequestSecretary from "./pages/RequestSecretary";
 import PreConsulta from "./pages/PreConsulta";
 import Profile from "./pages/Profile";
 import WorkoutGuide from "./pages/WorkoutGuide";
@@ -79,6 +82,9 @@ const App = () => (
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/documents" element={<Documents />} />
               <Route path="/medicamentos" element={<MyMedications />} />
+              <Route path="/consultas" element={<MyAppointments />} />
+              <Route path="/consultas/marcar" element={<BookAppointment />} />
+              <Route path="/consultas/secretaria" element={<RequestSecretary />} />
               <Route path="/pre-consulta" element={<PreConsulta />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/expeditions" element={lazyPage(<Expeditions />)} />

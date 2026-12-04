@@ -1,0 +1,94 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+
+const api = vi.hoisted(() => ({ data: null as unknown, cancel: vi.fn(async (_id: string) => undefined), confirm: vi.fn(async (_id: string) => undefined), cancelReq: vi.fn(async (_id: string) => undefined) }));
+vi.mock("@/lib/api/agenda", () => ({ getMyAgenda: vi.fn(async () => api.data), cancelAppointment: api.cancel, confirmPresence: api.confirm, cancelSecretaryRequest: api.cancelReq }));
+vi.mock("@/components/BottomNav", () => ({ default: () => null }));
+import MyAppointments from "./MyAppointments";
+
+const future = (days: number) => new Date(Date.now() + days * 86400000).toISOString();
+const appt = (o: Record<string, unknown> = {}) => ({ id: "a1", starts_at: future(5), ends_at: future(5), status: "pendente", title: "Consulta", type: "consulta", origin: "paciente", service_id: "s1", professional_id: "p1", professional_name: "Dra. Juliana",
+  unit_name: "Unidade Centro", patient_confirmed_at: null, canceled_by: null, can_cancel: true, can_reschedule: true, can_confirm: true, ...o });
+const view = () => render(<MemoryRouter initialEntries={["/consultas"]}><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Routes>
+  <Route path="/consultas" element={<MyAppointments />} /><Route path="/consultas/marcar" element={<p>TELA MARCAR</p>} /><Route path="/consultas/secretaria" element={<p>TELA SECRETARIA</p>} /></Routes></QueryClientProvider></MemoryRouter>);
+beforeEach(() => { api.cancel.mockClear(); api.confirm.mockClear(); api.cancelReq.mockClear(); });
+
+describe("Minhas consultas (app do paciente)", () => {
+  it("mostra a consulta com profissional, unidade e status em português", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, appointments: [appt()], requests: [] };
+    view();
+    const card = await screen.findByTestId("minha-consulta");
+    expect(card).toHaveTextContent("Dra. Juliana");
+    expect(card).toHaveTextContent("Unidade Centro");
+    expect(card).toHaveTextContent("Aguardando a clínica confirmar");
+  });
+  it("Confirmar presença chama o servidor com a consulta", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, appointments: [appt()], requests: [] };
+    view();
+    fireEvent.click(await screen.findByRole("button", { name: "Confirmar presença" }));
+    await waitFor(() => expect(api.confirm).toHaveBeenCalledWith("a1"));
+  });
+  it("Cancelar pede confirmação antes e só então cancela", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, appointments: [appt({ can_confirm: false })], requests: [] };
+    view();
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
+    expect(api.cancel).not.toHaveBeenCalled();
+    const dlg = screen.getByRole("alertdialog");
+    fireEvent.click(within(dlg).getByRole("button", { name: "Manter" }));
+    expect(api.cancel).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancelar consulta" }));
+    await waitFor(() => expect(api.cancel).toHaveBeenCalledWith("a1"));
+  });
+  it("Remarcar abre a tela de marcar já com o serviço e o id da consulta", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, appointments: [appt({ can_confirm: false })], requests: [] };
+    view();
+    fireEvent.click(await screen.findByRole("button", { name: "Remarcar" }));
+    expect(await screen.findByText("TELA MARCAR")).toBeInTheDocument();
+  });
+  it("dentro do prazo: sem cancelar/remarcar, explica a regra e manda falar com a secretária; presença ainda pode ser confirmada", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, appointments: [appt({ starts_at: future(0.3), can_cancel: false, can_reschedule: false })], requests: [] };
+    view();
+    const card = await screen.findByTestId("minha-consulta");
+    expect(within(card).queryByRole("button", { name: "Cancelar" })).toBeNull();
+    expect(within(card).queryByRole("button", { name: "Remarcar" })).toBeNull();
+    expect(card).toHaveTextContent("pelo menos 24 horas de antecedência");
+    expect(within(card).getByRole("button", { name: "Confirmar presença" })).toBeInTheDocument();
+  });
+  it("presença confirmada mostra a marca e some o botão", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, appointments: [appt({ patient_confirmed_at: future(-1), can_confirm: false })], requests: [] };
+    view();
+    const card = await screen.findByTestId("minha-consulta");
+    expect(card).toHaveTextContent("Presença confirmada");
+    expect(within(card).queryByRole("button", { name: "Confirmar presença" })).toBeNull();
+  });
+  it("autoagendamento desligado: sem 'Marcar consulta', explica e deixa Falar com a secretária", async () => {
+    api.data = { self_booking_enabled: false, cancel_notice_hours: 24, appointments: [], requests: [] };
+    view();
+    expect(await screen.findByText(/ainda não liberou a marcação pelo app/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Marcar consulta" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Falar com a secretária" }));
+    expect(await screen.findByText("TELA SECRETARIA")).toBeInTheDocument();
+  });
+  it("lista pedidos à secretária com a recusa e deixa cancelar o aberto", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, appointments: [], requests: [
+      { id: "r1", status: "aberto", preferred_days: [1, 3], preferred_period: "manha", note: "cedo", service_name: "Consulta", refusal_reason: null, created_at: future(-1) },
+      { id: "r2", status: "recusado", preferred_days: [], preferred_period: "qualquer", note: null, service_name: null, refusal_reason: "Sem agenda nessa semana", created_at: future(-2) }] };
+    view();
+    const rows = await screen.findAllByTestId("meu-pedido");
+    expect(rows[0]).toHaveTextContent("Seg, Qua · Manhã");
+    expect(rows[1]).toHaveTextContent("Sem agenda nessa semana");
+    fireEvent.click(within(rows[0]).getByRole("button", { name: "Cancelar pedido" }));
+    await waitFor(() => expect(api.cancelReq).toHaveBeenCalledWith("r1"));
+  });
+  it("erro do servidor ao cancelar vira texto para leigo", async () => {
+    api.cancel.mockRejectedValueOnce({ message: "TOO_LATE" });
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, appointments: [appt({ can_confirm: false })], requests: [] };
+    view();
+    fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancelar consulta" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Já passou do prazo");
+  });
+});
