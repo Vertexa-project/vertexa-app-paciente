@@ -1,7 +1,8 @@
 import { supabase } from "@/lib/supabase";
 import { getMyPatientId } from "./patient";
 import { registerWorkoutMuscles } from "@/lib/muscleMap";
-import { workoutSchedule, type Workout, type ExerciseSet } from "@/data/workoutData";
+import { workoutSchedule, type Workout, type ExerciseSet, type PlanBlock } from "@/data/workoutData";
+import { blockSummary, isBlockKind, weeklyText, type RawBlock } from "@/lib/planBlocks";
 import { estimateKcal, workoutMinutes } from "@/lib/workoutStats";
 import { getExerciseLibraryMediaIndex, normalizeExerciseName } from "./exerciseLibrary";
 
@@ -21,7 +22,7 @@ export function gifForName(name: string, gifUrl: string | null, library?: Map<st
 
 const DOW: Record<number, string> = { 0: "Dom", 1: "Seg", 2: "Ter", 3: "Qua", 4: "Qui", 5: "Sex", 6: "Sáb" };
 
-interface RawExercise {
+interface RawExercise extends RawBlock {
   id: string;
   name: string;
   muscle_groups: string[] | null;
@@ -33,6 +34,7 @@ interface RawExercise {
   notes: string | null;
   order_index: number | null;
 }
+interface WeekBlockRow extends RawBlock { name: string; times_per_week?: number | null; notes?: string | null }
 interface RawWorkout {
   id: string;
   letter: string | null;
@@ -59,33 +61,46 @@ export async function getMyWorkoutPlan(): Promise<Workout[]> {
   const patientId = await getMyPatientId();
   if (!patientId) return [];
 
-  const { data: plan, error: planError } = await supabase
-    .from("workout_plans")
-    .select("id")
-    .eq("patient_id", patientId)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  // Quadro #2660: o plano traz aquecimento, cardio e mobilidade (colunas novas). Banco sem a migração: lê como antes.
+  const planQuery = (cols: string) =>
+    supabase.from("workout_plans").select(cols).eq("patient_id", patientId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  let planRes = await planQuery("id, week_blocks");
+  if (planRes.error) planRes = await planQuery("id");
+  const { data: planRow, error: planError } = planRes;
   if (planError) throw planError;
+  const plan = planRow as unknown as { id: string; week_blocks?: WeekBlockRow[] | null } | null;
   if (!plan) return [];
 
   const libraryPromise = getExerciseLibraryMediaIndex();
-  const { data, error } = await supabase
-    .from("workouts")
-    .select(
-      "id, letter, name, primary_muscle_group, day_index, estimated_minutes, " +
-        "workout_exercises(id, name, muscle_groups, sets, reps, load_kg, rest_seconds, gif_url, notes, order_index)"
-    )
-    .eq("workout_plan_id", plan.id)
-    .order("day_index", { ascending: true });
+  const BASE_COLS = "id, name, muscle_groups, sets, reps, load_kg, rest_seconds, gif_url, notes, order_index";
+  const workoutsQuery = (exCols: string) =>
+    supabase
+      .from("workouts")
+      .select(`id, letter, name, primary_muscle_group, day_index, estimated_minutes, workout_exercises(${exCols})`)
+      .eq("workout_plan_id", plan.id)
+      .order("day_index", { ascending: true });
+  let res = await workoutsQuery(`${BASE_COLS}, kind, duration_seconds, distance_m, intensity, hr_min, hr_max, mobility_region`);
+  if (res.error) res = await workoutsQuery(BASE_COLS);
+  const { data, error } = res;
   if (error) throw error;
 
   const rows = (data ?? []) as unknown as RawWorkout[];
   const library = await libraryPromise;
 
+  const weekBlocks: PlanBlock[] = (plan.week_blocks ?? []).filter((b) => isBlockKind(b.kind) && b.name).map((b, i) => ({
+    id: `week-${i}`, kind: b.kind as PlanBlock["kind"], name: b.name, frequency: weeklyText(b.times_per_week),
+    summary: blockSummary(b), notes: b.notes?.trim() || undefined,
+  }));
+
   return rows.map((w) => {
-    const exercises = [...(w.workout_exercises ?? [])]
-      .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
+    const ordered = [...(w.workout_exercises ?? [])].sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
+    // aquecimento, cardio e mobilidade não viram série a série: ficam como orientação do dia
+    const blocks: PlanBlock[] = ordered.filter((ex) => isBlockKind(ex.kind)).map((ex) => ({
+      id: ex.id, kind: ex.kind as PlanBlock["kind"], name: ex.name, summary: blockSummary(ex), notes: ex.notes?.trim() || undefined,
+      gifUrl: gifForName(ex.name, ex.gif_url, library) || undefined,
+    }));
+    const exercises = ordered
+      .filter((ex) => !isBlockKind(ex.kind))
       .map((ex) => {
         const count = Math.max(1, ex.sets ?? 1);
         const sets: ExerciseSet[] = Array.from({ length: count }, () => ({
@@ -120,6 +135,8 @@ export async function getMyWorkoutPlan(): Promise<Workout[]> {
       estimatedMinutes: minutes,
       estimatedCalories: estimateKcal(minutes), // derivado (o cadastro não tem calorias)
       completed: false,
+      ...(blocks.length > 0 ? { blocks } : {}),
+      ...(weekBlocks.length > 0 ? { weekBlocks } : {}),
     } as Workout;
   });
 }

@@ -1,3 +1,4 @@
+import { PlanBlocks } from "@/components/workout/PlanBlocks";
 import EffortPicker from "@/components/EffortPicker";
 import EducatorNote from "@/components/EducatorNote";
 import { useState, useEffect, useCallback, useRef, useContext } from "react";
@@ -626,6 +627,9 @@ export default function WorkoutGuide() {
             <Play size={20} fill="currentColor" /> {warmupCompleted ? "Iniciar treino principal" : "Pular para o treino"}
           </motion.button>
           )}
+
+          <PlanBlocks title="Aquecimento, cardio e mobilidade" blocks={selectedWorkout.blocks ?? []} testId="detail-blocks" />
+          <PlanBlocks title="Na semana" blocks={selectedWorkout.weekBlocks ?? []} testId="detail-week-blocks" />
 
           <div className="border-t border-border pt-5">
             <h2 className="text-lg font-bold text-foreground mb-4">Exercícios</h2>

@@ -39,3 +39,28 @@ describe("getMyWorkoutPlan: minutos e kcal do treino", () => {
     expect([c.estimatedMinutes, c.estimatedCalories]).toEqual([0, 0]);
   });
 });
+
+describe("getMyWorkoutPlan: aquecimento, cardio e mobilidade (Quadro #2660)", () => {
+  it("blocos saem da lista de exercícios (não viram séries) e chegam como orientação do dia", async () => {
+    h.workouts = [{ id: "w1", letter: "A", name: "A", primary_muscle_group: null, day_index: 1, estimated_minutes: null, workout_exercises: [
+      { ...ex("1"), order_index: 2 },
+      { ...ex("2"), name: "Esteira", sets: null, reps: null, kind: "cardio", duration_seconds: 1200, intensity: "Zona 2", order_index: 3, notes: "ritmo que dá para conversar" },
+      { ...ex("3"), name: "Mobilidade de quadril", sets: 2, reps: null, kind: "mobilidade", duration_seconds: 30, mobility_region: "quadril", order_index: 1 },
+      { ...ex("4"), kind: "forca", order_index: 4 },
+    ] }];
+    const [w] = await getMyWorkoutPlan();
+    expect(w.exercises.map((e) => e.id)).toEqual(["1", "4"]);
+    expect(w.blocks?.map((b) => [b.kind, b.name, b.summary])).toEqual([
+      ["mobilidade", "Mobilidade de quadril", "2 × 30 s · Quadril"],
+      ["cardio", "Esteira", "20 min · Zona 2"],
+    ]);
+    expect(w.blocks?.[1].notes).toBe("ritmo que dá para conversar");
+    expect(w.weekBlocks).toBeUndefined();
+  });
+  it("treino só de musculação não ganha campo de bloco", async () => {
+    h.workouts = [{ id: "w1", letter: "A", name: "A", primary_muscle_group: null, day_index: 1, estimated_minutes: 50, workout_exercises: [ex("1")] }];
+    const [w] = await getMyWorkoutPlan();
+    expect(w.blocks).toBeUndefined();
+  });
+});
+

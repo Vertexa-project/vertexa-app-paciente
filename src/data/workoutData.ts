@@ -18,6 +18,19 @@ export interface Exercise {
   notes?: string;
 }
 
+/** Aquecimento, cardio ou mobilidade do plano (Quadro #2660): não entra na execução série a série; aparece como orientação do dia. */
+export interface PlanBlock {
+  id: string;
+  kind: "aquecimento" | "cardio" | "mobilidade";
+  name: string;
+  /** "20 min · Zona 2", "2 × 30 s · Quadril" */
+  summary: string;
+  /** só nos blocos da semana toda: "3 vezes por semana" */
+  frequency?: string;
+  notes?: string;
+  gifUrl?: string;
+}
+
 export interface Workout {
   id: string;
   letter: string;
@@ -29,6 +42,10 @@ export interface Workout {
   estimatedMinutes: number;
   estimatedCalories: number;
   completed: boolean;
+  /** Quadro #2660: aquecimento, cardio e mobilidade deste dia. */
+  blocks?: PlanBlock[];
+  /** Quadro #2660: blocos da semana toda ("Cardio 3 vezes por semana"), iguais em todos os dias. */
+  weekBlocks?: PlanBlock[];
 }
 
 // ── GIFs oficiais da cliente (bundle) ──
