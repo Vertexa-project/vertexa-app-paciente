@@ -56,3 +56,17 @@ describe("lembretes no app: o que o paciente vê", () => {
     expect(cards.map((c) => [c.id, c.headline, c.overdue, c.today])).toEqual([["b", "Exame: Ferritina", true, false], ["c", "Seu retorno", false, true], ["a", "Seu retorno", false, false]]);
   });
 });
+
+describe("lembretes no app: marco do relatório de retorno (#2660 E5)", () => {
+  const TPL = "Olá, {nome}! Combinado no seu relatório de retorno: {exame} {quando}, em {data}. Se precisar remarcar, fale com a sua equipe pelo app.";
+  it("o card mostra o título do marco e a mensagem do relatório com a data certa", () => {
+    const now = new Date("2026-11-27T15:00:00Z");
+    const [c] = reminderCards([row({ title: "Reavaliar exames", due_on: "2026-11-30", message_template: TPL })], "Mariana Teste", now);
+    expect(c.headline).toBe("Reavaliar exames");
+    expect(c.message).toBe("Olá, Mariana! Combinado no seu relatório de retorno: Reavaliar exames em 3 dias, em 30/11/2026. Se precisar remarcar, fale com a sua equipe pelo app.");
+    expect(c.kind).toBe("return");
+  });
+  it("retorno sem título continua \"Seu retorno\"", () => {
+    expect(reminderCards([row({ due_on: "2026-11-30" })], "Ana", new Date("2026-11-27T15:00:00Z"))[0].headline).toBe("Seu retorno");
+  });
+});

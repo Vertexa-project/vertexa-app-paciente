@@ -93,7 +93,7 @@ export function reminderCards(rows: ReminderRow[], name: string | null | undefin
     .map(({ r, d }) => ({
       id: r.id,
       kind: r.kind,
-      headline: r.kind === "return" ? "Seu retorno" : `Exame: ${r.title ?? "pedido"}`,
+      headline: r.kind === "return" ? (r.title?.trim() || "Seu retorno") : `Exame: ${r.title ?? "pedido"}`,
       message: renderMessage(r, name, today),
       when: whenText(d),
       date: dateBR(r.due_on),
