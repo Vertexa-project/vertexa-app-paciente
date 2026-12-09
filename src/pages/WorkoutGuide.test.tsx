@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -32,7 +32,7 @@ async function openWorkout(w: unknown) {
   fireEvent.click(await screen.findByTestId("workout-w2"));
 }
 
-beforeEach(() => { api.workouts = []; });
+beforeEach(() => { api.workouts = []; localStorage.clear(); });
 
 describe("Treino aberto no app", () => {
   it("1 exercício: mostra 1 exercício e o tempo estimado; nada de 0 Min / 0 kcal nem '5 exercícios' (a preparação diz 'movimentos de preparação')", async () => {
@@ -60,5 +60,85 @@ describe("Treino aberto no app", () => {
     await openWorkout(workout([exercise("e1", "Supino reto"), exercise("e2", "Crucifixo")], 10, 60));
     fireEvent.click(await screen.findByRole("button", { name: /Pular para o treino/ }));
     expect(await screen.findByRole("heading", { name: "Supino reto" })).toBeInTheDocument();
+  });
+});
+
+describe("Retomar o treino de onde parou (Quadro #2573)", () => {
+  const three = () => workout([exercise("e1", "Supino reto"), exercise("e2", "Crucifixo"), exercise("e3", "Desenvolvimento")], 10, 60);
+
+  function mount() {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <WorkoutGuide />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+  }
+
+  async function reachThirdExercise() {
+    await openWorkout(three());
+    fireEvent.click(await screen.findByTestId("open-exercise-2"));
+    expect(await screen.findByRole("heading", { name: "Desenvolvimento" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Concluir série/ }));
+  }
+
+  beforeEach(() => localStorage.clear());
+
+  it("atualizar a página no meio do treino volta ao mesmo treino, exercício e série marcada", async () => {
+    await reachThirdExercise();
+    cleanup();
+    api.workouts = [three()];
+    mount();
+    expect(await screen.findByRole("heading", { name: "Desenvolvimento" })).toBeInTheDocument();
+    expect(screen.queryByText("Meu Treino")).toBeNull();
+  });
+
+  it("voltar ao detalhe mostra 'Continuar treino' com o ponto; 'Recomeçar do início' zera", async () => {
+    await reachThirdExercise();
+    cleanup();
+    api.workouts = [three()];
+    mount();
+    await screen.findByRole("heading", { name: "Desenvolvimento" });
+    fireEvent.click(screen.getAllByRole("button").find((b) => b.querySelector("svg") && b.className.includes("w-9 h-9"))!);
+    expect(await screen.findByTestId("resume-workout")).toHaveTextContent("Continuar treino");
+    expect(screen.getByText(/exercício 3 de 3 · 1 de 9 séries feitas/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Recomeçar do início" }));
+    expect(await screen.findByRole("heading", { name: "Supino reto" })).toBeInTheDocument();
+  });
+
+  it("na lista, o aviso 'Continuar o Treino B' leva de volta ao exercício", async () => {
+    await reachThirdExercise();
+    const saved = JSON.parse(localStorage.getItem("vertexa.treino-em-andamento.anon")!);
+    localStorage.setItem("vertexa.treino-em-andamento.anon", JSON.stringify({ ...saved, viewWorkoutId: null, screen: "list" }));
+    cleanup();
+    api.workouts = [three()];
+    mount();
+    const banner = await screen.findByTestId("resume-banner");
+    expect(banner).toHaveTextContent("Continuar o Treino B");
+    expect(banner).toHaveTextContent("Exercício 3 de 3 · 1 de 9 séries feitas");
+    fireEvent.click(banner);
+    expect(await screen.findByRole("heading", { name: "Desenvolvimento" })).toBeInTheDocument();
+  });
+
+  it("treino guardado há mais de 12 h não volta", async () => {
+    await reachThirdExercise();
+    const saved = JSON.parse(localStorage.getItem("vertexa.treino-em-andamento.anon")!);
+    localStorage.setItem("vertexa.treino-em-andamento.anon", JSON.stringify({ ...saved, savedAt: Date.now() - 13 * 3600 * 1000 }));
+    cleanup();
+    api.workouts = [three()];
+    mount();
+    expect(await screen.findByText("Meu Treino")).toBeInTheDocument();
+    expect(screen.queryByTestId("resume-banner")).toBeNull();
+  });
+
+  it("treino que saiu da ficha não volta", async () => {
+    await reachThirdExercise();
+    cleanup();
+    api.workouts = [{ ...three(), id: "outro" }];
+    mount();
+    expect(await screen.findByText("Meu Treino")).toBeInTheDocument();
+    expect(screen.queryByTestId("resume-banner")).toBeNull();
   });
 });

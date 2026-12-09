@@ -1,6 +1,6 @@
 import EffortPicker from "@/components/EffortPicker";
 import EducatorNote from "@/components/EducatorNote";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useContext } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, X, StickyNote, Video, Upload, Sparkles } from "lucide-react";
 import { MsTimer as Clock, MsLocalFire as Flame, MsFitnessCenter as Dumbbell, MsCheckCircle as CheckCircle2, MsTimer as Timer, MsTrophy as Trophy, MsBolt as Zap, MsPhotoCamera as Camera, MsError as AlertCircle, MsVitalSigns as StretchHorizontal, MsArrowBack as ArrowLeft, MsChevronRight as ChevronRight, MsExpandMore as ChevronDown } from "@/components/icons";
@@ -20,6 +20,8 @@ import NoPrescriptionYet, { NO_WORKOUT_PLAN_TITLE, NO_WORKOUT_PLAN_MESSAGE } fro
 import ComingSoonLock, { ComingSoonBadge } from "@/components/ComingSoonLock";
 import { warmupCountLabel } from "@/lib/workoutStats";
 import { muscleLabel } from "@/lib/muscleVolume";
+import { AuthContext } from "@/providers/auth-context";
+import { clearSession, countDone, loadSession, restorableSession, saveSession, type SavedScreen } from "@/lib/workoutSession";
 
 /** Motivo do cadeado da análise por vídeo. Honesto: falta a análise de verdade, não é bug. */
 const ANALYSIS_LOCK_REASON =
@@ -106,6 +108,10 @@ export default function WorkoutGuide() {
   const [restTime, setRestTime] = useState(0);
   const [workoutStartTime, setWorkoutStartTime] = useState<number>(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Treino com séries em andamento (Quadro #2573). Pode ser diferente do treino aberto na tela:
+  // espiar outro treino não apaga o progresso; só começar outro treino ou concluir apaga.
+  const [activeWorkoutId, setActiveWorkoutId] = useState<string | null>(null);
+  const userId = useContext(AuthContext)?.session?.user.id ?? null;
 
   // AI Analysis state
   const [analysisStatus, setAnalysisStatus] = useState<AnalysisStatus>("idle");
@@ -148,12 +154,84 @@ export default function WorkoutGuide() {
   // Vindo da ficha da semana (aba Plano): abre direto o treino tocado, uma vez.
   const wantedId = searchParams.get("w");
   const openedFromLink = useRef(false);
+
+  // Retomar o treino de onde o paciente parou (Quadro #2573): ao sair do app, ir a outra aba do
+  // app ou atualizar a página, volta ao mesmo treino, exercício e série, com o que já marcou.
+  const restoredRef = useRef(false);
+  const [restored, setRestored] = useState(false);
   useEffect(() => {
-    if (!wantedId || openedFromLink.current) return;
+    if (restoredRef.current || !realPlan) return;
+    restoredRef.current = true;
+    const r = restorableSession(loadSession(userId), realPlan);
+    if (r && (!wantedId || wantedId === r.view?.id || (!r.view && wantedId === r.active?.id))) {
+      const s = r.session;
+      if (r.active) {
+        setActiveWorkoutId(r.active.id);
+        setCompletedSets(s.completedSets);
+        setExerciseIndex(s.exerciseIndex);
+        setSetIndex(s.setIndex);
+        setWorkoutStartTime(s.workoutStartTime);
+      }
+      if (r.view) {
+        setSelectedWorkout(r.view);
+        setWarmupCompleted(s.warmupCompleted);
+        if (s.screen === "warmup" || s.screen === "warmup-done") {
+          const list = getWarmupForWorkout(r.view);
+          const idx = Math.min(s.warmupIndex, Math.max(0, list.length - 1));
+          setWarmupExercises(list);
+          setWarmupIndex(idx);
+          setWarmupTimer(list[idx]?.durationSeconds || 30);
+        }
+        if (s.screen === "execution" && s.restEndsAt && s.restEndsAt > Date.now()) {
+          setRestTime(Math.ceil((s.restEndsAt - Date.now()) / 1000));
+          setIsResting(true);
+        }
+      }
+      setScreen(s.screen);
+      if (wantedId) openedFromLink.current = true;
+    } else if (r && r.active && wantedId) {
+      // Abriu outro treino pela aba Plano: o progresso do treino em andamento continua guardado.
+      const s = r.session;
+      setActiveWorkoutId(r.active.id);
+      setCompletedSets(s.completedSets);
+      setExerciseIndex(s.exerciseIndex);
+      setSetIndex(s.setIndex);
+      setWorkoutStartTime(s.workoutStartTime);
+    }
+    setRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [realPlan]);
+  useEffect(() => {
+    if (!wantedId || openedFromLink.current || !restored) return;
     const w = schedule.find((x) => x.id === wantedId);
     if (w) { openedFromLink.current = true; openDetail(w); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wantedId, realPlan]);
+  }, [wantedId, realPlan, restored]);
+
+  // Guarda o ponto do treino a cada mudança (aparelho do paciente; vence em 12 h).
+  useEffect(() => {
+    if (!restored) return;
+    if (screen === "complete" || (!activeWorkoutId && !selectedWorkout)) {
+      clearSession(userId);
+      return;
+    }
+    const now = Date.now();
+    saveSession(userId, {
+      v: 1,
+      workoutId: activeWorkoutId,
+      viewWorkoutId: selectedWorkout?.id ?? null,
+      screen: screen as SavedScreen,
+      exerciseIndex,
+      setIndex,
+      completedSets: activeWorkoutId ? completedSets : {},
+      workoutStartTime: activeWorkoutId ? workoutStartTime : 0,
+      warmupIndex,
+      warmupCompleted,
+      restEndsAt: isResting && restTime > 0 ? now + restTime * 1000 : null,
+      savedAt: now,
+    });
+  }, [restored, userId, screen, activeWorkoutId, selectedWorkout, exerciseIndex, setIndex, completedSets, workoutStartTime, warmupIndex, warmupCompleted, isResting, restTime]);
+
 
   // Rest timer
   useEffect(() => {
@@ -229,8 +307,23 @@ export default function WorkoutGuide() {
     }
   };
 
+  /** Treino aberto já tem séries em andamento: o botão principal vira "Continuar treino". */
+  const inProgress = !!selectedWorkout && activeWorkoutId === selectedWorkout.id && workoutStartTime > 0;
+
+  /** Volta ao treino em andamento: no ponto guardado, ou no exercício tocado na lista. */
+  const resumeWorkout = (fromExercise?: number) => {
+    if (!selectedWorkout) return;
+    if (fromExercise !== undefined && fromExercise !== exerciseIndex) {
+      setExerciseIndex(Math.min(Math.max(0, fromExercise), selectedWorkout.exercises.length - 1));
+      setSetIndex(0);
+      setIsResting(false);
+    }
+    setScreen("execution");
+  };
+
   const startWorkout = (fromExercise = 0) => {
     if (!selectedWorkout) return;
+    setActiveWorkoutId(selectedWorkout.id);
     const initial: Record<string, boolean[]> = {};
     selectedWorkout.exercises.forEach((ex) => {
       initial[ex.id] = ex.sets.map(() => false);
@@ -262,6 +355,7 @@ export default function WorkoutGuide() {
     if (isLastSet && isLastExercise) {
       setTimeout(() => {
         setScreen("complete");
+        setActiveWorkoutId(null);
         tracker.track('workout_checked', { workoutId: selectedWorkout?.id, action: 'completed' });
       }, 500);
     } else if (isLastSet) {
@@ -291,10 +385,16 @@ export default function WorkoutGuide() {
   const finishAndReturn = () => {
     setScreen("list");
     setSelectedWorkout(null);
+    setActiveWorkoutId(null);
+    setWorkoutStartTime(0);
     setCompletedSets({});
     setExerciseIndex(0);
     setSetIndex(0);
+    clearSession(userId);
   };
+
+  const activeWorkout = activeWorkoutId ? schedule.find((w) => w.id === activeWorkoutId) ?? null : null;
+  const activeTotalSets = activeWorkout?.exercises.reduce((n, ex) => n + ex.sets.length, 0) ?? 0;
 
   // ── AI Analysis ──
   // WP-APP-2 2.1: `startCapture` foi REMOVIDO. Ele não enviava nem analisava nada: fingia
@@ -344,6 +444,23 @@ export default function WorkoutGuide() {
             />
           ) : (
           <>
+          {activeWorkout && workoutStartTime > 0 && (
+            <button
+              type="button"
+              data-testid="resume-banner"
+              onClick={() => { setSelectedWorkout(activeWorkout); setScreen("execution"); }}
+              className="w-full mb-4 p-4 rounded-2xl bg-primary/10 border border-primary/30 text-left flex items-center gap-3"
+            >
+              <Play size={18} className="text-primary shrink-0" fill="currentColor" />
+              <span className="flex-1 min-w-0">
+                <span className="block text-sm font-bold text-foreground">Continuar o Treino {activeWorkout.letter}</span>
+                <span className="block text-xs text-muted-foreground">
+                  Exercício {exerciseIndex + 1} de {activeWorkout.exercises.length} · {countDone(completedSets)} de {activeTotalSets} séries feitas
+                </span>
+              </span>
+              <ChevronRight size={18} className="text-primary shrink-0" aria-hidden />
+            </button>
+          )}
           <WorkoutList schedule={schedule} todayId={todayId} onOpen={openDetail} />
           </>
           )}
@@ -467,6 +584,24 @@ export default function WorkoutGuide() {
           </div>
 
           {/* Main workout CTA */}
+          {inProgress ? (
+            <div className="mb-6">
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                data-testid="resume-workout"
+                onClick={() => resumeWorkout()}
+                className="w-full h-14 rounded-2xl font-bold text-base flex items-center justify-center gap-2 gradient-orange text-primary-foreground shadow-orange"
+              >
+                <Play size={20} fill="currentColor" /> Continuar treino
+              </motion.button>
+              <p className="text-xs text-muted-foreground text-center mt-2">
+                Você parou no exercício {exerciseIndex + 1} de {selectedWorkout.exercises.length} · {completedSetsCount} de {totalSetsInWorkout} séries feitas
+              </p>
+              <button type="button" onClick={() => startWorkout()} className="w-full min-h-[44px] mt-1 text-sm font-medium text-muted-foreground">
+                Recomeçar do início
+              </button>
+            </div>
+          ) : (
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={() => startWorkout()}
@@ -478,6 +613,7 @@ export default function WorkoutGuide() {
           >
             <Play size={20} fill="currentColor" /> {warmupCompleted ? "Iniciar treino principal" : "Pular para o treino"}
           </motion.button>
+          )}
 
           <div className="border-t border-border pt-5">
             <h2 className="text-lg font-bold text-foreground mb-4">Exercícios</h2>
@@ -488,7 +624,7 @@ export default function WorkoutGuide() {
                   key={ex.id}
                   data-testid={`open-exercise-${i}`}
                   aria-label={`Abrir o exercício ${ex.name}`}
-                  onClick={() => startWorkout(i)}
+                  onClick={() => (inProgress ? resumeWorkout(i) : startWorkout(i))}
                   className="bg-card rounded-xl p-3 flex items-center gap-3 w-full text-left"
                 >
                   <div className="w-16 h-16 rounded-lg bg-white overflow-hidden flex-shrink-0">
