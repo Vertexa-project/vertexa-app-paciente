@@ -20,8 +20,9 @@ vi.mock("@/pages/PendingAccessScreen", () => ({
   PendingAccessScreen: () => <div data-testid="tela-pendente" />,
 }));
 vi.mock("@/hooks/useOnboardingTutorial", () => ({
-  useMyOnboardingTutorial: () => ({ data: null }),
-  useMarkOnboardingTutorialSeen: () => ({ mutate: vi.fn(), isPending: false }),
+  useTourSeenVersion: () => ({ data: 99 }),
+  useTutorialVideo: () => ({ data: null }),
+  useMarkTourSeen: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock("@/pages/ClinicSuspendedScreen", () => ({
   ClinicSuspendedScreen: () => <div data-testid="tela-suspensa" />,

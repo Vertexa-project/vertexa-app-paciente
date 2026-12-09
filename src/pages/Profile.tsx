@@ -263,17 +263,19 @@ export default function Profile() {
           {/* NOTIFICAÇÕES — o único dos quatro que já tinha destino: /notifications existe
               (App.tsx), lê dado real e trata os quatro estados. Aqui a seta deixa de mentir
               porque agora ela leva mesmo. */}
-          {tutorial.available ? (
-            <button
-              type="button"
-              onClick={tutorial.open}
-              className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-border"
-            >
-              <PlayCircle size={18} className="text-primary" />
-              <span className="text-sm text-foreground flex-1 text-left">Tutorial do app</span>
-              <ChevronRight size={16} className="text-muted-foreground" />
-            </button>
-          ) : null}
+          {/* Tutorial (cartão 2578): sempre visível. Abre a escolha entre o passo a passo e, se houver, o vídeo. */}
+          <button
+            type="button"
+            onClick={tutorial.open}
+            className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-border"
+          >
+            <PlayCircle size={18} className="text-primary" />
+            <span className="flex-1 text-left">
+              <span className="block text-sm text-foreground">Tutorial</span>
+              <span className="block text-xs text-muted-foreground">Passo a passo de como usar o app</span>
+            </span>
+            <ChevronRight size={16} className="text-muted-foreground" />
+          </button>
           {menuItems.map((item) => (
             <button
               key={item.path}

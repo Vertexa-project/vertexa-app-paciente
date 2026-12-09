@@ -1,79 +1,114 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ListChecks, PlayCircle } from "lucide-react";
 
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useMarkOnboardingTutorialSeen, useMyOnboardingTutorial } from "@/hooks/useOnboardingTutorial";
+import { useMarkTourSeen, useTourSeenVersion, useTutorialVideo } from "@/hooks/useOnboardingTutorial";
+import { isTourPending, TOUR_VERSION } from "@/lib/onboarding/tourEngine";
+import { PATIENT_TOUR_STEPS } from "./patientTourSteps";
+import { TourPopover } from "./TourPopover";
 import { TutorialContext, type TutorialControls } from "./tutorialContext";
 
+type Mode = "none" | "choose" | "tour" | "video";
+
 /**
- * Tutorial em vídeo do primeiro acesso (cartão 1087). Abre sozinho uma vez, quando há vídeo
- * publicado e o paciente ainda não o viu; ao fechar, marca como visto. Depois, o Perfil
- * reabre pelo `open()` do contexto.
+ * Tutorial do app (cartões 1087 e 2578). Abre sozinho o passo a passo uma vez para todo paciente que
+ * ainda não o viu (inclusive cadastros antigos); Pular/Esc/Concluir fecham e marcam como visto no
+ * servidor. O botão Tutorial do Perfil abre a escolha entre passo a passo e vídeo (se houver).
  */
 export function OnboardingTutorialProvider({ children }: { children: ReactNode }) {
-  const tutorial = useMyOnboardingTutorial();
-  const markSeen = useMarkOnboardingTutorialSeen();
-  const [isOpen, setIsOpen] = useState(false);
+  const seen = useTourSeenVersion();
+  const video = useTutorialVideo();
+  const markSeen = useMarkTourSeen();
+  const [mode, setMode] = useState<Mode>("none");
   const autoOpened = useRef(false);
-  const data = tutorial.data ?? null;
+  const pending = isTourPending(seen.data);
+  const videoData = video.data ?? null;
 
   useEffect(() => {
-    if (data?.pending && !autoOpened.current) {
+    if (pending && !autoOpened.current) {
       autoOpened.current = true;
-      setIsOpen(true);
+      setMode("tour");
     }
-  }, [data?.pending]);
+  }, [pending]);
 
-  const close = useCallback(() => {
-    setIsOpen(false);
-    if (data?.pending && !markSeen.isPending) markSeen.mutate();
-  }, [data?.pending, markSeen]);
+  const closeTour = useCallback(() => {
+    setMode("none");
+    if (pending && !markSeen.isPending) markSeen.mutate(TOUR_VERSION);
+  }, [pending, markSeen]);
 
   const controls = useMemo<TutorialControls>(
-    () => ({ available: Boolean(data), open: () => setIsOpen(true) }),
-    [data],
+    () => ({ available: true, hasVideo: Boolean(videoData), open: () => setMode("choose") }),
+    [videoData],
   );
 
   return (
     <TutorialContext.Provider value={controls}>
       {children}
-      {data ? (
-        <Dialog open={isOpen} onOpenChange={(next) => (next ? setIsOpen(true) : close())}>
+      {mode === "tour" ? <TourPopover steps={PATIENT_TOUR_STEPS} onClose={closeTour} /> : null}
+      <Dialog open={mode === "choose"} onOpenChange={(next) => !next && setMode("none")}>
+        <DialogContent
+          className="w-[calc(100%-1.5rem)] max-w-sm gap-3 rounded-2xl p-4"
+          data-testid="tutorial-chooser"
+        >
+          <DialogHeader className="pr-6 text-left">
+            <DialogTitle className="text-lg">Tutorial</DialogTitle>
+            <DialogDescription>Como você quer aprender a usar o app?</DialogDescription>
+          </DialogHeader>
+          <button
+            type="button"
+            onClick={() => setMode("tour")}
+            className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-primary px-4 text-left text-base font-semibold text-primary-foreground"
+          >
+            <ListChecks size={20} aria-hidden /> Ver passo a passo
+          </button>
+          {videoData ? (
+            <button
+              type="button"
+              onClick={() => setMode("video")}
+              className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-border px-4 text-left text-base font-semibold"
+            >
+              <PlayCircle size={20} aria-hidden /> Ver vídeo
+            </button>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+      {videoData ? (
+        <Dialog open={mode === "video"} onOpenChange={(next) => !next && setMode("none")}>
           <DialogContent
             className="w-[calc(100%-1.5rem)] max-w-md gap-3 rounded-2xl p-4"
             data-testid="onboarding-tutorial"
           >
             <DialogHeader className="pr-6 text-left">
-              <DialogTitle className="text-lg">{data.title || "Bem-vindo à Vertexa"}</DialogTitle>
-              <DialogDescription>
-                Um vídeo curto para você usar o app sozinho. Para rever depois, vá em Perfil e toque
-                em “Tutorial do app”.
-              </DialogDescription>
+              <DialogTitle className="text-lg">{videoData.title || "Bem-vindo à Vertexa"}</DialogTitle>
+              <DialogDescription>Um vídeo curto para você usar o app sozinho.</DialogDescription>
             </DialogHeader>
-            <video
-              key={data.videoUrl}
-              src={data.videoUrl}
-              controls
-              playsInline
-              preload="metadata"
-              className="max-h-[60vh] w-full rounded-xl bg-black"
-              aria-label="Vídeo do tutorial"
-            />
-            <DialogFooter>
-              <button
-                type="button"
-                onClick={close}
-                className="h-12 w-full rounded-xl bg-primary text-base font-semibold text-primary-foreground"
-              >
-                Começar a usar
-              </button>
-            </DialogFooter>
+            {videoData.kind === "youtube" ? (
+              <iframe
+                key={videoData.src}
+                src={videoData.src}
+                title="Vídeo do tutorial"
+                allow="accelerometer; encrypted-media; picture-in-picture"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                className="aspect-video w-full rounded-xl bg-black"
+              />
+            ) : (
+              <video
+                key={videoData.src}
+                src={videoData.src}
+                controls
+                playsInline
+                preload="metadata"
+                className="max-h-[60vh] w-full rounded-xl bg-black"
+                aria-label="Vídeo do tutorial"
+              />
+            )}
           </DialogContent>
         </Dialog>
       ) : null}

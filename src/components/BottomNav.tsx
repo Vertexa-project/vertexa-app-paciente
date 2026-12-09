@@ -22,6 +22,7 @@ export default function BottomNav() {
           return (
             <button
               key={tab.path}
+              data-tour={`nav-${tab.path.slice(1)}`}
               onClick={() => navigate(tab.path)}
               className="relative flex flex-col items-center justify-center gap-0.5 flex-1 h-full"
             >
