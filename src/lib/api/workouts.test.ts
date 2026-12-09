@@ -29,14 +29,22 @@ describe("getMyWorkoutPlan: minutos e kcal do treino", () => {
     expect(w.estimatedMinutes).toBe(5); // 3 séries × (40 s + 60 s)
     expect(w.estimatedCalories).toBe(30);
   });
-  it("estimated_minutes do cadastro vale; treino sem exercício fica sem tempo nem kcal", async () => {
+  it("estimated_minutes do cadastro vale", async () => {
+    h.workouts = [{ id: "w1", letter: "A", name: "A", primary_muscle_group: null, day_index: 1, estimated_minutes: 50, workout_exercises: [ex("1")] }];
+    const [a] = await getMyWorkoutPlan();
+    expect([a.estimatedMinutes, a.estimatedCalories]).toEqual([50, 300]);
+  });
+  it("treino sem nenhum exercício cadastrado não chega ao paciente (#2693); o dia só de cardio continua", async () => {
     h.workouts = [
       { id: "w1", letter: "A", name: "A", primary_muscle_group: null, day_index: 1, estimated_minutes: 50, workout_exercises: [ex("1")] },
-      { id: "w3", letter: "C", name: "C", primary_muscle_group: null, day_index: 3, estimated_minutes: null, workout_exercises: [] },
+      { id: "w3", letter: "C", name: "Pernas e glúteo", primary_muscle_group: null, day_index: 3, estimated_minutes: null, workout_exercises: [] },
+      { id: "w4", letter: "D", name: "Cardio", primary_muscle_group: null, day_index: 4, estimated_minutes: null, workout_exercises: [{ ...ex("9"), kind: "cardio", duration_seconds: 1200 }] },
+      { id: "w5", letter: "E", name: "Sem lista", primary_muscle_group: null, day_index: 5, estimated_minutes: null, workout_exercises: null },
     ];
-    const [a, c] = await getMyWorkoutPlan();
-    expect([a.estimatedMinutes, a.estimatedCalories]).toEqual([50, 300]);
-    expect([c.estimatedMinutes, c.estimatedCalories]).toEqual([0, 0]);
+    const plan = await getMyWorkoutPlan();
+    expect(plan.map((w) => w.id)).toEqual(["w1", "w4"]);
+    expect(plan[1].exercises).toHaveLength(0);
+    expect(plan[1].blocks).toHaveLength(1);
   });
 });
 

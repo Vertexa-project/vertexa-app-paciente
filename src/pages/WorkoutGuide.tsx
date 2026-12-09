@@ -325,7 +325,7 @@ export default function WorkoutGuide() {
   };
 
   const startWorkout = (fromExercise = 0) => {
-    if (!selectedWorkout) return;
+    if (!selectedWorkout || selectedWorkout.exercises.length === 0) return; // nada a executar (Quadro #2693)
     setActiveWorkoutId(selectedWorkout.id);
     const initial: Record<string, boolean[]> = {};
     selectedWorkout.exercises.forEach((ex) => {
@@ -515,122 +515,136 @@ export default function WorkoutGuide() {
                 <span className="text-sm text-muted-foreground">~{selectedWorkout.estimatedCalories} kcal</span>
               </div>
             )}
+            {selectedWorkout.exercises.length > 0 && (
             <div className="flex items-center gap-1.5" data-testid="detail-exercises">
               <Dumbbell size={16} className="text-primary" />
               <span className="text-sm text-muted-foreground">{selectedWorkout.exercises.length} {selectedWorkout.exercises.length === 1 ? "exercício" : "exercícios"}</span>
             </div>
-          </div>
-
-          {/* Stepper */}
-          <div className="flex items-center gap-1.5 mb-6">
-            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold ${
-              warmupCompleted ? "bg-emerald-500/15 text-emerald-400" : "bg-primary/15 text-primary"
-            }`}>
-              <span className="w-4 h-4 rounded-full bg-current/20 flex items-center justify-center text-[8px]">1</span>
-              Preparação
-            </div>
-            <ChevronRight size={12} className="text-muted-foreground/40" />
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold bg-muted text-muted-foreground">
-              <span className="w-4 h-4 rounded-full bg-current/20 flex items-center justify-center text-[8px]">2</span>
-              Treino
-            </div>
-            <ChevronRight size={12} className="text-muted-foreground/40" />
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold bg-muted text-muted-foreground">
-              <span className="w-4 h-4 rounded-full bg-current/20 flex items-center justify-center text-[8px]">3</span>
-              Conclusão
-            </div>
-          </div>
-
-          {/* Warmup block */}
-          <div className={`rounded-2xl p-5 mb-5 border ${
-            warmupCompleted
-              ? "bg-emerald-500/5 border-emerald-500/20"
-              : "bg-primary/5 border-primary/20"
-          }`}>
-            {/* Recommendation badge */}
-            {!warmupCompleted && (
-              <div className="flex items-center gap-1.5 mb-3">
-                <span className="text-[9px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">Recomendado</span>
-              </div>
-            )}
-
-            <div className="flex items-center gap-2.5 mb-1.5">
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${warmupCompleted ? "bg-emerald-500/15" : "bg-primary/15"}`}>
-                <StretchHorizontal size={16} className={warmupCompleted ? "text-emerald-400" : "text-primary"} />
-              </div>
-              <div>
-                <span className={`text-sm font-bold ${warmupCompleted ? "text-emerald-400" : "text-foreground"}`}>
-                  {warmupCompleted ? "Preparação concluída ✓" : "Preparação corporal"}
-                </span>
-                {!warmupCompleted && (
-                  <p className="text-[10px] text-primary font-medium">Foco em {getWarmupFocusLabel(selectedWorkout)}</p>
-                )}
-              </div>
-            </div>
-
-            <p className="text-[11px] text-muted-foreground mb-4 leading-relaxed">
-              {warmupCompleted
-                ? "Seu corpo está preparado. Siga para o treino principal com confiança."
-                : "Comece pelos exercícios de membros superiores, com foco na técnica e na amplitude do movimento."}
-            </p>
-
-            <div className="flex items-center gap-4 mb-4">
-              <div className="flex items-center gap-1.5">
-                <Dumbbell size={12} className="text-muted-foreground" />
-                <span className="text-[10px] text-muted-foreground">{warmupCountLabel(warmupList.length)}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Clock size={12} className="text-muted-foreground" />
-                <span className="text-[10px] text-muted-foreground">~{Math.ceil(totalWarmupTime / 60)} min</span>
-              </div>
-            </div>
-
-            {!warmupCompleted && (
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                onClick={startWarmup}
-                className="w-full h-12 rounded-xl gradient-orange text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 shadow-orange"
-              >
-                <Play size={16} fill="currentColor" /> Começar preparação
-              </motion.button>
             )}
           </div>
 
-          {/* Main workout CTA */}
-          {inProgress ? (
-            <div className="mb-6">
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                data-testid="resume-workout"
-                onClick={() => resumeWorkout()}
-                className="w-full h-14 rounded-2xl font-bold text-base flex items-center justify-center gap-2 gradient-orange text-primary-foreground shadow-orange"
-              >
-                <Play size={20} fill="currentColor" /> Continuar treino
-              </motion.button>
-              <p className="text-xs text-muted-foreground text-center mt-2">
-                Você parou no exercício {exerciseIndex + 1} de {selectedWorkout.exercises.length} · {completedSetsCount} de {totalSetsInWorkout} séries feitas
-              </p>
-              <button type="button" onClick={() => startWorkout()} className="w-full min-h-[44px] mt-1 text-sm font-medium text-muted-foreground">
-                Recomeçar do início
-              </button>
+          {selectedWorkout.exercises.length === 0 ? (
+            /* Quadro #2693: dia sem exercício de série (só orientações, ou treino vazio): nunca botão de iniciar nem lista vazia */
+            <div data-testid="detail-empty" className="rounded-2xl border border-border bg-card p-5 mb-6">
+              <p className="text-sm font-semibold text-foreground">Nenhum exercício neste treino.</p>
+              <p className="text-xs text-muted-foreground mt-1">Seu profissional ainda não adicionou os exercícios deste dia. Quando adicionar, eles aparecem aqui.</p>
             </div>
           ) : (
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            onClick={() => startWorkout()}
-            className={`w-full h-14 rounded-2xl font-bold text-base mb-6 flex items-center justify-center gap-2 ${
+          <>
+            {/* Stepper */}
+            <div className="flex items-center gap-1.5 mb-6">
+              <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold ${
+                warmupCompleted ? "bg-emerald-500/15 text-emerald-400" : "bg-primary/15 text-primary"
+              }`}>
+                <span className="w-4 h-4 rounded-full bg-current/20 flex items-center justify-center text-[8px]">1</span>
+                Preparação
+              </div>
+              <ChevronRight size={12} className="text-muted-foreground/40" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold bg-muted text-muted-foreground">
+                <span className="w-4 h-4 rounded-full bg-current/20 flex items-center justify-center text-[8px]">2</span>
+                Treino
+              </div>
+              <ChevronRight size={12} className="text-muted-foreground/40" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold bg-muted text-muted-foreground">
+                <span className="w-4 h-4 rounded-full bg-current/20 flex items-center justify-center text-[8px]">3</span>
+                Conclusão
+              </div>
+            </div>
+
+            {/* Warmup block */}
+            <div className={`rounded-2xl p-5 mb-5 border ${
               warmupCompleted
-                ? "gradient-orange text-primary-foreground shadow-orange"
-                : "bg-card border border-border text-muted-foreground"
-            }`}
-          >
-            <Play size={20} fill="currentColor" /> {warmupCompleted ? "Iniciar treino principal" : "Pular para o treino"}
-          </motion.button>
+                ? "bg-emerald-500/5 border-emerald-500/20"
+                : "bg-primary/5 border-primary/20"
+            }`}>
+              {/* Recommendation badge */}
+              {!warmupCompleted && (
+                <div className="flex items-center gap-1.5 mb-3">
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded-full">Recomendado</span>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${warmupCompleted ? "bg-emerald-500/15" : "bg-primary/15"}`}>
+                  <StretchHorizontal size={16} className={warmupCompleted ? "text-emerald-400" : "text-primary"} />
+                </div>
+                <div>
+                  <span className={`text-sm font-bold ${warmupCompleted ? "text-emerald-400" : "text-foreground"}`}>
+                    {warmupCompleted ? "Preparação concluída ✓" : "Preparação corporal"}
+                  </span>
+                  {!warmupCompleted && (
+                    <p className="text-[10px] text-primary font-medium">Foco em {getWarmupFocusLabel(selectedWorkout)}</p>
+                  )}
+                </div>
+              </div>
+
+              <p className="text-[11px] text-muted-foreground mb-4 leading-relaxed">
+                {warmupCompleted
+                  ? "Seu corpo está preparado. Siga para o treino principal com confiança."
+                  : "Comece pelos exercícios de membros superiores, com foco na técnica e na amplitude do movimento."}
+              </p>
+
+              <div className="flex items-center gap-4 mb-4">
+                <div className="flex items-center gap-1.5">
+                  <Dumbbell size={12} className="text-muted-foreground" />
+                  <span className="text-[10px] text-muted-foreground">{warmupCountLabel(warmupList.length)}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Clock size={12} className="text-muted-foreground" />
+                  <span className="text-[10px] text-muted-foreground">~{Math.ceil(totalWarmupTime / 60)} min</span>
+                </div>
+              </div>
+
+              {!warmupCompleted && (
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  onClick={startWarmup}
+                  className="w-full h-12 rounded-xl gradient-orange text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 shadow-orange"
+                >
+                  <Play size={16} fill="currentColor" /> Começar preparação
+                </motion.button>
+              )}
+            </div>
+
+            {/* Main workout CTA */}
+            {inProgress ? (
+              <div className="mb-6">
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  data-testid="resume-workout"
+                  onClick={() => resumeWorkout()}
+                  className="w-full h-14 rounded-2xl font-bold text-base flex items-center justify-center gap-2 gradient-orange text-primary-foreground shadow-orange"
+                >
+                  <Play size={20} fill="currentColor" /> Continuar treino
+                </motion.button>
+                <p className="text-xs text-muted-foreground text-center mt-2">
+                  Você parou no exercício {exerciseIndex + 1} de {selectedWorkout.exercises.length} · {completedSetsCount} de {totalSetsInWorkout} séries feitas
+                </p>
+                <button type="button" onClick={() => startWorkout()} className="w-full min-h-[44px] mt-1 text-sm font-medium text-muted-foreground">
+                  Recomeçar do início
+                </button>
+              </div>
+            ) : (
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              onClick={() => startWorkout()}
+              className={`w-full h-14 rounded-2xl font-bold text-base mb-6 flex items-center justify-center gap-2 ${
+                warmupCompleted
+                  ? "gradient-orange text-primary-foreground shadow-orange"
+                  : "bg-card border border-border text-muted-foreground"
+              }`}
+            >
+              <Play size={20} fill="currentColor" /> {warmupCompleted ? "Iniciar treino principal" : "Pular para o treino"}
+            </motion.button>
+            )}
+
+          </>
           )}
 
           <PlanBlocks title="Aquecimento, cardio e mobilidade" blocks={selectedWorkout.blocks ?? []} testId="detail-blocks" />
           <PlanBlocks title="Na semana" blocks={selectedWorkout.weekBlocks ?? []} testId="detail-week-blocks" />
 
+          {selectedWorkout.exercises.length > 0 ? (
           <div className="border-t border-border pt-5">
             <h2 className="text-lg font-bold text-foreground mb-4">Exercícios</h2>
             <div className="flex flex-col gap-3">
@@ -657,6 +671,7 @@ export default function WorkoutGuide() {
               ))}
             </div>
           </div>
+          ) : null}
         </div>
       </div>
     );

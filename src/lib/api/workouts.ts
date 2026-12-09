@@ -92,7 +92,9 @@ export async function getMyWorkoutPlan(): Promise<Workout[]> {
     summary: blockSummary(b), notes: b.notes?.trim() || undefined,
   }));
 
-  return rows.map((w) => {
+  // Quadro #2693: treino sem nenhum exercício cadastrado nunca aparece (nem lista, nem aba do dia, nem executar). O banco já barra salvar assim;
+  // isto cobre planos antigos. Dia só de aquecimento/cardio/mobilidade continua (tem o que mostrar).
+  return rows.filter((w) => (w.workout_exercises ?? []).length > 0).map((w) => {
     const ordered = [...(w.workout_exercises ?? [])].sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
     // aquecimento, cardio e mobilidade não viram série a série: ficam como orientação do dia
     const blocks: PlanBlock[] = ordered.filter((ex) => isBlockKind(ex.kind)).map((ex) => ({

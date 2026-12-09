@@ -141,4 +141,14 @@ describe("Retomar o treino de onde parou (Quadro #2573)", () => {
     expect(await screen.findByText("Meu Treino")).toBeInTheDocument();
     expect(screen.queryByTestId("resume-banner")).toBeNull();
   });
+
+  it("dia sem exercício de série (#2693): mostra estado vazio, sem iniciar treino, sem lista nem '0 exercícios'", async () => {
+    const w = { ...workout([], 0, 0), blocks: [{ id: "b1", kind: "cardio", name: "Esteira", summary: "20 min" }] };
+    await openWorkout(w);
+    expect(await screen.findByTestId("detail-empty")).toHaveTextContent("Nenhum exercício neste treino.");
+    expect(screen.queryByText(/Iniciar treino principal|Pular para o treino|Começar preparação/)).toBeNull();
+    expect(screen.queryByTestId("detail-exercises")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Exercícios" })).toBeNull();
+    expect(screen.getByTestId("detail-blocks")).toBeInTheDocument();
+  });
 });
