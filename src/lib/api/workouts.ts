@@ -4,6 +4,7 @@ import { registerWorkoutMuscles } from "@/lib/muscleMap";
 import { workoutSchedule, type Workout, type ExerciseSet, type PlanBlock } from "@/data/workoutData";
 import { blockSummary, isBlockKind, weeklyText, type RawBlock } from "@/lib/planBlocks";
 import { estimateKcal, workoutMinutes } from "@/lib/workoutStats";
+import { setPlanText, type RawSetEntry } from "@/lib/setPlan";
 import { getExerciseLibraryMediaIndex, normalizeExerciseName } from "./exerciseLibrary";
 
 // GIF fallback: the real seed has gif_url = null. Reuse the mock exercise GIFs by name
@@ -33,6 +34,8 @@ interface RawExercise extends RawBlock {
   gif_url: string | null;
   notes: string | null;
   order_index: number | null;
+  set_plan?: RawSetEntry[] | null;
+  rir?: string | null;
 }
 interface WeekBlockRow extends RawBlock { name: string; times_per_week?: number | null; notes?: string | null }
 interface RawWorkout {
@@ -79,7 +82,10 @@ export async function getMyWorkoutPlan(): Promise<Workout[]> {
       .select(`id, letter, name, primary_muscle_group, day_index, estimated_minutes, workout_exercises(${exCols})`)
       .eq("workout_plan_id", plan.id)
       .order("day_index", { ascending: true });
-  let res = await workoutsQuery(`${BASE_COLS}, kind, duration_seconds, distance_m, intensity, hr_min, hr_max, mobility_region`);
+  const BLOCK_COLS = `${BASE_COLS}, kind, duration_seconds, distance_m, intensity, hr_min, hr_max, mobility_region`;
+  // Quadro #2694: séries por tipo e RIR (colunas novas). Banco sem a migração: lê como antes.
+  let res = await workoutsQuery(`${BLOCK_COLS}, set_plan, rir`);
+  if (res.error) res = await workoutsQuery(BLOCK_COLS);
   if (res.error) res = await workoutsQuery(BASE_COLS);
   const { data, error } = res;
   if (error) throw error;
@@ -118,6 +124,8 @@ export async function getMyWorkoutPlan(): Promise<Workout[]> {
           restSeconds: ex.rest_seconds ?? 60,
           gifUrl: gifForName(ex.name, ex.gif_url, library),
           notes: ex.notes ?? undefined,
+          ...(setPlanText(ex.set_plan) ? { setPlan: setPlanText(ex.set_plan) } : {}),
+          ...(ex.rir?.trim() ? { rir: ex.rir.trim() } : {}),
         };
       });
 

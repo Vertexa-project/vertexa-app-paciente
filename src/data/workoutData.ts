@@ -16,6 +16,9 @@ export interface Exercise {
   restSeconds: number;
   gifUrl: string;
   notes?: string;
+  /** Quadro #2694: séries por tipo ("1 aquecimento · 3×8-12 · última drop-set") e RIR. Plano antigo vem sem. */
+  setPlan?: string;
+  rir?: string;
 }
 
 /** Aquecimento, cardio ou mobilidade do plano (Quadro #2660): não entra na execução série a série; aparece como orientação do dia. */

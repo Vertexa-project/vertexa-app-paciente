@@ -63,6 +63,23 @@ describe("Treino aberto no app", () => {
   });
 });
 
+describe("Séries por tipo e RIR (Quadro #2694)", () => {
+  const withPlan = { ...exercise("e1", "Supino reto"), setPlan: "1 aquecimento · 3×8-12 · última drop-set", rir: "1-2" };
+  it("lista e execução mostram séries por tipo e RIR; exercício de plano antigo segue com o texto de sempre", async () => {
+    await openWorkout(workout([withPlan, exercise("e2", "Crucifixo")], 10, 60));
+    expect(await screen.findByTestId("open-exercise-0")).toHaveTextContent("1 aquecimento · 3×8-12 · última drop-set · RIR 1-2");
+    expect(screen.getByTestId("open-exercise-1")).toHaveTextContent("3 séries • 10 reps");
+    fireEvent.click(await screen.findByRole("button", { name: /Pular para o treino/ }));
+    expect(await screen.findByTestId("exec-set-plan")).toHaveTextContent("1 aquecimento · 3×8-12 · última drop-set · RIR 1-2");
+  });
+  it("plano antigo não mostra a linha de séries por tipo na execução", async () => {
+    await openWorkout(workout([exercise("e1", "Supino reto")], 10, 60));
+    fireEvent.click(await screen.findByRole("button", { name: /Pular para o treino/ }));
+    await screen.findByRole("heading", { name: "Supino reto" });
+    expect(screen.queryByTestId("exec-set-plan")).toBeNull();
+  });
+});
+
 describe("Retomar o treino de onde parou (Quadro #2573)", () => {
   const three = () => workout([exercise("e1", "Supino reto"), exercise("e2", "Crucifixo"), exercise("e3", "Desenvolvimento")], 10, 60);
 

@@ -20,6 +20,7 @@ import ExerciseThumb from "@/components/ExerciseThumb";
 import NoPrescriptionYet, { NO_WORKOUT_PLAN_TITLE, NO_WORKOUT_PLAN_MESSAGE } from "@/components/NoPrescriptionYet";
 import ComingSoonLock, { ComingSoonBadge } from "@/components/ComingSoonLock";
 import { warmupCountLabel } from "@/lib/workoutStats";
+import { exerciseLine } from "@/lib/setPlan";
 import { muscleLabel } from "@/lib/muscleVolume";
 import { AuthContext } from "@/providers/auth-context";
 import { clearSession, countDone, loadSession, restorableSession, saveSession, type SavedScreen } from "@/lib/workoutSession";
@@ -663,7 +664,7 @@ export default function WorkoutGuide() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-foreground truncate">{ex.name}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {ex.sets.length} séries • {ex.sets[0]?.reps} reps
+                      {exerciseLine(ex)}
                     </p>
                   </div>
                   <ChevronRight size={18} className="text-muted-foreground flex-shrink-0" aria-hidden />
@@ -895,7 +896,7 @@ export default function WorkoutGuide() {
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground">{i + 1}. {ex.name}</p>
-                    <p className="text-xs text-muted-foreground">{ex.sets.length} séries • {ex.muscleGroups.map(muscleLabel).join(", ")}</p>
+                    <p className="text-xs text-muted-foreground">{ex.setPlan ? exerciseLine(ex) : `${ex.sets.length} séries`} • {ex.muscleGroups.map(muscleLabel).join(", ")}</p>
                   </div>
                 </div>
               </li>
@@ -961,6 +962,9 @@ export default function WorkoutGuide() {
             )}
           </AnimatePresence>
 
+          {currentExercise.setPlan || currentExercise.rir ? (
+            <p data-testid="exec-set-plan" className="mb-3 text-xs font-medium text-muted-foreground">{exerciseLine(currentExercise)}</p>
+          ) : null}
           {/* Sets */}
           <div className="flex flex-col gap-2 mb-5">
             {currentExercise.sets.map((s, i) => {
@@ -1019,7 +1023,7 @@ export default function WorkoutGuide() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-foreground">{nextExercise.name}</p>
-                  <p className="text-xs text-muted-foreground">{nextExercise.sets.length} séries • {nextExercise.sets[0]?.reps} reps</p>
+                  <p className="text-xs text-muted-foreground">{exerciseLine(nextExercise)}</p>
                 </div>
               </div>
             </div>
