@@ -4,6 +4,7 @@ import { registerWorkoutMuscles } from "@/lib/muscleMap";
 import { workoutSchedule, type Workout, type ExerciseSet, type PlanBlock } from "@/data/workoutData";
 import { blockSummary, isBlockKind, weeklyText, type RawBlock } from "@/lib/planBlocks";
 import { estimateKcal, workoutMinutes } from "@/lib/workoutStats";
+import { tidyDayName } from "@/lib/dayName";
 import { setPlanText, type RawSetEntry } from "@/lib/setPlan";
 import { getExerciseLibraryMediaIndex, normalizeExerciseName } from "./exerciseLibrary";
 
@@ -137,7 +138,7 @@ export async function getMyWorkoutPlan(): Promise<Workout[]> {
     return {
       id: w.id,
       letter: w.letter ?? "",
-      name: w.name,
+      name: tidyDayName(w.name) || w.name,
       muscleGroup: w.primary_muscle_group ?? "",
       dayOfWeek: DOW[w.day_index ?? -1] ?? "",
       dayIndex: w.day_index ?? 0,

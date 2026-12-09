@@ -72,3 +72,24 @@ describe("getMyWorkoutPlan: aquecimento, cardio e mobilidade (Quadro #2660)", ()
   });
 });
 
+describe("getMyWorkoutPlan: exercício digitado e nome do dia (Quadro #2705)", () => {
+  it("exercício sem library_id (digitado no editor) chega igual aos outros: mesmo card, ordem, séries por tipo, instrução e descanso; sem vídeo = miniatura neutra", async () => {
+    const sp = [{ type: "warmup", count: 1, reps: "12-15" }, { type: "working", count: 3, reps: "8-12" }];
+    h.workouts = [{ id: "w1", letter: "D", name: "Pernas", primary_muscle_group: "Quadríceps", day_index: 4, estimated_minutes: 60, workout_exercises: [
+      { ...ex("1"), name: "Agachamento livre com barra", order_index: 1, library_id: "quadriceps_agachamento-livre", set_plan: sp, rir: "1-2", notes: "Desça até 90°", rest_seconds: 90 },
+      { ...ex("2"), name: "Agachamento no pêndulo", order_index: 2, library_id: null, set_plan: sp, rir: "1-2", notes: "Desça até 90°", rest_seconds: 90, muscle_groups: ["quadriceps"] },
+      { ...ex("3"), name: "Cadeira flexora", order_index: 3 },
+    ] }];
+    const [w] = await getMyWorkoutPlan();
+    expect(w.exercises.map((e) => e.name)).toEqual(["Agachamento livre com barra", "Agachamento no pêndulo", "Cadeira flexora"]);
+    const [lib, typed] = w.exercises;
+    expect({ ...typed, id: "", name: "", gifUrl: "" }).toEqual({ ...lib, id: "", name: "", gifUrl: "", muscleGroups: ["quadriceps"] });
+    expect(typed).toMatchObject({ setPlan: "1 aquecimento · 3×8-12", rir: "1-2", notes: "Desça até 90°", restSeconds: 90, gifUrl: "" });
+    expect(typed.sets).toHaveLength(3);
+  });
+  it("'Dia 1 · · Segunda' (importação antiga) chega como 'Dia 1 · Segunda'", async () => {
+    h.workouts = [{ id: "w1", letter: "A", name: "Dia 1 · · Segunda", primary_muscle_group: null, day_index: 1, estimated_minutes: 50, workout_exercises: [ex("1")] }];
+    const [w] = await getMyWorkoutPlan();
+    expect(w.name).toBe("Dia 1 · Segunda");
+  });
+});
