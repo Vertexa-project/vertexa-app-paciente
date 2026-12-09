@@ -158,6 +158,8 @@ export default function WorkoutGuide() {
   // Retomar o treino de onde o paciente parou (Quadro #2573): ao sair do app, ir a outra aba do
   // app ou atualizar a página, volta ao mesmo treino, exercício e série, com o que já marcou.
   const restoredRef = useRef(false);
+  const hasSavedSession = useRef<boolean | null>(null);
+  if (hasSavedSession.current === null) hasSavedSession.current = loadSession(userId) !== null;
   const [restored, setRestored] = useState(false);
   useEffect(() => {
     if (restoredRef.current || !realPlan) return;
@@ -405,6 +407,16 @@ export default function WorkoutGuide() {
   const elapsedMinutes = workoutStartTime > 0 ? Math.round((Date.now() - workoutStartTime) / 60000) : 0;
 
   const hasAnalysis = currentExercise ? analyzedExercises.has(currentExercise.id) : false;
+
+  // Treino guardado e ficha ainda carregando: mostra só "carregando", sem piscar a lista antes de
+  // voltar ao exercício (Quadro #2573, D160).
+  if (!restored && hasSavedSession.current && !planError) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center" data-testid="resume-loading">
+        <p className="text-sm text-muted-foreground animate-pulse">Abrindo seu treino…</p>
+      </div>
+    );
+  }
 
   // ── LIST SCREEN ──
   if (screen === "list") {
