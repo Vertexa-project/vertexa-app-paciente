@@ -23,6 +23,21 @@ describe("agenda do paciente (regras puras)", () => {
     expect(statusText({ status: "desmarcado", patient_confirmed_at: null, canceled_by: "paciente" }).label).toBe("Cancelada por você");
     expect(statusText({ status: "desmarcado", patient_confirmed_at: null, canceled_by: "equipe" }).label).toBe("Cancelada pela clínica");
   });
+  it("situação nova da clínica (E2): em consulta, realizada, faltou e canceladas aparecem com o próprio texto, não como \"Confirmada pela clínica\"", () => {
+    const base = { status: "confirmado" as const, patient_confirmed_at: null, canceled_by: null };
+    expect(statusText({ ...base, situation: "em_consulta" })).toEqual({ label: "Em consulta", tone: "ok" });
+    expect(statusText({ ...base, situation: "realizada" }).label).toBe("Consulta realizada");
+    expect(statusText({ ...base, situation: "faltou" })).toEqual({ label: "Não compareceu", tone: "off" });
+    expect(statusText({ status: "desmarcado", patient_confirmed_at: null, canceled_by: "equipe", situation: "cancelada_profissional" }).label).toBe("Cancelada pela clínica");
+    expect(statusText({ status: "desmarcado", patient_confirmed_at: null, canceled_by: "paciente", situation: "cancelada_paciente" }).label).toBe("Cancelada por você");
+    // em consulta com presença confirmada antes: a situação atual manda
+    expect(statusText({ ...base, patient_confirmed_at: "2026-12-05T10:00:00Z", situation: "em_consulta" }).label).toBe("Em consulta");
+  });
+  it("situação agendada ou confirmada segue as regras de antes; sem situação (servidor antigo) também", () => {
+    expect(statusText({ status: "pendente", patient_confirmed_at: null, canceled_by: null, situation: "agendada" }).label).toBe("Aguardando a clínica confirmar");
+    expect(statusText({ status: "confirmado", patient_confirmed_at: null, canceled_by: null, situation: "confirmada" }).label).toBe("Confirmada pela clínica");
+    expect(statusText({ status: "confirmado", patient_confirmed_at: "2026-12-05T10:00:00Z", canceled_by: null, situation: "confirmada" }).label).toBe("Presença confirmada");
+  });
   it("pedido à secretária: texto por situação e motivo da recusa", () => {
     expect(requestStatusText({ status: "aberto", refusal_reason: null })).toContain("secretária vai responder");
     expect(requestStatusText({ status: "recusado", refusal_reason: "Sem agenda" })).toBe("A clínica não conseguiu atender: Sem agenda");
