@@ -27,6 +27,7 @@ import { localDateKey } from "@/lib/pendingLogic";
 import BottomNav from "@/components/BottomNav";
 import MealOptionsSheet from "@/components/MealOptionsSheet";
 import DaySimulatorSheet from "@/components/DaySimulatorSheet";
+import FoodLogSection from "@/components/FoodLogSection";
 import { allOptions, type MealOption } from "@/lib/mealOptions";
 import NoPrescriptionYet, {
   NO_MEAL_PLAN_TITLE,
@@ -123,6 +124,7 @@ export default function Plan() {
       // meal_logs já está atualizado (mutationFn aguardada) -> estas leituras refletem o toggle na hora.
       void qc.invalidateQueries({ queryKey: ["mealsDoneToday"] });
       void qc.invalidateQueries({ queryKey: ["mealAdherenceToday"] });
+      void qc.invalidateQueries({ queryKey: ["foodDiary"] }); // Diário alimentar (#2575): plano seguido muda com a marca
       // NÃO invalidar ['adherence'] aqui: o snapshot do VRI é escrito por cadeia async do eventSync;
       // invalidar agora releria o snapshot ANTIGO. Quem invalida ['adherence'] é o eventSync, pós-insert.
     },
@@ -141,6 +143,7 @@ export default function Plan() {
       void qc.invalidateQueries({ queryKey: ["mealsDoneToday"] });
       void qc.invalidateQueries({ queryKey: optionsKey });
       void qc.invalidateQueries({ queryKey: ["mealAdherenceToday"] });
+      void qc.invalidateQueries({ queryKey: ["foodDiary"] });
     },
   });
 
@@ -281,11 +284,14 @@ export default function Plan() {
               ) : !usingRealMeals ? (
                 // RESOLVEU e não há plano: estado vazio honesto. Nenhuma refeição, nenhum
                 // horário, nenhuma caloria — nada que o nutricionista não tenha prescrito.
-                <NoPrescriptionYet
-                  title={NO_MEAL_PLAN_TITLE}
-                  message={NO_MEAL_PLAN_MESSAGE}
-                  icon={UtensilsCrossed}
-                />
+                <>
+                  <NoPrescriptionYet
+                    title={NO_MEAL_PLAN_TITLE}
+                    message={NO_MEAL_PLAN_MESSAGE}
+                    icon={UtensilsCrossed}
+                  />
+                  <FoodLogSection meals={[]} onToggleMeal={() => undefined} onOpenOptions={() => undefined} />
+                </>
               ) : (
                 <>
                   {planTitle && (
@@ -298,6 +304,11 @@ export default function Plan() {
                     className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary">
                     <Utensils size={18} /> Simular meu dia
                   </button>
+                  <FoodLogSection
+                    meals={meals.map((m) => ({ id: m.id, name: m.name, time: m.time, done: doneToday?.has(m.id) ?? false }))}
+                    onToggleMeal={(mealId, on) => toggleMeal.mutate({ mealId, on })}
+                    onOpenOptions={(mealId) => setOptionsMealId(mealId)}
+                  />
                   {meals.map((meal) => {
                     const isDone = doneToday?.has(meal.id) ?? false;
                     return (
