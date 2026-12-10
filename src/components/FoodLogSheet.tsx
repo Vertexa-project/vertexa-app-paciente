@@ -89,7 +89,8 @@ function Body({ onOpenChange, entry, day, meals, onToggleMeal, onOpenOptions, on
     setError(null);
   };
   const canEstimate = (text.trim().length > 0 || photo != null) && !estimate.isPending;
-  const patch = (key: string, p: Partial<DraftItem>) => setItems((l) => l.map((i) => (i.key === key ? { ...i, ...p } : i)));
+  // Ao mexer num campo, o aviso do salvar anterior sai: senão "parece alto demais" fica na tela depois de corrigido.
+  const patch = (key: string, p: Partial<DraftItem>) => { setItems((l) => l.map((i) => (i.key === key ? { ...i, ...p } : i))); setError(null); setBadKey(undefined); };
   const total = draftTotal(items);
 
   return (

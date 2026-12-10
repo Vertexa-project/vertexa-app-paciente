@@ -112,7 +112,7 @@ export default function FoodDiarySheet({ open, onOpenChange, onRegister, onEdit 
                 );
               })}
             </div>
-            <p className="text-sm font-semibold capitalize text-foreground" data-testid="diary-day-title">{dayTitle(selected)}</p>
+            <p className="text-sm font-semibold text-foreground" data-testid="diary-day-title">{dayTitle(selected)}</p>
             {isLoading ? <p className="text-xs text-muted-foreground">Carregando…</p> : null}
             {isError ? <p role="alert" className="text-xs text-red-400">Não foi possível carregar o diário. <button type="button" className="font-semibold text-primary" onClick={() => refetch()}>Tentar de novo</button></p> : null}
             {data ? (

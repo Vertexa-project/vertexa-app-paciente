@@ -83,6 +83,19 @@ describe("FoodLogSheet — Registrar o que comi", () => {
     expect(api.saveFoodEntry).not.toHaveBeenCalled();
   });
 
+  it("corrigir o campo tira o aviso do salvar anterior (D190)", async () => {
+    api.estimateFood.mockResolvedValue(estimate());
+    render(wrap(<FoodLogSheet {...props()} />));
+    fireEvent.change(screen.getByTestId("food-text"), { target: { value: "pizza" } });
+    fireEvent.click(screen.getByTestId("food-estimate"));
+    await screen.findByTestId("food-items");
+    fireEvent.change(screen.getAllByLabelText("Calorias (kcal)")[0], { target: { value: "594500" } });
+    fireEvent.click(screen.getByTestId("food-save"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("parece alto demais");
+    fireEvent.change(screen.getAllByLabelText("Calorias (kcal)")[0], { target: { value: "500" } });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("limite diário: mostra o aviso e deixa preencher na mão", async () => {
     api.estimateFood.mockRejectedValue(new FoodLogError("Você chegou ao limite de estimativas de hoje. Preencha os valores você mesmo ou tente amanhã.", "limit"));
     render(wrap(<FoodLogSheet {...props()} />));

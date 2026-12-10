@@ -51,7 +51,7 @@ describe("foodLog — dias e meta", () => {
     expect(dayKey(new Date(2026, 0, 1))).toBe("2026-01-01");
     expect(dayTitle("2026-12-10", t)).toBe("Hoje");
     expect(dayTitle("2026-12-09", t)).toBe("Ontem");
-    expect(dayTitle("2026-12-07", t)).toMatch(/segunda.*7 de dezembro/);
+    expect(dayTitle("2026-12-07", t)).toBe("Segunda-feira, 7 de dezembro");
     expect(dayChip("2026-12-09")).toEqual({ weekday: "qua", day: "9" });
   });
   it("meta: ±10% é dentro; sem meta não cobra; texto sem culpa", () => {

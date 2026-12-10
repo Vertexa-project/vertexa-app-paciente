@@ -129,7 +129,9 @@ export function dayTitle(key: string, today = new Date()): string {
   if (key === dayKey(today)) return "Hoje";
   if (key === lastDays(2, today)[1]) return "Ontem";
   const [y, m, d] = key.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  const t = new Date(y, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  // Só a primeira letra maiúscula ("Quinta-feira, 10 de dezembro"); o CSS capitalize deixava "Quinta-Feira, 10 De Dezembro".
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }
 export function dayChip(key: string): { weekday: string; day: string } {
   const [y, m, d] = key.split("-").map(Number);
