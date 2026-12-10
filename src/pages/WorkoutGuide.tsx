@@ -111,6 +111,23 @@ export default function WorkoutGuide() {
   const [restTime, setRestTime] = useState(0);
   const [workoutStartTime, setWorkoutStartTime] = useState<number>(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Botões flutuantes (vídeo e chat) ficam acima do cartão de ação da execução; na tela final o chat some.
+  const bottomBarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (screen === "complete") root.dataset.fab = "hide";
+    else delete root.dataset.fab;
+    const el = bottomBarRef.current;
+    if (screen !== "execution" || !el) {
+      root.style.removeProperty("--fab-lift");
+      return () => { delete root.dataset.fab; };
+    }
+    const apply = () => root.style.setProperty("--fab-lift", `${Math.max(0, Math.ceil(el.getBoundingClientRect().height) + 12 - 88)}px`);
+    apply();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(apply) : null;
+    ro?.observe(el);
+    return () => { ro?.disconnect(); root.style.removeProperty("--fab-lift"); delete root.dataset.fab; };
+  }, [screen, isResting]);
   // Treino com séries em andamento (Quadro #2573). Pode ser diferente do treino aberto na tela:
   // espiar outro treino não apaga o progresso; só começar outro treino ou concluir apaga.
   const [activeWorkoutId, setActiveWorkoutId] = useState<string | null>(null);
@@ -439,7 +456,8 @@ export default function WorkoutGuide() {
   // — o mesmo laudo, para qualquer exercício, sem vídeo nenhum. Sem análise real, não há
   // análise a exibir. A folha de captura passou a mostrar o cadeado "em breve".
 
-  const elapsedMinutes = workoutStartTime > 0 ? Math.round((Date.now() - workoutStartTime) / 60000) : 0;
+  // Treino feito em menos de 1 min (ex.: 'Já fiz' em tudo) mostra 1 min, não o tempo estimado do plano.
+  const elapsedMinutes = workoutStartTime > 0 ? Math.max(1, Math.round((Date.now() - workoutStartTime) / 60000)) : 0;
 
   const hasAnalysis = currentExercise ? analyzedExercises.has(currentExercise.id) : false;
 
@@ -1081,8 +1099,8 @@ export default function WorkoutGuide() {
           onClick={() => {
             setShowCaptureSheet(true);
           }}
-          className="fixed bottom-[140px] right-5 z-40 w-12 h-12 rounded-full bg-primary shadow-lg shadow-primary/30 flex items-center justify-center"
-          style={{ maxWidth: 430 }}
+          className="fixed right-5 z-40 w-12 h-12 rounded-full bg-primary shadow-lg shadow-primary/30 flex items-center justify-center"
+          style={{ maxWidth: 430, bottom: "calc(140px + var(--fab-lift, 0px))" }}
         >
           <Video size={20} className="text-primary-foreground" />
         </motion.button>
@@ -1326,6 +1344,7 @@ export default function WorkoutGuide() {
         </AnimatePresence>
 
         {/* Bottom action / Rest overlay */}
+        <div ref={bottomBarRef}>
         <AnimatePresence>
           {isResting ? (
             <motion.div
@@ -1412,6 +1431,7 @@ export default function WorkoutGuide() {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </div>
     );
   }

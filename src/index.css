@@ -119,3 +119,6 @@
     padding-top: env(safe-area-inset-top, 0px);
   }
 }
+
+/* Tela "Treino Concluído!": o chat flutuante não cobre o botão final (Quadro #2574). */
+html[data-fab="hide"] [data-tour="chat-button"] { display: none; }

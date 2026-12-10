@@ -47,8 +47,8 @@ export default function FloatingChatButton() {
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
         data-tour="chat-button"
         onClick={() => navigate("/team-chat", { state: { toDiscipline: contextRecipient[location.pathname] ?? null } })}
-        className="fixed z-40 right-5 bottom-[88px] flex items-center gap-2 gradient-orange rounded-full shadow-lg shadow-primary/30 active:shadow-primary/50 transition-shadow"
-        style={{ padding: showLabel ? "12px 18px 12px 14px" : "14px" }}
+        className="fixed z-40 right-5 flex items-center gap-2 gradient-orange rounded-full shadow-lg shadow-primary/30 active:shadow-primary/50 transition-shadow"
+        style={{ bottom: "calc(88px + var(--fab-lift, 0px))", padding: showLabel ? "12px 18px 12px 14px" : "14px" }}
       >
         <MsChatBubble size={24} filled className="text-primary-foreground shrink-0" />
 
