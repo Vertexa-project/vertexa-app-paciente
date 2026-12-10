@@ -15,7 +15,10 @@ export interface MyAppointment {
   id: string; starts_at: string; ends_at: string | null; status: "confirmado" | "pendente" | "desmarcado"; title: string; type: string; origin: "painel" | "paciente" | "pedido";
   service_id: string | null; professional_id: string | null; professional_name: string | null; unit_name: string | null; patient_confirmed_at: string | null; canceled_by: "paciente" | "equipe" | null;
   can_cancel: boolean; can_reschedule: boolean; can_confirm: boolean;
+  /** Consulta online (Quadro #2570 E4). O servidor só manda `tele` quando há sala e a consulta não está cancelada; o `url` só vem de 30 min antes até o fim. */
+  situation?: string; is_telemedicine?: boolean; tele?: TeleInfo | null;
 }
+export type TeleInfo = { state: "opens_later"; opens_at: string; url?: undefined } | { state: "open"; opens_at: string; url: string };
 export interface MyRequest {
   id: string; status: "aberto" | "marcado" | "recusado" | "cancelado"; preferred_days: number[]; preferred_period: Period; note: string | null; service_name: string | null; refusal_reason: string | null; created_at: string;
 }
@@ -99,3 +102,12 @@ export function agendaError(err: unknown): string {
 
 export const CANCEL_RULE = (hours: number): string =>
   hours <= 0 ? "" : `Para cancelar ou remarcar pelo app, é preciso avisar com pelo menos ${hours} ${hours === 1 ? "hora" : "horas"} de antecedência.`;
+
+/** Só abre o Jitsi público com o nome de sala que o servidor gera (nada de outro endereço vindo de resposta inesperada). */
+export const TELE_URL_RE = /^https:\/\/meet\.jit\.si\/vertexa-[0-9a-f]{64}$/;
+export const safeTeleUrl = (url: string | undefined | null): string | null => (url && TELE_URL_RE.test(url) ? url : null);
+
+/** Texto do cartão da teleconsulta: dentro da janela, o convite; fora, quando a sala abre. */
+export function teleText(t: TeleInfo): string {
+  return t.state === "open" ? "A sala está aberta. Entre pelo botão quando for a hora da consulta." : `A sala abre 30 min antes da consulta, às ${timeBR(t.opens_at)} (${dayLabel(dayKey(t.opens_at))}).`;
+}

@@ -92,3 +92,44 @@ describe("Minhas consultas (app do paciente)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Já passou do prazo");
   });
 });
+
+describe("Teleconsulta no app do paciente", () => {
+  const ROOM = "vertexa-" + "9a8b7c6d".repeat(8);
+  const mins = (m: number) => new Date(Date.now() + m * 60000).toISOString();
+  it("dentro da janela: cartão Teleconsulta com 'Entrar na sala' abrindo o Jitsi em nova aba", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, requests: [], appointments: [appt({ starts_at: mins(10), ends_at: mins(70), can_confirm: false, can_cancel: false, can_reschedule: false, is_telemedicine: true, tele: { state: "open", opens_at: mins(-20), url: `https://meet.jit.si/${ROOM}` } })] };
+    view();
+    const tele = await screen.findByTestId("teleconsulta");
+    expect(tele).toHaveTextContent("Teleconsulta");
+    const link = within(tele).getByRole("link", { name: "Entrar na sala" });
+    expect(link).toHaveAttribute("href", `https://meet.jit.si/${ROOM}`);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+  });
+  it("fora da janela: diz quando a sala abre e não mostra botão nem link", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, requests: [], appointments: [appt({ starts_at: future(2), ends_at: future(2), is_telemedicine: true, tele: { state: "opens_later", opens_at: future(2) } })] };
+    view();
+    const tele = await screen.findByTestId("teleconsulta");
+    expect(tele).toHaveTextContent("A sala abre 30 min antes da consulta");
+    expect(within(tele).queryByRole("link")).toBeNull();
+    expect(tele.innerHTML).not.toContain("meet.jit.si");
+  });
+  it("consulta sem teleconsulta (presencial ou cancelada) não mostra o cartão", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, requests: [], appointments: [appt({ tele: null }), appt({ id: "a2", status: "desmarcado", tele: null })] };
+    view();
+    await screen.findAllByTestId("minha-consulta");
+    expect(screen.queryByTestId("teleconsulta")).toBeNull();
+  });
+  it("endereço que não é do Jitsi com sala do servidor não vira link", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, requests: [], appointments: [appt({ starts_at: mins(5), ends_at: mins(65), tele: { state: "open", opens_at: mins(-25), url: "https://evil.example/x" } })] };
+    view();
+    const tele = await screen.findByTestId("teleconsulta");
+    expect(within(tele).queryByRole("link")).toBeNull();
+  });
+  it("consulta que começou há mais de 1 h mas ainda está na janela continua em 'Próximas'", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, requests: [], appointments: [appt({ starts_at: mins(-80), ends_at: mins(20), can_confirm: false, can_cancel: false, can_reschedule: false, tele: { state: "open", opens_at: mins(-110), url: `https://meet.jit.si/${ROOM}` } })] };
+    view();
+    expect(await screen.findByRole("link", { name: "Entrar na sala" })).toBeInTheDocument();
+  });
+});
+

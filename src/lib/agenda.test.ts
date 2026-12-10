@@ -42,3 +42,17 @@ describe("agenda do paciente (regras puras)", () => {
     expect(CANCEL_RULE(24)).toContain("24 horas"); expect(CANCEL_RULE(1)).toContain("1 hora "); expect(CANCEL_RULE(0)).toBe("");
   });
 });
+
+describe("teleconsulta (E4)", () => {
+  const room = "vertexa-" + "ab12cd34".repeat(8);
+  it("safeTeleUrl só aceita o Jitsi público com o nome de sala do servidor", async () => {
+    const { safeTeleUrl } = await import("./agenda");
+    expect(safeTeleUrl(`https://meet.jit.si/${room}`)).toBe(`https://meet.jit.si/${room}`);
+    for (const u of [undefined, null, "", "https://meet.jit.si/curta", `http://meet.jit.si/${room}`, `https://meet.jit.si.evil.com/${room}`, `https://evil.com/${room}`, `javascript:alert(1)`]) expect(safeTeleUrl(u)).toBeNull();
+  });
+  it("teleText diz quando a sala abre (30 min antes) ou que está aberta", async () => {
+    const { teleText } = await import("./agenda");
+    expect(teleText({ state: "opens_later", opens_at: "2026-12-11T12:30:00Z" })).toMatch(/A sala abre 30 min antes da consulta, às 09:30/);
+    expect(teleText({ state: "open", opens_at: "2026-12-11T12:30:00Z", url: `https://meet.jit.si/${room}` })).toMatch(/aberta/);
+  });
+});

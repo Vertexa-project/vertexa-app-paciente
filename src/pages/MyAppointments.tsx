@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -7,10 +7,22 @@ import BottomNav from "@/components/BottomNav";
 import { MsArrowBack as ArrowLeft, MsIcon } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cancelAppointment, cancelSecretaryRequest, confirmPresence, getMyAgenda } from "@/lib/api/agenda";
-import { agendaError, CANCEL_RULE, daysText, PERIOD_LABEL, requestStatusText, statusText, whenBR, type MyAppointment, type MyRequest } from "@/lib/agenda";
+import { agendaError, CANCEL_RULE, daysText, PERIOD_LABEL, requestStatusText, safeTeleUrl, statusText, teleText, whenBR, type MyAppointment, type MyRequest } from "@/lib/agenda";
 
 const btnMain = "flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60";
 const btnSoft = "flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card text-sm font-medium text-foreground disabled:opacity-60";
+
+/** Teleconsulta: dentro da janela mostra "Entrar na sala" (nova aba, para câmera e microfone funcionarem no celular); fora, quando a sala abre. */
+function TeleCard({ tele }: { tele: NonNullable<MyAppointment["tele"]> }) {
+  const url = tele.state === "open" ? safeTeleUrl(tele.url) : null;
+  return (
+    <div className="mt-3 min-w-0 space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3" data-testid="teleconsulta" aria-label="Teleconsulta">
+      <p className="flex items-center gap-2 text-sm font-semibold text-foreground"><MsIcon name="videocam" size={18} className="shrink-0 text-primary" aria-hidden />Teleconsulta</p>
+      <p className="break-words text-[13px] text-foreground">{url ? teleText(tele) : tele.state === "open" ? "A sala está sendo preparada. Atualize a tela em instantes." : teleText(tele)}</p>
+      {url ? <a href={url} target="_blank" rel="noopener noreferrer" className={btnMain}><MsIcon name="videocam" size={18} aria-hidden />Entrar na sala</a> : null}
+    </div>
+  );
+}
 
 function AppointmentCard({ a, noticeHours, busy, onConfirm, onCancel, onReschedule }: { a: MyAppointment; noticeHours: number; busy: boolean; onConfirm: () => void; onCancel: () => void; onReschedule: () => void }) {
   const [asking, setAsking] = useState(false);
@@ -27,6 +39,7 @@ function AppointmentCard({ a, noticeHours, busy, onConfirm, onCancel, onReschedu
           <span className={`mt-1.5 inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${st.tone === "ok" ? "bg-primary/10 text-primary" : st.tone === "wait" ? "bg-muted text-foreground" : "bg-muted text-muted-foreground"}`}>{st.label}</span>
         </div>
       </div>
+      {a.tele ? <TeleCard tele={a.tele} /> : null}
       {a.can_confirm ? <button type="button" disabled={busy} onClick={onConfirm} className={`${btnMain} mt-3`}>{busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}Confirmar presença</button> : null}
       {a.can_reschedule || a.can_cancel ? (
         asking ? (
@@ -73,7 +86,19 @@ export default function MyAppointments() {
   const cancelReq = useMutation({ mutationFn: (id: string) => { setBusyId(id); return cancelSecretaryRequest(id); }, ...done });
   const d = q.data;
   const now = Date.now();
-  const upcoming = (d?.appointments ?? []).filter((a) => a.status !== "desmarcado" && new Date(a.starts_at).getTime() >= now - 60 * 60 * 1000);
+  // quando a janela de 30 min de alguma consulta abre, busca de novo (o link só chega do servidor dentro da janela)
+  const nextOpen = (d?.appointments ?? []).reduce<number | null>((m, a) => {
+    if (a.tele?.state !== "opens_later") return m;
+    const t = new Date(a.tele.opens_at).getTime();
+    return t > Date.now() && (m === null || t < m) ? t : m;
+  }, null);
+  const { refetch } = q;
+  useEffect(() => {
+    if (nextOpen === null) return;
+    const id = window.setTimeout(() => { void refetch(); }, Math.min(nextOpen - Date.now() + 1000, 2_000_000_000));
+    return () => window.clearTimeout(id);
+  }, [nextOpen, refetch]);
+  const upcoming = (d?.appointments ?? []).filter((a) => a.status !== "desmarcado" && (new Date(a.starts_at).getTime() >= now - 60 * 60 * 1000 || a.tele?.state === "open"));
   const past = (d?.appointments ?? []).filter((a) => !upcoming.includes(a)).slice(-5).reverse();
   const requests = (d?.requests ?? []).filter((r) => r.status !== "cancelado");
 
