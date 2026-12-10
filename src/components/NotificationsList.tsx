@@ -32,15 +32,22 @@ export function timeLabel(iso: string, now: Date): string {
 }
 
 
+/** Só caminho interno do app ("/consultas?..."): nunca "//outro-site", "https://..." nem "javascript:...". */
+export function safeNotificationLink(link: string | null | undefined): string | null {
+  return typeof link === "string" && /^\/(?!\/)[^\s]*$/.test(link) ? link : null;
+}
+
 export interface NotificationsListProps {
   notifications: NotificationRow[];
   isLoading: boolean;
   isError: boolean;
   markRead: (id: string) => void;
+  /** Abre o destino do aviso (consulta, etc.). Sem isto os avisos só marcam como lido. */
+  onOpen?: (link: string) => void;
 }
 
 /** Corpo da lista (estados de erro/carregando/vazio + itens). Usado na página e no painel do sino. */
-export default function NotificationsList({ notifications, isLoading, isError, markRead }: NotificationsListProps) {
+export default function NotificationsList({ notifications, isLoading, isError, markRead, onOpen }: NotificationsListProps) {
   const now = new Date();
   return (
     <>
@@ -77,13 +84,14 @@ export default function NotificationsList({ notifications, isLoading, isError, m
             const Icon = typeIcons[n.type] || Bell;
             const colorClass = typeColors[n.type] || "bg-muted text-muted-foreground";
             const unread = !n.read_at;
+            const link = onOpen ? safeNotificationLink(n.link) : null;
             return (
               <motion.button
                 key={n.id}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
-                onClick={() => unread && markRead(n.id)}
+                onClick={() => { if (unread) markRead(n.id); if (link) onOpen?.(link); }}
                 className={`w-full text-left flex items-start gap-3 p-4 rounded-xl ${unread ? "bg-card" : "bg-card/50"} ${unread ? "active:scale-[0.99] transition-transform" : ""}`}
               >
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${colorClass}`}>
@@ -95,7 +103,7 @@ export default function NotificationsList({ notifications, isLoading, isError, m
                     {unread && <span className="w-2 h-2 rounded-full bg-primary shrink-0 mt-1.5" />}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{n.body}</p>
-                  <span className="text-[10px] text-muted-foreground mt-1 block">{timeLabel(n.created_at, now)}</span>
+                  <span className="text-[10px] text-muted-foreground mt-1 flex items-center gap-2">{timeLabel(n.created_at, now)}{link ? <span className="font-semibold text-primary">Ver consulta</span> : null}</span>
                 </div>
               </motion.button>
             );

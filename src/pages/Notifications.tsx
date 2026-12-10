@@ -26,7 +26,7 @@ export default function Notifications() {
             </button>
           )}
         </div>
-        <NotificationsList notifications={notifications} isLoading={isLoading} isError={isError} markRead={markRead} />
+        <NotificationsList notifications={notifications} isLoading={isLoading} isError={isError} markRead={markRead} onOpen={(link) => navigate(link)} />
       </div>
       <BottomNav />
     </div>

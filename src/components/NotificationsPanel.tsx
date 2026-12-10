@@ -1,11 +1,13 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useNotifications } from "@/hooks/useNotifications";
 import { tracker } from "@/lib/eventTracker";
 import NotificationsList from "@/components/NotificationsList";
 
 // PDF do Ernâni (tela 02): o sino abre um painel sobre a Home, não outra tela.
-function PanelBody() {
+function PanelBody({ onClose }: { onClose: () => void }) {
+  const navigate = useNavigate();
   const { notifications, unreadCount, isLoading, isError, markRead, markAllRead } = useNotifications();
   useEffect(() => { tracker.track("notification_viewed"); }, []);
   return (
@@ -20,7 +22,7 @@ function PanelBody() {
       </div>
       <SheetDescription className="sr-only">Avisos da sua clínica e da sua equipe</SheetDescription>
       <div className="max-h-[60vh] overflow-y-auto pb-2">
-        <NotificationsList notifications={notifications} isLoading={isLoading} isError={isError} markRead={markRead} />
+        <NotificationsList notifications={notifications} isLoading={isLoading} isError={isError} markRead={markRead} onOpen={(link) => { onClose(); navigate(link); }} />
       </div>
     </>
   );
@@ -30,7 +32,7 @@ export default function NotificationsPanel({ open, onOpenChange }: { open: boole
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="bg-card border-border rounded-t-3xl max-w-[430px] mx-auto pb-8">
-        <PanelBody />
+        <PanelBody onClose={() => onOpenChange(false)} />
       </SheetContent>
     </Sheet>
   );

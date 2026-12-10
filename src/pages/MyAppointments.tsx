@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import BottomNav from "@/components/BottomNav";
 import { MsArrowBack as ArrowLeft, MsIcon } from "@/components/icons";
@@ -24,13 +24,16 @@ function TeleCard({ tele }: { tele: NonNullable<MyAppointment["tele"]> }) {
   );
 }
 
-function AppointmentCard({ a, noticeHours, busy, onConfirm, onCancel, onReschedule }: { a: MyAppointment; noticeHours: number; busy: boolean; onConfirm: () => void; onCancel: () => void; onReschedule: () => void }) {
+function AppointmentCard({ a, noticeHours, busy, highlight, onConfirm, onCancel, onReschedule }: { a: MyAppointment; noticeHours: number; busy: boolean; highlight: boolean; onConfirm: () => void; onCancel: () => void; onReschedule: () => void }) {
   const [asking, setAsking] = useState(false);
   const st = statusText(a);
   const act = canAct(a);
   const locked = act && !a.can_cancel;
+  const ref = useRef<HTMLLIElement>(null);
+  // vindo do aviso do app (/consultas?consulta=ID): rola até a consulta e deixa claro qual é
+  useEffect(() => { if (highlight) ref.current?.scrollIntoView?.({ block: "center", behavior: "smooth" }); }, [highlight]);
   return (
-    <li className="min-w-0 rounded-xl border border-border bg-card p-3.5" data-testid="minha-consulta">
+    <li ref={ref} className={`min-w-0 rounded-xl border bg-card p-3.5 ${highlight ? "border-primary ring-2 ring-primary/40" : "border-border"}`} data-testid="minha-consulta" data-destaque={highlight ? "true" : "false"}>
       <div className="flex items-start gap-3">
         <MsIcon name="event" size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden />
         <div className="min-w-0 flex-1">
@@ -77,6 +80,8 @@ function RequestCard({ r, busy, onCancel }: { r: MyRequest; busy: boolean; onCan
 /** Minhas consultas (Quadro #2055 · E7): próximas consultas com confirmar presença, remarcar e cancelar; pedidos à secretária; atalhos para marcar. */
 export default function MyAppointments() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const target = params.get("consulta");
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["myAgenda"], queryFn: getMyAgenda, retry: false });
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +135,7 @@ export default function MyAppointments() {
               {upcoming.length === 0 ? <p className="rounded-xl border border-border bg-card p-3.5 text-sm text-muted-foreground">Você não tem consulta marcada.</p> : (
                 <ul className="space-y-2.5">
                   {upcoming.map((a) => (
-                    <AppointmentCard key={a.id} a={a} noticeHours={d.cancel_notice_hours} busy={busyId === a.id}
+                    <AppointmentCard key={a.id} a={a} noticeHours={d.cancel_notice_hours} busy={busyId === a.id} highlight={target === a.id}
                       onConfirm={() => confirm.mutate(a.id)} onCancel={() => cancel.mutate(a.id)} onReschedule={() => navigate(`/consultas/marcar?remarcar=${a.id}&servico=${a.service_id ?? ""}`)} />
                   ))}
                 </ul>

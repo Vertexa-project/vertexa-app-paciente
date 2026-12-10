@@ -21,6 +21,8 @@ export interface NotificationRow {
   body: string;
   read_at: string | null; // null = não lida (badge)
   created_at: string;
+  /** Caminho interno do app para onde o aviso leva (ex.: /consultas?consulta=ID); null = só informa. */
+  link?: string | null;
 }
 
 /** Notificações do paciente atual, mais recente primeiro. Vazio sem paciente resolvido. */
