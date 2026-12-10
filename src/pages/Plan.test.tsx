@@ -30,6 +30,11 @@ vi.mock("@/lib/api", () => ({
   getMyNutritionSimulation: api.simulate,
 }));
 
+vi.mock("@/lib/api/foodLog", async () => ({
+  ...(await vi.importActual<typeof import("@/lib/api/foodLog")>("@/lib/api/foodLog")),
+  getMyFoodDiary: vi.fn(async () => ({ has_plan: true, plan_title: "Plano", notice: "n", from: "2026-12-01", to: "2026-12-10", target: { kcal: 2000, protein_g: null, carb_g: null, fat_g: null }, days: [] })),
+}));
+
 const { default: Plan } = await import("./Plan");
 const { NO_WORKOUT_PLAN_TITLE } = await import("@/components/NoPrescriptionYet");
 
@@ -172,6 +177,26 @@ describe("Plano › Alimentar — Simular meu dia (Quadro #2055, Entrega 4)", ()
     fireEvent.click(btn);
     expect(await screen.findByText("Você ainda não tem plano alimentar para simular.")).toBeInTheDocument();
     expect(api.simulate).toHaveBeenCalledWith({ options: {}, optional: [] });
+  });
+});
+
+describe("Plano › Alimentar — Registrar o que comi e Meu diário (Quadro #2575)", () => {
+  it("os dois botões aparecem com plano e sem plano; abrem o registro e o diário", async () => {
+    api.nutrition = null;
+    const { unmount } = renderPlan();
+    await screen.findAllByText(/ainda não/i);
+    expect(screen.getByTestId("open-food-log")).toHaveTextContent("Registrar o que comi");
+    expect(screen.getByTestId("open-food-diary")).toHaveTextContent("Meu diário");
+    unmount();
+    api.nutrition = { title: "Plano", status: "active", meals: [MEAL] };
+    renderPlan();
+    fireEvent.click(await screen.findByTestId("open-food-log"));
+    expect(await screen.findByTestId("food-text")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Comi o do plano" })).toBeInTheDocument();   // com plano: marcar a refeição do plano dentro do registro
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    fireEvent.click(screen.getByTestId("open-food-diary"));
+    expect(await screen.findByTestId("diary-summary")).toBeInTheDocument();
+    expect(screen.getByTestId("diary-empty")).toHaveTextContent("Nada registrado neste dia ainda.");
   });
 });
 
