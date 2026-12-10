@@ -133,3 +133,49 @@ describe("Teleconsulta no app do paciente", () => {
   });
 });
 
+
+describe("Próximas consultas só com o que ainda vale (D197)", () => {
+  const mins = (m: number) => new Date(Date.now() + m * 60000).toISOString();
+  const none = { can_cancel: true, can_reschedule: true, can_confirm: true };
+  it("em consulta: sem Confirmar presença, Cancelar nem Remarcar; mostra a situação e o cartão Teleconsulta", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, requests: [], appointments: [appt({ situation: "em_consulta", starts_at: mins(-10), ends_at: mins(50), ...none, tele: { state: "open", opens_at: mins(-40), url: "https://meet.jit.si/vertexa-" + "ab".repeat(32) } })] };
+    view();
+    const card = await screen.findByTestId("minha-consulta");
+    expect(card).toHaveTextContent("Em consulta");
+    expect(within(card).getByTestId("teleconsulta")).toBeInTheDocument();
+    for (const n of ["Confirmar presença", "Cancelar", "Remarcar"]) expect(within(card).queryByRole("button", { name: n })).toBeNull();
+  });
+  it("realizada, faltou e canceladas não aparecem em Próximas (ficam em Anteriores) nem têm botões", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, requests: [], appointments: [
+      appt({ id: "r", situation: "realizada", starts_at: mins(-30), ends_at: mins(30), ...none }),
+      appt({ id: "f", situation: "faltou", starts_at: mins(60), ends_at: mins(120), ...none }),
+      appt({ id: "c", situation: "cancelada_profissional", status: "desmarcado", starts_at: mins(300), ends_at: mins(360), ...none }),
+    ] };
+    view();
+    await screen.findByText("Você não tem consulta marcada.");
+    expect(screen.queryByTestId("minha-consulta")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Confirmar presença" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancelar" })).toBeNull();
+    const ant = screen.getByRole("region", { name: "Consultas anteriores" });
+    expect(ant).toHaveTextContent("Consulta realizada");
+    expect(ant).toHaveTextContent("Não compareceu");
+  });
+  it("agendada que já terminou sai de Próximas; já confirmada não oferece Confirmar presença", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, requests: [], appointments: [
+      appt({ id: "old", starts_at: mins(-120), ends_at: mins(-60), ...none }),
+      appt({ id: "ok", patient_confirmed_at: mins(-5), situation: "confirmada", status: "confirmado" }),
+    ] };
+    view();
+    const cards = await screen.findAllByTestId("minha-consulta");
+    expect(cards).toHaveLength(1);
+    expect(within(cards[0]).queryByRole("button", { name: "Confirmar presença" })).toBeNull();
+    expect(within(cards[0]).getByRole("button", { name: "Cancelar" })).toBeInTheDocument();
+  });
+  it("agendada futura segue com Confirmar presença e Cancelar", async () => {
+    api.data = { self_booking_enabled: true, cancel_notice_hours: 24, requests: [], appointments: [appt({ situation: "agendada" })] };
+    view();
+    const card = await screen.findByTestId("minha-consulta");
+    expect(within(card).getByRole("button", { name: "Confirmar presença" })).toBeInTheDocument();
+    expect(within(card).getByRole("button", { name: "Cancelar" })).toBeInTheDocument();
+  });
+});

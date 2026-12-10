@@ -7,7 +7,7 @@ import BottomNav from "@/components/BottomNav";
 import { MsArrowBack as ArrowLeft, MsIcon } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cancelAppointment, cancelSecretaryRequest, confirmPresence, getMyAgenda } from "@/lib/api/agenda";
-import { agendaError, CANCEL_RULE, daysText, PERIOD_LABEL, requestStatusText, safeTeleUrl, statusText, teleText, whenBR, type MyAppointment, type MyRequest } from "@/lib/agenda";
+import { agendaError, CANCEL_RULE, daysText, PERIOD_LABEL, canAct, isUpcoming, requestStatusText, safeTeleUrl, statusText, teleText, whenBR, type MyAppointment, type MyRequest } from "@/lib/agenda";
 
 const btnMain = "flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60";
 const btnSoft = "flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card text-sm font-medium text-foreground disabled:opacity-60";
@@ -27,7 +27,8 @@ function TeleCard({ tele }: { tele: NonNullable<MyAppointment["tele"]> }) {
 function AppointmentCard({ a, noticeHours, busy, onConfirm, onCancel, onReschedule }: { a: MyAppointment; noticeHours: number; busy: boolean; onConfirm: () => void; onCancel: () => void; onReschedule: () => void }) {
   const [asking, setAsking] = useState(false);
   const st = statusText(a);
-  const locked = a.status !== "desmarcado" && !a.can_cancel && new Date(a.starts_at).getTime() > Date.now();
+  const act = canAct(a);
+  const locked = act && !a.can_cancel;
   return (
     <li className="min-w-0 rounded-xl border border-border bg-card p-3.5" data-testid="minha-consulta">
       <div className="flex items-start gap-3">
@@ -40,8 +41,8 @@ function AppointmentCard({ a, noticeHours, busy, onConfirm, onCancel, onReschedu
         </div>
       </div>
       {a.tele ? <TeleCard tele={a.tele} /> : null}
-      {a.can_confirm ? <button type="button" disabled={busy} onClick={onConfirm} className={`${btnMain} mt-3`}>{busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}Confirmar presença</button> : null}
-      {a.can_reschedule || a.can_cancel ? (
+      {act && a.can_confirm && !a.patient_confirmed_at ? <button type="button" disabled={busy} onClick={onConfirm} className={`${btnMain} mt-3`}>{busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}Confirmar presença</button> : null}
+      {act && (a.can_reschedule || a.can_cancel) ? (
         asking ? (
           <div className="mt-3 space-y-2 rounded-xl bg-muted p-3" role="alertdialog" aria-label="Cancelar consulta">
             <p className="text-sm text-foreground">Cancelar esta consulta? O horário volta a ficar livre para outras pessoas.</p>
@@ -98,7 +99,7 @@ export default function MyAppointments() {
     const id = window.setTimeout(() => { void refetch(); }, Math.min(nextOpen - Date.now() + 1000, 2_000_000_000));
     return () => window.clearTimeout(id);
   }, [nextOpen, refetch]);
-  const upcoming = (d?.appointments ?? []).filter((a) => a.status !== "desmarcado" && (new Date(a.starts_at).getTime() >= now - 60 * 60 * 1000 || a.tele?.state === "open"));
+  const upcoming = (d?.appointments ?? []).filter((a) => isUpcoming(a, now));
   const past = (d?.appointments ?? []).filter((a) => !upcoming.includes(a)).slice(-5).reverse();
   const requests = (d?.requests ?? []).filter((r) => r.status !== "cancelado");
 

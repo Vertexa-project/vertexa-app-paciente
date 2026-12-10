@@ -66,6 +66,26 @@ export function groupSlotsByDay(slots: AgendaSlot[]): { day: string; slots: Agen
   return out;
 }
 
+/** Situação da consulta: a do servidor ou, na falta dela, a que o status dá. */
+export function situationKey(a: Pick<MyAppointment, "status" | "canceled_by"> & { situation?: string }): string {
+  if (a.situation) return a.situation;
+  if (a.status === "desmarcado") return a.canceled_by === "paciente" ? "cancelada_paciente" : "cancelada_profissional";
+  return a.status === "pendente" ? "agendada" : "confirmada";
+}
+const OPEN_SITUATIONS = ["agendada", "confirmada", "em_consulta"];
+/** "Próximas consultas": só agendada, confirmada ou em consulta, com o fim ainda no futuro (sem fim, conta 1 h depois do início). Realizada, falta e canceladas vão para as anteriores. */
+export function isUpcoming(a: MyAppointment, now: number = Date.now()): boolean {
+  if (!OPEN_SITUATIONS.includes(situationKey(a))) return false;
+  const start = new Date(a.starts_at).getTime();
+  const end = a.ends_at ? new Date(a.ends_at).getTime() : NaN;
+  return (Number.isFinite(end) && end > start ? end : start + 60 * 60 * 1000) > now;
+}
+/** Confirmar presença, remarcar e cancelar: só agendada ou confirmada, antes do início (o servidor ainda confere o prazo). Em consulta mostra só a sala e a situação. */
+export function canAct(a: MyAppointment, now: number = Date.now()): boolean {
+  const s = situationKey(a);
+  return (s === "agendada" || s === "confirmada") && new Date(a.starts_at).getTime() > now;
+}
+
 /** Situação da consulta na clínica (E2). O app mostra o texto do que aconteceu; "agendada" e "confirmada" seguem o status e a presença confirmada. */
 export function statusText(a: Pick<MyAppointment, "status" | "patient_confirmed_at" | "canceled_by"> & { situation?: string }): { label: string; tone: "ok" | "wait" | "off" } {
   if (a.situation === "em_consulta") return { label: "Em consulta", tone: "ok" };
