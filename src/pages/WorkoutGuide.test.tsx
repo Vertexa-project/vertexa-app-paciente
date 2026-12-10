@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -167,5 +167,66 @@ describe("Retomar o treino de onde parou (Quadro #2573)", () => {
     expect(screen.queryByTestId("detail-exercises")).toBeNull();
     expect(screen.queryByRole("heading", { name: "Exercícios" })).toBeNull();
     expect(screen.getByTestId("detail-blocks")).toBeInTheDocument();
+  });
+});
+
+describe("'Já fiz' e ir direto pela lista (Quadro #2574)", () => {
+  const three = () => workout([exercise("e1", "Supino reto"), exercise("e2", "Crucifixo"), exercise("e3", "Desenvolvimento")], 10, 60);
+  const saved = () => JSON.parse(localStorage.getItem("vertexa.treino-em-andamento.anon")!);
+
+  async function start() {
+    await openWorkout(three());
+    fireEvent.click(await screen.findByTestId("open-exercise-0"));
+    await screen.findByRole("heading", { name: "Supino reto" });
+  }
+
+  it("'Já fiz' marca as séries que faltam, sem descanso, e vai ao próximo; o ponto guardado e a barra refletem", async () => {
+    await start();
+    fireEvent.click(screen.getByRole("button", { name: /Concluir série/ })); // 1 de 3, abre descanso
+    fireEvent.click(await screen.findByRole("button", { name: "Próximo" }));
+    fireEvent.click(await screen.findByTestId("already-did-exercise"));
+    expect(await screen.findByRole("heading", { name: "Crucifixo" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Próximo" })).toBeNull()); // sem descanso
+    expect(screen.getByText(/Série 1 de 3/)).toBeInTheDocument();
+    const s = saved();
+    expect(s.completedSets.e1).toEqual([true, true, true]);
+    expect(s.completedSets.e2).toEqual([false, false, false]);
+    expect(s.exerciseIndex).toBe(1);
+    expect(s.setIndex).toBe(0);
+  });
+
+  it("'Já fiz' no último exercício fecha o treino pela tela de fim", async () => {
+    await start();
+    fireEvent.click(await screen.findByRole("tab", { name: "Lista de exercícios" }));
+    fireEvent.click(screen.getByTestId("goto-exercise-2"));
+    await screen.findByRole("heading", { name: "Desenvolvimento" });
+    fireEvent.click(screen.getByTestId("already-did-exercise"));
+    expect(await screen.findByText("Treino Concluído!", {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(localStorage.getItem("vertexa.treino-em-andamento.anon")).toBeNull();
+  });
+
+  it("lista: tocar leva ao exercício na primeira série não feita, encerra o descanso e mostra 'Feito' só nos feitos", async () => {
+    await start();
+    fireEvent.click(screen.getByRole("button", { name: /Concluir série/ }));
+    expect(await screen.findByRole("button", { name: "Próximo" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Lista de exercícios" }));
+    expect(screen.queryByText("Feito")).toBeNull();
+    fireEvent.click(screen.getByTestId("goto-exercise-2")); // pular não marca o 2º nem o 1º
+    expect(await screen.findByRole("heading", { name: "Desenvolvimento" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Próximo" })).toBeNull());
+    expect(saved().completedSets.e2).toEqual([false, false, false]);
+    expect(saved().completedSets.e1).toEqual([true, false, false]);
+  });
+
+  it("lista: exercício feito mostra 'Feito' e tocar no parcial volta na série pendente", async () => {
+    await start();
+    fireEvent.click(screen.getByTestId("already-did-exercise")); // e1 feito, vai ao e2
+    await screen.findByRole("heading", { name: "Crucifixo" });
+    fireEvent.click(screen.getByRole("button", { name: /Concluir série/ })); // e2 série 1
+    fireEvent.click(screen.getByRole("tab", { name: "Lista de exercícios" }));
+    expect(screen.getAllByText("Feito")).toHaveLength(1);
+    fireEvent.click(screen.getByTestId("goto-exercise-1"));
+    expect(await screen.findByText(/Série 2 de 3/)).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Estatísticas" })).toHaveAttribute("aria-selected", "true");
   });
 });

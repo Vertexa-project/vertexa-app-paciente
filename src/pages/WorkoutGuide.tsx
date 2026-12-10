@@ -23,6 +23,7 @@ import { warmupCountLabel } from "@/lib/workoutStats";
 import { exerciseLine } from "@/lib/setPlan";
 import { muscleLabel } from "@/lib/muscleVolume";
 import { AuthContext } from "@/providers/auth-context";
+import { isExerciseDone, jumpTarget, markExerciseDone, nextExerciseIndex } from "@/lib/workoutProgress";
 import { clearSession, countDone, loadSession, restorableSession, saveSession, type SavedScreen } from "@/lib/workoutSession";
 
 /** Motivo do cadeado da análise por vídeo. Honesto: falta a análise de verdade, não é bug. */
@@ -344,6 +345,21 @@ export default function WorkoutGuide() {
     tracker.track('workout_checked', { workoutId: selectedWorkout.id, action: 'started' });
   };
 
+  /** Fechamento único do treino: tela de fim, treino deixa de estar em andamento e evento "concluído". */
+  const finishWorkout = useCallback(() => {
+    setTimeout(() => {
+      setScreen("complete");
+      setActiveWorkoutId(null);
+      tracker.track('workout_checked', { workoutId: selectedWorkout?.id, action: 'completed' });
+    }, 500);
+  }, [selectedWorkout]);
+
+  const stopRest = () => {
+    setIsResting(false);
+    setRestTime(0);
+    if (timerRef.current) clearInterval(timerRef.current);
+  };
+
   const completeSet = useCallback(() => {
     if (!currentExercise) return;
     const exId = currentExercise.id;
@@ -357,19 +373,36 @@ export default function WorkoutGuide() {
     const isLastExercise = exerciseIndex >= (selectedWorkout?.exercises.length || 0) - 1;
 
     if (isLastSet && isLastExercise) {
-      setTimeout(() => {
-        setScreen("complete");
-        setActiveWorkoutId(null);
-        tracker.track('workout_checked', { workoutId: selectedWorkout?.id, action: 'completed' });
-      }, 500);
-    } else if (isLastSet) {
-      setRestTime(currentExercise.restSeconds);
-      setIsResting(true);
+      finishWorkout();
     } else {
       setRestTime(currentExercise.restSeconds);
       setIsResting(true);
     }
-  }, [currentExercise, setIndex, exerciseIndex, selectedWorkout]);
+  }, [currentExercise, setIndex, exerciseIndex, selectedWorkout, finishWorkout]);
+
+  /** "Já fiz este exercício": marca as séries que faltam, sem descanso, e vai ao próximo (ou fecha o treino). */
+  const markCurrentExerciseDone = () => {
+    if (!currentExercise || !selectedWorkout) return;
+    setCompletedSets((prev) => markExerciseDone(prev, currentExercise.id, currentExercise.sets.length));
+    stopRest();
+    const next = nextExerciseIndex(selectedWorkout, exerciseIndex);
+    if (next === null) {
+      finishWorkout();
+    } else {
+      setExerciseIndex(next);
+      setSetIndex(0);
+    }
+  };
+
+  /** Toque na Lista de exercícios: vai direto ao exercício, na primeira série não feita. Não marca os anteriores. */
+  const goToExercise = (index: number) => {
+    if (!selectedWorkout) return;
+    const t = jumpTarget(selectedWorkout, completedSets, index);
+    stopRest();
+    setExerciseIndex(t.exerciseIndex);
+    setSetIndex(t.setIndex);
+    setShowExerciseList(false);
+  };
 
   const advanceAfterRest = () => {
     if (!currentExercise || !selectedWorkout) return;
@@ -890,15 +923,26 @@ export default function WorkoutGuide() {
           <ol className="space-y-2" aria-label="Exercícios do treino">
             {selectedWorkout.exercises.map((ex, i) => (
               <li key={ex.id}>
-                <div aria-current={i === exerciseIndex ? "step" : undefined} className={`w-full bg-card rounded-xl p-3 flex items-center gap-3 ${i === exerciseIndex ? "ring-2 ring-primary" : ""} ${i < exerciseIndex ? "opacity-60" : ""}`}>
+                <button
+                  type="button"
+                  data-testid={`goto-exercise-${i}`}
+                  onClick={() => goToExercise(i)}
+                  aria-current={i === exerciseIndex ? "step" : undefined}
+                  className={`w-full min-h-[44px] text-left bg-card rounded-xl p-3 flex items-center gap-3 ${i === exerciseIndex ? "ring-2 ring-primary" : ""} ${i < exerciseIndex ? "opacity-60" : ""}`}
+                >
                   <div className="w-12 h-12 rounded-lg bg-white overflow-hidden flex-shrink-0">
                     <ExerciseThumb key={ex.id} src={ex.gifUrl} alt={ex.name} />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-foreground">{i + 1}. {ex.name}</p>
                     <p className="text-xs text-muted-foreground">{ex.setPlan ? exerciseLine(ex) : `${ex.sets.length} séries`} • {ex.muscleGroups.map(muscleLabel).join(", ")}</p>
                   </div>
-                </div>
+                  {isExerciseDone(completedSets, ex.id, ex.sets.length) && (
+                    <span className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/15 text-[11px] font-medium text-primary">
+                      <CheckCircle2 size={12} /> Feito
+                    </span>
+                  )}
+                </button>
               </li>
             ))}
           </ol>
@@ -1356,6 +1400,14 @@ export default function WorkoutGuide() {
                     <CheckCircle2 size={18} /> Concluir série
                   </motion.button>
                 </div>
+                <button
+                  type="button"
+                  data-testid="already-did-exercise"
+                  onClick={markCurrentExerciseDone}
+                  className="mt-3 w-full min-h-[44px] rounded-xl bg-muted text-foreground text-sm font-medium"
+                >
+                  Já fiz este exercício
+                </button>
               </div>
             </motion.div>
           )}
