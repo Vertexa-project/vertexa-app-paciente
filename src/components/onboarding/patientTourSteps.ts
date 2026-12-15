@@ -1,3 +1,4 @@
+import { homeScreenStep, type HomeScreenEnv } from "@/lib/onboarding/homeScreen";
 import type { TourStep } from "@/lib/onboarding/tourEngine";
 
 /**
@@ -49,3 +50,13 @@ export const PATIENT_TOUR_STEPS: TourStep[] = [
     targets: ['[data-tour="nav-profile"]'],
   },
 ];
+
+/**
+ * Passos para este aparelho: o de colocar a Vertexa na tela de início (Quadro #3121) entra logo
+ * depois das boas-vindas e some quando o app já foi aberto pelo ícone da tela de início.
+ */
+export function patientTourSteps(env: HomeScreenEnv): TourStep[] {
+  const home = homeScreenStep(env);
+  if (!home) return PATIENT_TOUR_STEPS;
+  return [PATIENT_TOUR_STEPS[0], home, ...PATIENT_TOUR_STEPS.slice(1)];
+}

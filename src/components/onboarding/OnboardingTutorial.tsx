@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { useMarkTourSeen, useTourSeenVersion, useTutorialVideo } from "@/hooks/useOnboardingTutorial";
 import { isTourPending, TOUR_VERSION } from "@/lib/onboarding/tourEngine";
-import { PATIENT_TOUR_STEPS } from "./patientTourSteps";
+import { currentHomeScreenEnv } from "@/lib/onboarding/homeScreen";
+import { patientTourSteps } from "./patientTourSteps";
 import { TourPopover } from "./TourPopover";
 import { TutorialContext, type TutorialControls } from "./tutorialContext";
 
@@ -29,6 +30,8 @@ export function OnboardingTutorialProvider({ children }: { children: ReactNode }
   const autoOpened = useRef(false);
   const pending = isTourPending(seen.data);
   const videoData = video.data ?? null;
+  // Passo da tela de início conforme o aparelho (Quadro #3121); o aparelho não muda na mesma visita.
+  const steps = useMemo(() => patientTourSteps(currentHomeScreenEnv()), []);
 
   useEffect(() => {
     if (pending && !autoOpened.current) {
@@ -50,7 +53,7 @@ export function OnboardingTutorialProvider({ children }: { children: ReactNode }
   return (
     <TutorialContext.Provider value={controls}>
       {children}
-      {mode === "tour" ? <TourPopover steps={PATIENT_TOUR_STEPS} onClose={closeTour} /> : null}
+      {mode === "tour" ? <TourPopover steps={steps} onClose={closeTour} /> : null}
       <Dialog open={mode === "choose"} onOpenChange={(next) => !next && setMode("none")}>
         <DialogContent
           className="w-[calc(100%-1.5rem)] max-w-sm gap-3 rounded-2xl p-4"

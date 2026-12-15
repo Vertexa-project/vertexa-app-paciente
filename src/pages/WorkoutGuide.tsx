@@ -1079,15 +1079,24 @@ export default function WorkoutGuide() {
           {nextExercise && (
             <div className="mt-2">
               <p className="text-xs text-muted-foreground font-medium mb-2">Próximo exercício</p>
-              <div className="bg-card rounded-xl p-3 flex items-center gap-3">
+              {/* Toque vai direto ao próximo exercício, sem passar série por série (Quadro #3120). */}
+              <button
+                type="button"
+                data-testid="go-next-exercise"
+                onClick={() => goToExercise(exerciseIndex + 1)}
+                aria-label={`Ir para o próximo exercício: ${nextExercise.name}`}
+                className="w-full text-left bg-card rounded-xl p-3 flex items-center gap-3 active:scale-[0.99] transition-transform"
+              >
                 <div className="w-14 h-14 rounded-lg bg-white overflow-hidden flex-shrink-0">
                   <ExerciseThumb key={nextExercise.id} src={nextExercise.gifUrl} alt={nextExercise.name} />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-foreground">{nextExercise.name}</p>
                   <p className="text-xs text-muted-foreground">{exerciseLine(nextExercise)}</p>
+                  <p className="text-xs font-semibold text-primary mt-0.5">Ir para este exercício</p>
                 </div>
-              </div>
+                <ChevronRight size={18} className="text-muted-foreground flex-shrink-0" />
+              </button>
             </div>
           )}
         </div>
@@ -1390,6 +1399,15 @@ export default function WorkoutGuide() {
                     Próximo
                   </motion.button>
                 </div>
+                {/* No descanso também dá para fechar o exercício de uma vez (Quadro #3120). */}
+                <button
+                  type="button"
+                  data-testid="already-did-exercise-rest"
+                  onClick={markCurrentExerciseDone}
+                  className="mt-3 w-full min-h-[44px] rounded-xl bg-muted text-foreground text-sm font-medium"
+                >
+                  Já fiz este exercício
+                </button>
               </div>
             </motion.div>
           ) : (

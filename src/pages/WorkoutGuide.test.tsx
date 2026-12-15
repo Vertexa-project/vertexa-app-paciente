@@ -218,6 +218,28 @@ describe("'Já fiz' e ir direto pela lista (Quadro #2574)", () => {
     expect(saved().completedSets.e1).toEqual([true, false, false]);
   });
 
+  it("descanso: 'Já fiz este exercício' fecha o exercício sem passar série por série (Quadro #3120)", async () => {
+    await start();
+    fireEvent.click(screen.getByRole("button", { name: /Concluir série/ })); // 1 de 3, abre descanso
+    expect(await screen.findByRole("button", { name: "Próximo" })).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("already-did-exercise-rest"));
+    expect(await screen.findByRole("heading", { name: "Crucifixo" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Próximo" })).toBeNull());
+    expect(saved().completedSets.e1).toEqual([true, true, true]);
+    expect(saved().exerciseIndex).toBe(1);
+  });
+
+  it("tocar no 'Próximo exercício' vai a ele sem marcar as séries que faltam (Quadro #3120)", async () => {
+    await start();
+    fireEvent.click(screen.getByRole("button", { name: /Concluir série/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Ir para o próximo exercício: Crucifixo/ }));
+    expect(await screen.findByRole("heading", { name: "Crucifixo" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Próximo" })).toBeNull());
+    expect(screen.getByText(/Série 1 de 3/)).toBeInTheDocument();
+    expect(saved().completedSets.e1).toEqual([true, false, false]);
+    expect(saved().exerciseIndex).toBe(1);
+  });
+
   it("lista: exercício feito mostra 'Feito' e tocar no parcial volta na série pendente", async () => {
     await start();
     fireEvent.click(screen.getByTestId("already-did-exercise")); // e1 feito, vai ao e2

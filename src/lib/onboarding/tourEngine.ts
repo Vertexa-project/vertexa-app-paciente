@@ -26,7 +26,8 @@ export interface Placement {
 }
 
 /** Versão do passo a passo: subir este número faz o tour aparecer de novo para todos. */
-export const TOUR_VERSION = 1;
+// 2 (Quadro #3121): passo de colocar a Vertexa na tela de início; todos veem o tutorial de novo uma vez.
+export const TOUR_VERSION = 2;
 
 /** O tour ainda precisa aparecer? `seen` = última versão vista (0 = nunca viu). */
 export function isTourPending(seen: number | null | undefined, version: number = TOUR_VERSION): boolean {
