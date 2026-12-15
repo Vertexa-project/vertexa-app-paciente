@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -44,6 +44,9 @@ vi.mock("@/lib/api", () => ({
   getMyReminders: vi.fn(async () => []),
   getRecentWeightLogs: vi.fn(async () => []),
   getMealAdherenceToday: vi.fn(async () => null),
+  getMyTrainingWeek: vi.fn(async () => null),
+  getMyMuscleMap: vi.fn(async () => null),
+  logHydration: vi.fn(),
 }));
 
 vi.mock("@/components/RoutineMissionCards", () => ({ default: () => null })); // A4+A5: tem teste próprio
@@ -208,7 +211,8 @@ describe("Home / falha ao ler a adesão (WP-APP-6 item 3.2)", () => {
     renderHome();
 
     expect(await screen.findByText(/não foi possível carregar seu índice vri/i)).toBeInTheDocument();
-    expect(screen.getByText("Tentar novamente")).toBeInTheDocument();
+    // O cartão de sequência do painel também falha (mesma leitura) e tem o seu "Tentar novamente": confere o do VRI.
+    expect(within(screen.getByText(/não foi possível carregar seu índi/i).parentElement!).getByText("Tentar novamente")).toBeInTheDocument();
     expect(screen.queryByText("95%")).not.toBeInTheDocument();
   });
 

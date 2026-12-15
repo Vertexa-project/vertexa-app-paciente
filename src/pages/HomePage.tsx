@@ -38,6 +38,7 @@ import { tracker } from "@/lib/eventTracker";
 import { pickWelcomeMessage } from "@/lib/welcomeMessages";
 import NotificationsPanel from "@/components/NotificationsPanel";
 import BottomNav from "@/components/BottomNav";
+import DayPanel from "@/components/home/DayPanel";
 
 const goalIcons: Record<string, React.ElementType> = {
   water: Droplets,
@@ -278,6 +279,9 @@ export default function HomePage() {
             )}
           </button>
         </motion.div>
+
+        {/* Entrega 2 do #3017: painel do dia (sequência, água, treino, dieta, cardio, semana, mapa muscular). Os demais blocos seguem abaixo. */}
+        <DayPanel />
 
         <MascotCard />
         <TeamNoteCard />
