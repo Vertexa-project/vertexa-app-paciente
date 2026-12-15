@@ -7,11 +7,12 @@ import SubindoTab from "@/components/expeditions/SubindoTab";
 import ExploreTab from "@/components/expeditions/ExploreTab";
 import CordadasTab from "@/components/cordadas/CordadasTab";
 import ComunidadeTab from "@/components/mural/ComunidadeTab";
+import NovidadesTab from "@/components/novidades/NovidadesTab";
 import SelosTab from "@/components/conquistas/SelosTab";
 import { useExpeditionsHub } from "@/hooks/useExpeditions";
 import { useMuralUnread } from "@/hooks/useMural";
 
-const TABS = [{ key: "subindo", label: "Subindo" }, { key: "explorar", label: "Explorar" }, { key: "cordadas", label: "Cordadas" }, { key: "comunidade", label: "Comunidade" }, { key: "selos", label: "Selos" }] as const;
+const TABS = [{ key: "subindo", label: "Subindo" }, { key: "explorar", label: "Explorar" }, { key: "cordadas", label: "Cordadas" }, { key: "comunidade", label: "Comunidade" }, { key: "novidades", label: "Novidades" }, { key: "selos", label: "Selos" }] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
 export default function Expeditions() {
@@ -29,14 +30,16 @@ export default function Expeditions() {
     <div className="min-h-screen bg-[#0B0B0C] pb-40 overflow-x-hidden">
       <div className="max-w-[430px] mx-auto px-5 pt-14">
         <h1 className="text-[34px] leading-none font-display font-bold text-foreground">Expedições</h1>
-        <div role="tablist" aria-label="Expedições" className="grid grid-cols-[1fr_1fr_1fr_1.3fr_1fr] gap-0.5 mt-5 p-1 rounded-2xl bg-[#161618] border border-white/5">
+        <div role="tablist" aria-label="Expedições" className="grid grid-cols-[1fr_1fr_1.1fr_1.45fr_1.25fr_minmax(46px,0.85fr)] gap-0.5 mt-5 p-1 rounded-2xl bg-[#161618] border border-white/5">
           {TABS.map((t) => (
             <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-              className={`relative h-10 rounded-xl text-[12.5px] font-medium px-0 min-w-0 whitespace-nowrap ${tab === t.key ? "bg-white/10 text-foreground" : "text-muted-foreground"}`}>{t.label}{t.key === "cordadas" && (data?.pending_invites ?? 0) > 0 && <span className="absolute -top-1 right-0 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#FE4927] text-white text-[10px] font-bold" data-testid="invites-badge" aria-label={`${data?.pending_invites} convite(s) para você`}>{data?.pending_invites}</span>}{t.key === "cordadas" && (data?.pending_invites ?? 0) === 0 && badge(cordadaNew, "cordadas-new-badge", `${cordadaNew} mensagem(ns) nova(s) nas cordadas`)}{t.key === "comunidade" && badge(unread.data?.community ?? 0, "community-new-badge", `${unread.data?.community} mensagem(ns) nova(s) na comunidade`)}</button>
+              className={`relative h-11 rounded-xl text-[11px] font-medium px-0 min-w-0 whitespace-nowrap ${tab === t.key ? "bg-white/10 text-foreground" : "text-muted-foreground"}`}>{t.label}{t.key === "cordadas" && (data?.pending_invites ?? 0) > 0 && <span className="absolute -top-1 right-0 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#FE4927] text-white text-[10px] font-bold" data-testid="invites-badge" aria-label={`${data?.pending_invites} convite(s) para você`}>{data?.pending_invites}</span>}{t.key === "cordadas" && (data?.pending_invites ?? 0) === 0 && badge(cordadaNew, "cordadas-new-badge", `${cordadaNew} mensagem(ns) nova(s) nas cordadas`)}{t.key === "comunidade" && badge(unread.data?.community ?? 0, "community-new-badge", `${unread.data?.community} mensagem(ns) nova(s) na comunidade`)}</button>
           ))}
         </div>
 
-        {isLoading ? (
+        {tab === "novidades" ? (
+          <NovidadesTab />
+        ) : isLoading ? (
           <div className="mt-6 flex flex-col gap-3" data-testid="exp-loading"><div className="h-28 rounded-3xl bg-white/5 animate-pulse" /><div className="h-40 rounded-3xl bg-white/5 animate-pulse" /></div>
         ) : isError ? (
           <div className="mt-10 text-center"><p className="text-sm text-red-400">Não foi possível carregar as expedições.</p><button type="button" onClick={() => refetch()} className="mt-3 text-sm text-[#FE4927] font-semibold">Tentar de novo</button></div>
