@@ -46,7 +46,7 @@ export function OnboardingTutorialProvider({ children }: { children: ReactNode }
   }, [pending, markSeen]);
 
   const controls = useMemo<TutorialControls>(
-    () => ({ available: true, hasVideo: Boolean(videoData), open: () => setMode("choose") }),
+    () => ({ available: true, hasVideo: Boolean(videoData), open: () => setMode("choose"), openTour: () => setMode("tour") }),
     [videoData],
   );
 

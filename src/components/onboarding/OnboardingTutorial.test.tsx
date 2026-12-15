@@ -23,10 +23,16 @@ function MenuButton() {
   return <button onClick={t.open}>Tutorial</button>;
 }
 
+function PostButton() {
+  const t = useOnboardingTutorialControls();
+  return <button onClick={t.openTour}>Aprenda</button>;
+}
+
 function renderShell() {
   return render(
     <OnboardingTutorialProvider>
       <MenuButton />
+      <PostButton />
     </OnboardingTutorialProvider>,
   );
 }
@@ -108,5 +114,13 @@ describe("OnboardingTutorialProvider", () => {
     const frame = await screen.findByTitle("Vídeo do tutorial");
     expect(frame.tagName).toBe("IFRAME");
     expect(frame).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0");
+  });
+
+  it("«Aprenda a usar o app» (Novidades) abre direto o passo a passo, sem a escolha, mesmo com vídeo", async () => {
+    state.video = { title: "Vídeo", kind: "file", src: "https://x/v.mp4" };
+    renderShell();
+    fireEvent.click(screen.getByText("Aprenda"));
+    expect(await screen.findByTestId("tour-popover")).toBeTruthy();
+    expect(screen.queryByTestId("tutorial-chooser")).toBeNull();
   });
 });

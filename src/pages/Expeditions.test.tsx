@@ -7,6 +7,8 @@ const hub = vi.hoisted(() => ({ value: null as unknown, throws: false, collectiv
 const mural = vi.hoisted(() => ({ unread: { community: 0, cordadas: [] as Array<{ cordada_id: string; count: number }>, total: 0 } as unknown, page: { items: [] as unknown[], has_more: false, next_before_at: null, next_before_id: null } as unknown }));
 vi.mock("@/lib/api", () => ({ getMuralUnread: vi.fn(async () => mural.unread), listMural: vi.fn(async () => mural.page), markMuralRead: vi.fn(async () => ({ read: true })), getExpeditionsHub: vi.fn(async () => { if (hub.throws) throw new Error("x"); return hub.value; }), getCollectiveGoal: vi.fn(async () => hub.collective), getMyAchievements: vi.fn(async () => ({ enabled: true, items: [], progress: {}, medal_animated_today: false, altitude: null })), markAchievementsSeen: vi.fn(async () => []),
   getMyCordadas: vi.fn(async () => ({ limits: { min: 2, max: 4, weekly_protections: 1 }, profile: { nickname: "Pico Azul", avatar_key: "urso", accepts_invites: true, avatars: [] }, cordadas: [], invites: [] })) }));
+const nov = vi.hoisted(() => ({ page: { items: [] as unknown[], hasMore: false } }));
+vi.mock("@/lib/api/novidades", () => ({ ANNOUNCEMENTS_PAGE_SIZE: 10, listAnnouncements: vi.fn(async () => nov.page) }));
 vi.mock("@/lib/conquistas/loader", () => ({ CONQUISTAS_BASE: "/conquistas/", carregarConquistas: () => new Promise(() => {}) }));
 
 const { default: Expeditions } = await import("./Expeditions");
@@ -65,10 +67,29 @@ describe("Expedições · aba Subindo", () => {
 });
 
 describe("Expedições · subabas", () => {
-  it("as 5 subabas existem (Comunidade entre Cordadas e Selos)", async () => {
+  it("as 6 subabas existem (Comunidade e Novidades entre Cordadas e Selos)", async () => {
     renderIt();
     await screen.findByTestId("altitude-card");
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Subindo", "Explorar", "Cordadas", "Comunidade", "Selos"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Subindo", "Explorar", "Cordadas", "Comunidade", "Novidades", "Selos"]);
+    for (const t of screen.getAllByRole("tab")) expect(t.className).toMatch(/\bh-11\b/);
+  });
+  it("Novidades: post fixo Aprenda a usar o app no topo e os avisos da clínica; Comunidade e Selos seguem funcionando", async () => {
+    nov.page = { items: [{ id: "n1", title: "Horário de Natal", body: "Atendemos até 23/12.", pinned: true, published_at: "2026-12-10T12:00:00Z" }], hasMore: false };
+    renderIt();
+    await screen.findByTestId("altitude-card");
+    fireEvent.click(screen.getByRole("tab", { name: "Novidades" }));
+    expect(screen.getByTestId("aprenda-post")).toHaveTextContent("Aprenda a usar o app");
+    expect(await screen.findByTestId("novidade-titulo")).toHaveTextContent("Horário de Natal");
+    fireEvent.click(screen.getByRole("tab", { name: "Comunidade" }));
+    expect(await screen.findByTestId("comunidade-tab")).toBeInTheDocument();
+  });
+  it("link direto ?aba=novidades abre a aba, e ela aparece mesmo com Expedições desligadas na clínica", async () => {
+    hub.value = { ...HUB, enabled: false };
+    nov.page = { items: [], hasMore: false };
+    renderIt("/expeditions?aba=novidades");
+    expect(await screen.findByTestId("aprenda-post")).toBeInTheDocument();
+    expect(await screen.findByTestId("novidades-vazio")).toBeInTheDocument();
+    expect(screen.queryByTestId("exp-off")).toBeNull();
   });
   it("contador de novas mensagens: na aba Comunidade e, somado, na aba Cordadas (só dentro do app)", async () => {
     mural.unread = { community: 3, cordadas: [{ cordada_id: "c1", count: 2 }, { cordada_id: "c2", count: 1 }], total: 6 };
