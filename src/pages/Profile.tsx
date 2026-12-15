@@ -17,6 +17,7 @@ import { PatientAvatar } from "@/components/avatar/PatientAvatar";
 import { ProfilePhoto } from "@/components/avatar/ProfilePhoto";
 import BottomNav from "@/components/BottomNav";
 import AccountRights from "@/components/AccountRights";
+import AltitudeResumo from "@/components/conquistas/AltitudeResumo";
 import ConquistasResumo from "@/components/conquistas/ConquistasResumo";
 import { useOnboardingTutorialControls } from "@/components/onboarding/tutorialContext";
 import NoPrescriptionYet, {
@@ -178,6 +179,8 @@ export default function Profile() {
         </motion.div>
 
         {/* Selos e medalhas (Expedições, Quadro #2280 E2): resumo compacto + link para o Passaporte. Some em clínica sem Expedições. */}
+        {/* Altitude do paciente (Quadro #3122): metros e acampamento, também no Perfil. */}
+        <AltitudeResumo />
         <ConquistasResumo />
 
         {/* Menu */}

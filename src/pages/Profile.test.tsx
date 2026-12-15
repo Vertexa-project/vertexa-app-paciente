@@ -18,6 +18,7 @@ const api = vi.hoisted(() => ({
 vi.mock("@/lib/api", () => ({
   exportMyData: vi.fn(), getMyDeletionRequest: vi.fn(async () => null), requestAccountDeletion: vi.fn(), cancelAccountDeletion: vi.fn(),
   getLatestAdherenceState: vi.fn(async () => api.snapshot),
+  getExpeditionsHub: vi.fn(async () => ({ enabled: true, altitude: 1840, level: null, active: [], catalog: [] })),
   getMyAchievements: vi.fn(async () => ({ enabled: true, items: [{ kind: "selo", key: "exp-natal", nivel: 0, bonus_meters: 0, conquistado_em: "2026-12-24T12:00:00Z", visto_em: null }], progress: {}, medal_animated_today: false, altitude: null })),
   getMyCareTeam: vi.fn(() => {
     if (api.hang) return new Promise<CareTeamMember[]>(() => {});
@@ -90,6 +91,14 @@ beforeEach(() => {
 });
 
 describe("Perfil / Minha equipe (WP-09B2)", () => {
+  it("Quadro #3122: mostra a altitude com o acampamento e leva às Expedições", async () => {
+    renderProfile();
+    expect(await screen.findByTestId("perfil-altitude-valor")).toHaveTextContent("1.840 m");
+    expect(screen.getByTestId("perfil-altitude-nivel")).toHaveTextContent("Acampamento 2");
+    fireEvent.click(screen.getByTestId("perfil-altitude"));
+    expect(navigate).toHaveBeenCalledWith("/expeditions");
+  });
+
   it("T11: 1 profissional — nome real + qualificação, nunca Dra. Camila Rocha", async () => {
     api.team = [member({ displayName: "Bruno Salles", disciplines: ["educador_fisico"] })];
     renderProfile();
