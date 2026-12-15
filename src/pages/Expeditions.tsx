@@ -30,10 +30,10 @@ export default function Expeditions() {
     <div className="min-h-screen bg-[#0B0B0C] pb-40 overflow-x-hidden">
       <div className="max-w-[430px] mx-auto px-5 pt-14">
         <h1 className="text-[34px] leading-none font-display font-bold text-foreground">Expedições</h1>
-        <div role="tablist" aria-label="Expedições" className="grid grid-cols-[1fr_1fr_1fr_1.35fr_1.2fr_0.8fr] gap-0.5 mt-5 p-1 rounded-2xl bg-[#161618] border border-white/5">
+        <div role="tablist" aria-label="Expedições" className="grid grid-cols-[1fr_1fr_1.1fr_1.45fr_1.25fr_minmax(46px,0.85fr)] gap-0.5 mt-5 p-1 rounded-2xl bg-[#161618] border border-white/5">
           {TABS.map((t) => (
             <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-              className={`relative h-11 rounded-xl text-[11.5px] font-medium px-0 min-w-0 whitespace-nowrap ${tab === t.key ? "bg-white/10 text-foreground" : "text-muted-foreground"}`}>{t.label}{t.key === "cordadas" && (data?.pending_invites ?? 0) > 0 && <span className="absolute -top-1 right-0 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#FE4927] text-white text-[10px] font-bold" data-testid="invites-badge" aria-label={`${data?.pending_invites} convite(s) para você`}>{data?.pending_invites}</span>}{t.key === "cordadas" && (data?.pending_invites ?? 0) === 0 && badge(cordadaNew, "cordadas-new-badge", `${cordadaNew} mensagem(ns) nova(s) nas cordadas`)}{t.key === "comunidade" && badge(unread.data?.community ?? 0, "community-new-badge", `${unread.data?.community} mensagem(ns) nova(s) na comunidade`)}</button>
+              className={`relative h-11 rounded-xl text-[11px] font-medium px-0 min-w-0 whitespace-nowrap ${tab === t.key ? "bg-white/10 text-foreground" : "text-muted-foreground"}`}>{t.label}{t.key === "cordadas" && (data?.pending_invites ?? 0) > 0 && <span className="absolute -top-1 right-0 inline-flex min-w-[18px] h-[18px] px-1 items-center justify-center rounded-full bg-[#FE4927] text-white text-[10px] font-bold" data-testid="invites-badge" aria-label={`${data?.pending_invites} convite(s) para você`}>{data?.pending_invites}</span>}{t.key === "cordadas" && (data?.pending_invites ?? 0) === 0 && badge(cordadaNew, "cordadas-new-badge", `${cordadaNew} mensagem(ns) nova(s) nas cordadas`)}{t.key === "comunidade" && badge(unread.data?.community ?? 0, "community-new-badge", `${unread.data?.community} mensagem(ns) nova(s) na comunidade`)}</button>
           ))}
         </div>
 
