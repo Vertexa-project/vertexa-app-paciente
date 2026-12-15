@@ -31,6 +31,7 @@ import {
   REST_STEP_SECONDS, sendWithRetry, setCountOf, trimNote, type ExerciseNotes, type RestAdjust, type SetEntry, type SetLogs, type WorkoutRecordPayload,
 } from "@/lib/workoutRecord";
 import { clearPending, loadPending, savePending } from "@/lib/pendingWorkoutRecord";
+import { buildWorkoutShareData, saveWorkoutShare } from "@/lib/workoutShare";
 
 /** Motivo do cadeado da análise por vídeo. Honesto: falta a análise de verdade, não é bug. */
 const ANALYSIS_LOCK_REASON =
@@ -1687,6 +1688,20 @@ export default function WorkoutGuide() {
 
           <EffortPicker onPick={(effort) => tracker.track("workout_effort", { workoutId: selectedWorkout.id, effort })} />
           <EducatorNote workoutLabel={`Treino ${selectedWorkout.letter}`.trim()} />
+
+          <button
+            type="button"
+            data-testid="share-workout"
+            onClick={() => {
+              const data = buildWorkoutShareData({ workout: selectedWorkout, completedSets, setLogs, elapsedMinutes });
+              saveWorkoutShare(data);
+              navigate("/share?type=workout", { state: { workoutShare: data } });
+            }}
+            className="w-full mb-3 min-h-[44px] py-3 rounded-xl border border-primary/40 bg-primary/10 text-sm font-semibold text-primary flex items-center justify-center gap-2"
+          >
+            <MsIcon name="share" size={18} className="text-primary" />
+            Compartilhar ou postar no mural
+          </button>
 
           <motion.button
             whileTap={{ scale: 0.97 }}

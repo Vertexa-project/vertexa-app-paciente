@@ -217,6 +217,20 @@ describe("'Já fiz' e ir direto pela lista (Quadro #2574)", () => {
     expect(localStorage.getItem("vertexa.treino-em-andamento.anon")).toBeNull();
   });
 
+  it("tela de fim: 'Compartilhar ou postar no mural' guarda os dados reais do treino para a tela de compartilhar", async () => {
+    await start();
+    fireEvent.click(await screen.findByRole("tab", { name: "Lista de exercícios" }));
+    fireEvent.click(screen.getByTestId("goto-exercise-2"));
+    await screen.findByRole("heading", { name: "Desenvolvimento" });
+    fireEvent.click(screen.getByTestId("already-did-exercise"));
+    await screen.findByText("Treino Concluído!", {}, { timeout: 2000 });
+    fireEvent.click(screen.getByTestId("share-workout"));
+    const d = JSON.parse(sessionStorage.getItem("vertexa:last-workout-share") ?? "null");
+    expect(d.title).toContain("Treino");
+    expect(d.sets).toBeGreaterThan(0);
+    expect(d.exercises).toBe(3);
+  });
+
   it("lista: tocar leva ao exercício na primeira série não feita, encerra o descanso e mostra 'Feito' só nos feitos", async () => {
     await start();
     fireEvent.click(screen.getByRole("button", { name: /Concluir série/ }));
