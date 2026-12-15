@@ -1069,7 +1069,7 @@ export default function WorkoutGuide() {
             <div className="w-px h-8 bg-border" />
             <div className="text-center">
               <p className="text-lg font-display font-bold text-primary">~{Math.ceil(warmupExercises.reduce((s, w) => s + w.durationSeconds, 0) / 60)}</p>
-              <p className="text-[10px] text-muted-foreground">minutos</p>
+              <p className="text-[10px] text-muted-foreground">{Math.ceil(warmupExercises.reduce((s, w) => s + w.durationSeconds, 0) / 60) === 1 ? "minuto" : "minutos"}</p>
             </div>
             <div className="w-px h-8 bg-border" />
             <div className="text-center">
@@ -1669,7 +1669,7 @@ export default function WorkoutGuide() {
             <div className="bg-card rounded-xl p-4">
               <Clock size={20} className="text-primary mx-auto mb-1" />
               <p className="text-lg font-bold text-foreground">{elapsedMinutes || selectedWorkout.estimatedMinutes || "—"}</p>
-              <p className="text-[10px] text-muted-foreground">Minutos</p>
+              <p className="text-[10px] text-muted-foreground">{(elapsedMinutes || selectedWorkout.estimatedMinutes) === 1 ? "Minuto" : "Minutos"}</p>
             </div>
             <div className="bg-card rounded-xl p-4">
               <Flame size={20} className="text-primary mx-auto mb-1" />
