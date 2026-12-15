@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabase";
-import { examObjectPath, type PreConsultaFileRow, type PreConsultaRow } from "@/lib/preConsulta";
+import { examObjectPath, type ChosenArea, type PreConsultaFileRow, type PreConsultaRow } from "@/lib/preConsulta";
 import { getMyPatientId } from "./patient";
 
 const BUCKET = "patient-documents";
-const COLS = "id, appointment_starts_at, status, questions, answers, sent_at, answered_at";
+const COLS = "id, appointment_starts_at, status, questions, answers, area_escolhida, sent_at, answered_at";
 
 /** O pedido mais recente que não foi cancelado (a RLS já esconde os cancelados do paciente). */
 export async function getMyPreConsulta(): Promise<PreConsultaRow | null> {
@@ -26,13 +26,13 @@ export async function getMyPreConsultaFiles(preConsultaId: string): Promise<PreC
   return ((data ?? []) as unknown as RawFile[]).filter((f) => f.doc).map((f) => ({ document_id: f.document_id, ...(f.doc as NonNullable<RawFile["doc"]>) }));
 }
 
-export async function savePreConsultaDraft(id: string, answers: Record<string, string>): Promise<void> {
-  const { error } = await supabase.rpc("save_pre_consulta_draft", { p_id: id, p_answers: answers });
+export async function savePreConsultaDraft(id: string, answers: Record<string, string>, area: ChosenArea | null = null): Promise<void> {
+  const { error } = await supabase.rpc("save_pre_consulta_draft", { p_id: id, p_answers: answers, ...(area ? { p_area: area } : {}) });
   if (error) throw error;
 }
 
-export async function submitPreConsulta(id: string, answers: Record<string, string>): Promise<void> {
-  const { error } = await supabase.rpc("submit_pre_consulta", { p_id: id, p_answers: answers });
+export async function submitPreConsulta(id: string, answers: Record<string, string>, area: ChosenArea | null = null): Promise<void> {
+  const { error } = await supabase.rpc("submit_pre_consulta", { p_id: id, p_answers: answers, ...(area ? { p_area: area } : {}) });
   if (error) throw error;
 }
 
