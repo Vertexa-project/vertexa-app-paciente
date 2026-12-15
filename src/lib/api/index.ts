@@ -61,6 +61,7 @@ export type { NotificationRow, NotificationType } from "./notifications";
 export { getJourneyData } from "./journey";
 export type { JourneyData } from "./journey";
 export { getMyWorkoutPlan } from "./workouts";
+export { recordWorkoutSession, getWorkoutProgress, saveWorkoutProgress, clearWorkoutProgress } from "./workoutRecord";
 export { logWeight, getRecentWeightLogs, getWeightsInReview } from "./weight";
 export type { LogWeightInput, WeightLogRow } from "./weight";
 export { getRestDays, markRestDay, undoRestDay } from "./rest";

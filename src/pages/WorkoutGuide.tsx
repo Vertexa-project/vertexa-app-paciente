@@ -8,7 +8,7 @@ import { MsTimer as Clock, MsLocalFire as Flame, MsFitnessCenter as Dumbbell, Ms
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { getDayColor, getWarmupForWorkout, getWarmupFocusLabel, type Workout, type WarmupExercise } from "@/data/workoutData";
 import { useQuery } from "@tanstack/react-query";
-import { getMyWorkoutPlan } from "@/lib/api";
+import { getMyWorkoutPlan, recordWorkoutSession, getWorkoutProgress, saveWorkoutProgress, clearWorkoutProgress } from "@/lib/api";
 import { tracker } from "@/lib/eventTracker";
 import BottomNav from "@/components/BottomNav";
 import WorkoutList from "@/components/WorkoutList";
@@ -23,8 +23,14 @@ import { warmupCountLabel } from "@/lib/workoutStats";
 import { exerciseLine } from "@/lib/setPlan";
 import { muscleLabel } from "@/lib/muscleVolume";
 import { AuthContext } from "@/providers/auth-context";
+import ExerciseSetsEditor from "@/components/workout/ExerciseSetsEditor";
 import { isExerciseDone, jumpTarget, markExerciseDone, nextExerciseIndex } from "@/lib/workoutProgress";
-import { clearSession, countDone, loadSession, restorableSession, saveSession, type SavedScreen } from "@/lib/workoutSession";
+import { clearSession, countDone, isFresh, loadSession, migrateSession, restorableSession, saveSession, type RestoredSession, type SavedScreen, type WorkoutSession } from "@/lib/workoutSession";
+import {
+  addExtraSet, adjustRest, alignSetLogs, buildRecordPayload, effectiveRest, entryError, fillRemainingWithPrescribed, newClientId, prescribedEntries,
+  REST_STEP_SECONDS, sendWithRetry, setCountOf, trimNote, type ExerciseNotes, type RestAdjust, type SetEntry, type SetLogs, type WorkoutRecordPayload,
+} from "@/lib/workoutRecord";
+import { clearPending, loadPending, savePending } from "@/lib/pendingWorkoutRecord";
 
 /** Motivo do cadeado da análise por vídeo. Honesto: falta a análise de verdade, não é bug. */
 const ANALYSIS_LOCK_REASON =
@@ -110,6 +116,13 @@ export default function WorkoutGuide() {
   const [isResting, setIsResting] = useState(false);
   const [restTime, setRestTime] = useState(0);
   const [workoutStartTime, setWorkoutStartTime] = useState<number>(0);
+  // Registro do treino feito (Quadro #3118): carga/repetições por série, descanso ajustado, notas e id da sessão.
+  const [setLogs, setSetLogs] = useState<SetLogs>({});
+  const [restAdjust, setRestAdjust] = useState<RestAdjust>({});
+  const [notes, setNotes] = useState<ExerciseNotes>({});
+  const [clientId, setClientId] = useState<string>("");
+  const [entryErrorMsg, setEntryErrorMsg] = useState<string | null>(null);
+  const [recordStatus, setRecordStatus] = useState<"idle" | "saving" | "saved" | "pending">("idle");
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   // Botões flutuantes (vídeo e chat) ficam acima do cartão de ação da execução; na tela final o chat some.
   const bottomBarRef = useRef<HTMLDivElement>(null);
@@ -181,44 +194,56 @@ export default function WorkoutGuide() {
   const hasSavedSession = useRef<boolean | null>(null);
   if (hasSavedSession.current === null) hasSavedSession.current = loadSession(userId) !== null;
   const [restored, setRestored] = useState(false);
-  useEffect(() => {
-    if (restoredRef.current || !realPlan) return;
-    restoredRef.current = true;
-    const r = restorableSession(loadSession(userId), realPlan);
-    if (r && (!wantedId || wantedId === r.view?.id || (!r.view && wantedId === r.active?.id))) {
-      const s = r.session;
-      if (r.active) {
-        setActiveWorkoutId(r.active.id);
-        setCompletedSets(s.completedSets);
-        setExerciseIndex(s.exerciseIndex);
-        setSetIndex(s.setIndex);
-        setWorkoutStartTime(s.workoutStartTime);
-      }
-      if (r.view) {
-        setSelectedWorkout(r.view);
-        setWarmupCompleted(s.warmupCompleted);
-        if (s.screen === "warmup" || s.screen === "warmup-done") {
-          const list = getWarmupForWorkout(r.view);
-          const idx = Math.min(s.warmupIndex, Math.max(0, list.length - 1));
-          setWarmupExercises(list);
-          setWarmupIndex(idx);
-          setWarmupTimer(list[idx]?.durationSeconds || 30);
-        }
-        if (s.screen === "execution" && s.restEndsAt && s.restEndsAt > Date.now()) {
-          setRestTime(Math.ceil((s.restEndsAt - Date.now()) / 1000));
-          setIsResting(true);
-        }
-      }
-      setScreen(s.screen);
-      if (wantedId) openedFromLink.current = true;
-    } else if (r && r.active && wantedId) {
-      // Abriu outro treino pela aba Plano: o progresso do treino em andamento continua guardado.
-      const s = r.session;
+  /** Quando o treino guardado neste aparelho foi salvo, lido ao abrir (0 = não havia). Serve para comparar com o do servidor. */
+  const initialLocalSavedAt = useRef(0);
+
+  /** Põe na tela uma sessão validada: "full" volta ao ponto (treino, tela, descanso); "active-only" só devolve o progresso (banner "Continuar"). */
+  const applyRestored = (r: RestoredSession, mode: "full" | "active-only") => {
+    const s = r.session;
+    if (r.active) {
       setActiveWorkoutId(r.active.id);
       setCompletedSets(s.completedSets);
+      setSetLogs(s.setLogs);
+      setNotes(s.notes);
+      setRestAdjust(s.restAdjust);
+      setClientId(s.clientId);
       setExerciseIndex(s.exerciseIndex);
       setSetIndex(s.setIndex);
       setWorkoutStartTime(s.workoutStartTime);
+    }
+    if (mode === "active-only") return;
+    if (r.view) {
+      setSelectedWorkout(r.view);
+      setWarmupCompleted(s.warmupCompleted);
+      if (s.screen === "warmup" || s.screen === "warmup-done") {
+        const list = getWarmupForWorkout(r.view);
+        const idx = Math.min(s.warmupIndex, Math.max(0, list.length - 1));
+        setWarmupExercises(list);
+        setWarmupIndex(idx);
+        setWarmupTimer(list[idx]?.durationSeconds || 30);
+      }
+      if (s.screen === "execution" && s.restEndsAt && s.restEndsAt > Date.now()) {
+        setRestTime(Math.ceil((s.restEndsAt - Date.now()) / 1000));
+        setIsResting(true);
+      } else {
+        setIsResting(false);
+      }
+    }
+    setScreen(s.screen);
+  };
+
+  useEffect(() => {
+    if (restoredRef.current || !realPlan) return;
+    restoredRef.current = true;
+    const localSession = loadSession(userId);
+    initialLocalSavedAt.current = localSession?.savedAt ?? 0;
+    const r = restorableSession(localSession, realPlan);
+    if (r && (!wantedId || wantedId === r.view?.id || (!r.view && wantedId === r.active?.id))) {
+      applyRestored(r, "full");
+      if (wantedId) openedFromLink.current = true;
+    } else if (r && r.active && wantedId) {
+      // Abriu outro treino pela aba Plano: o progresso do treino em andamento continua guardado.
+      applyRestored(r, "active-only");
     }
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -230,16 +255,87 @@ export default function WorkoutGuide() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantedId, realPlan, restored]);
 
-  // Guarda o ponto do treino a cada mudança (aparelho do paciente; vence em 12 h).
+  // Ponto do treino no servidor (Quadro #3119): em outro aparelho (ou sem o guardado aqui) o treino volta de onde parou.
+  // Vale o mais recente entre este aparelho e o servidor.
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  const selectedRef = useRef(selectedWorkout);
+  selectedRef.current = selectedWorkout;
+  const planRef = useRef(realPlan);
+  planRef.current = realPlan;
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
+  const serverCheckedRef = useRef(false);
+  useEffect(() => {
+    if (!restored || !realPlan || serverCheckedRef.current) return;
+    serverCheckedRef.current = true;
+    getWorkoutProgress()
+      .then((remote) => {
+        const plan = planRef.current;
+        if (!mountedRef.current || !remote || !plan) return;
+        const parsed = migrateSession(remote.state);
+        if (!parsed || !isFresh(parsed)) return;
+        if (initialLocalSavedAt.current >= parsed.savedAt) return; // o deste aparelho é o mais recente
+        const r = restorableSession(parsed, plan);
+        if (!r) return;
+        const idle = screenRef.current === "list" && !selectedRef.current;
+        applyRestored(r, idle || initialLocalSavedAt.current > 0 ? "full" : "active-only");
+      })
+      .catch(() => undefined); // sem rede: segue com o que há neste aparelho
+  }, [restored, realPlan]);
+  // Guarda o ponto do treino no servidor: ~2 s depois da última mudança, e já ao sair da tela ou do app.
+  const serverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const serverPending = useRef<WorkoutSession | null>(null);
+  const serverLastKey = useRef("");
+  const finishedClients = useRef<Set<string>>(new Set());
+  const serverKey = (snap: WorkoutSession) => JSON.stringify({ ...snap, savedAt: 0, restEndsAt: snap.restEndsAt ? 1 : 0 });
+  const flushServer = useCallback((force = false) => {
+    if (serverTimer.current) { clearTimeout(serverTimer.current); serverTimer.current = null; }
+    const snap = serverPending.current;
+    serverPending.current = null;
+    if (!snap || !snap.workoutId || finishedClients.current.has(snap.clientId)) return;
+    const key = serverKey(snap);
+    if (!force && key === serverLastKey.current) return;
+    serverLastKey.current = key;
+    saveWorkoutProgress(snap.workoutId, snap).catch(() => { serverLastKey.current = ""; });
+  }, []);
+  const scheduleServer = (snap: WorkoutSession | null) => {
+    if (!snap || !snap.workoutId || finishedClients.current.has(snap.clientId)) {
+      if (serverTimer.current) { clearTimeout(serverTimer.current); serverTimer.current = null; }
+      serverPending.current = null;
+      return;
+    }
+    serverPending.current = snap;
+    if (serverKey(snap) === serverLastKey.current) return; // só o relógio do descanso mudou
+    if (serverTimer.current) clearTimeout(serverTimer.current);
+    serverTimer.current = setTimeout(() => flushServer(), 2000);
+  };
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === "hidden") flushServer(true); };
+    const onPageHide = () => flushServer(true);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onPageHide);
+      flushServer(true);
+    };
+  }, [flushServer]);
+
+  // Guarda o ponto do treino a cada mudança (aparelho do paciente; vence em 12 h) e agenda o envio ao servidor.
   useEffect(() => {
     if (!restored) return;
     if (screen === "complete" || (!activeWorkoutId && !selectedWorkout)) {
       clearSession(userId);
+      scheduleServer(null);
       return;
     }
     const now = Date.now();
-    saveSession(userId, {
-      v: 1,
+    const snap: WorkoutSession = {
+      v: 2,
       workoutId: activeWorkoutId,
       viewWorkoutId: selectedWorkout?.id ?? null,
       screen: screen as SavedScreen,
@@ -251,27 +347,69 @@ export default function WorkoutGuide() {
       warmupCompleted,
       restEndsAt: isResting && restTime > 0 ? now + restTime * 1000 : null,
       savedAt: now,
-    });
-  }, [restored, userId, screen, activeWorkoutId, selectedWorkout, exerciseIndex, setIndex, completedSets, workoutStartTime, warmupIndex, warmupCompleted, isResting, restTime]);
+      setLogs: activeWorkoutId ? setLogs : {},
+      restAdjust: activeWorkoutId ? restAdjust : {},
+      notes: activeWorkoutId ? notes : {},
+      clientId: activeWorkoutId ? clientId : "",
+    };
+    saveSession(userId, snap);
+    scheduleServer(activeWorkoutId && clientId ? snap : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restored, userId, screen, activeWorkoutId, selectedWorkout, exerciseIndex, setIndex, completedSets, setLogs, restAdjust, notes, clientId, workoutStartTime, warmupIndex, warmupCompleted, isResting, restTime]);
 
+  // Treino concluído: grava no servidor carga e repetições feitas, notas e descanso, uma vez só (clientId), com novas tentativas.
+  const inFlightRecords = useRef<Set<string>>(new Set());
+  const sendRecord = useCallback((payload: WorkoutRecordPayload, fromComplete: boolean) => {
+    if (inFlightRecords.current.has(payload.clientId)) return;
+    inFlightRecords.current.add(payload.clientId);
+    if (fromComplete && mountedRef.current) setRecordStatus("saving");
+    sendWithRetry(() => recordWorkoutSession(payload))
+      .then(() => {
+        clearPending(userId);
+        if (fromComplete && mountedRef.current) setRecordStatus("saved");
+      })
+      .catch((err: unknown) => {
+        const code = (err as { code?: unknown } | null)?.code;
+        if (typeof code === "string" && /^(22|23|42|P0)/.test(code)) clearPending(userId); // o servidor recusou o dado: repetir não adianta
+        else if (fromComplete && mountedRef.current) setRecordStatus("pending");
+      })
+      .finally(() => { inFlightRecords.current.delete(payload.clientId); });
+  }, [userId]);
+  const submittedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (screen !== "complete" || !selectedWorkout || !clientId) return;
+    if (submittedRef.current === clientId) return;
+    submittedRef.current = clientId;
+    finishedClients.current.add(clientId); // um envio atrasado do ponto não pode ressuscitar o treino concluído
+    const payload = buildRecordPayload({ workout: selectedWorkout, completedSets, setLogs, notes, restAdjust, clientId, startedAtMs: workoutStartTime });
+    savePending(userId, payload);
+    sendRecord(payload, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen]);
+  // Treino que ficou sem enviar (sem rede ao terminar): tenta de novo ao abrir a tela e quando a rede volta.
+  useEffect(() => {
+    const flush = () => {
+      const p = loadPending(userId);
+      if (p) sendRecord(p, p.clientId === submittedRef.current);
+    };
+    flush();
+    window.addEventListener("online", flush);
+    return () => window.removeEventListener("online", flush);
+  }, [userId, sendRecord]);
 
   // Rest timer
   useEffect(() => {
     if (isResting && restTime > 0) {
-      timerRef.current = setInterval(() => {
-        setRestTime((t) => {
-          if (t <= 1) {
-            setIsResting(false);
-            if (timerRef.current) clearInterval(timerRef.current);
-            return 0;
-          }
-          return t - 1;
-        });
-      }, 1000);
+      timerRef.current = setInterval(() => setRestTime((t) => Math.max(0, t - 1)), 1000);
     }
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
+  }, [isResting, restTime]);
+  // O descanso acabou sozinho: segue para a próxima série (antes ficava na série já feita).
+  const advanceRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    if (isResting && restTime <= 0) advanceRef.current();
   }, [isResting, restTime]);
 
   // Warmup timer
@@ -294,9 +432,13 @@ export default function WorkoutGuide() {
 
   const currentExercise = selectedWorkout?.exercises[exerciseIndex];
   const nextExercise = selectedWorkout?.exercises[exerciseIndex + 1];
-  const totalSetsInWorkout = selectedWorkout?.exercises.reduce((sum, ex) => sum + ex.sets.length, 0) || 0;
+  /** Séries de cada exercício hoje: as do plano mais as extras do paciente. */
+  const counts: Record<string, number> = {};
+  selectedWorkout?.exercises.forEach((ex) => { counts[ex.id] = setCountOf(ex, setLogs); });
+  const currentCount = currentExercise ? counts[currentExercise.id] ?? currentExercise.sets.length : 0;
+  const totalSetsInWorkout = Object.values(counts).reduce((sum, n) => sum + n, 0);
   const completedSetsCount = Object.values(completedSets).reduce((sum, arr) => sum + arr.filter(Boolean).length, 0);
-  const progressPercent = totalSetsInWorkout > 0 ? (completedSetsCount / totalSetsInWorkout) * 100 : 0;
+  const progressPercent = totalSetsInWorkout > 0 ? Math.min(100, (completedSetsCount / totalSetsInWorkout) * 100) : 0;
 
   const currentWarmup = warmupExercises[warmupIndex];
   const nextWarmup = warmupExercises[warmupIndex + 1];
@@ -351,6 +493,12 @@ export default function WorkoutGuide() {
       initial[ex.id] = ex.sets.map(() => false);
     });
     setCompletedSets(initial);
+    setSetLogs(alignSetLogs(selectedWorkout, undefined));
+    setNotes({});
+    setRestAdjust({});
+    setEntryErrorMsg(null);
+    setRecordStatus("idle");
+    setClientId(newClientId());
     setExerciseIndex(Math.min(Math.max(0, fromExercise), Math.max(0, selectedWorkout.exercises.length - 1)));
     setSetIndex(0);
     setIsResting(false);
@@ -377,30 +525,51 @@ export default function WorkoutGuide() {
     if (timerRef.current) clearInterval(timerRef.current);
   };
 
+  /** Vai à próxima série do exercício, ou ao primeiro do próximo exercício. */
+  const goToNextSet = () => {
+    if (!currentExercise) return;
+    if (setIndex >= currentCount - 1) {
+      setExerciseIndex((i) => i + 1);
+      setSetIndex(0);
+    } else {
+      setSetIndex((i) => i + 1);
+    }
+  };
+
   const completeSet = useCallback(() => {
     if (!currentExercise) return;
     const exId = currentExercise.id;
+    const err = entryError((setLogs[exId] ?? [])[setIndex]);
+    if (err) { setEntryErrorMsg(err); return; } // carga ou repetições que não são número: o paciente corrige antes
+    setEntryErrorMsg(null);
     setCompletedSets((prev) => {
       const arr = [...(prev[exId] || [])];
       arr[setIndex] = true;
       return { ...prev, [exId]: arr };
     });
 
-    const isLastSet = setIndex >= currentExercise.sets.length - 1;
+    const isLastSet = setIndex >= currentCount - 1;
     const isLastExercise = exerciseIndex >= (selectedWorkout?.exercises.length || 0) - 1;
+    const rest = effectiveRest(currentExercise, restAdjust);
 
     if (isLastSet && isLastExercise) {
       finishWorkout();
+    } else if (rest <= 0) {
+      goToNextSet(); // descanso zerado pelo paciente: segue direto
     } else {
-      setRestTime(currentExercise.restSeconds);
+      setRestTime(rest);
       setIsResting(true);
     }
-  }, [currentExercise, setIndex, exerciseIndex, selectedWorkout, finishWorkout]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentExercise, setIndex, exerciseIndex, selectedWorkout, finishWorkout, setLogs, restAdjust, currentCount]);
 
-  /** "Já fiz este exercício": marca as séries que faltam, sem descanso, e vai ao próximo (ou fecha o treino). */
+  /** "Já fiz este exercício": marca as séries que faltam com o prescrito, sem descanso, e vai ao próximo (ou fecha o treino). */
   const markCurrentExerciseDone = () => {
     if (!currentExercise || !selectedWorkout) return;
-    setCompletedSets((prev) => markExerciseDone(prev, currentExercise.id, currentExercise.sets.length));
+    const ex = currentExercise;
+    setSetLogs((prev) => ({ ...prev, [ex.id]: fillRemainingWithPrescribed(prev[ex.id] ?? prescribedEntries(ex), completedSets[ex.id] ?? [], ex) }));
+    setCompletedSets((prev) => markExerciseDone(prev, ex.id, currentCount));
+    setEntryErrorMsg(null);
     stopRest();
     const next = nextExerciseIndex(selectedWorkout, exerciseIndex);
     if (next === null) {
@@ -414,8 +583,9 @@ export default function WorkoutGuide() {
   /** Toque na Lista de exercícios: vai direto ao exercício, na primeira série não feita. Não marca os anteriores. */
   const goToExercise = (index: number) => {
     if (!selectedWorkout) return;
-    const t = jumpTarget(selectedWorkout, completedSets, index);
+    const t = jumpTarget(selectedWorkout, completedSets, index, counts);
     stopRest();
+    setEntryErrorMsg(null);
     setExerciseIndex(t.exerciseIndex);
     setSetIndex(t.setIndex);
     setShowExerciseList(false);
@@ -423,17 +593,39 @@ export default function WorkoutGuide() {
 
   const advanceAfterRest = () => {
     if (!currentExercise || !selectedWorkout) return;
-    setIsResting(false);
-    setRestTime(0);
-    if (timerRef.current) clearInterval(timerRef.current);
+    stopRest();
+    goToNextSet();
+  };
+  advanceRef.current = advanceAfterRest;
 
-    const isLastSet = setIndex >= currentExercise.sets.length - 1;
-    if (isLastSet) {
-      setExerciseIndex((i) => i + 1);
-      setSetIndex(0);
-    } else {
-      setSetIndex((i) => i + 1);
-    }
+  /** Descanso do exercício nesta sessão: -15 s / +15 s valem para o contador e para as próximas séries do exercício. */
+  const changeRest = (delta: number) => {
+    if (!currentExercise) return;
+    setRestAdjust((a) => adjustRest(a, currentExercise, delta));
+    if (restTime + delta <= 0) advanceAfterRest();
+    else setRestTime((t) => t + delta);
+  };
+
+  const changeEntry = (index: number, field: keyof SetEntry, value: string) => {
+    if (!currentExercise) return;
+    const id = currentExercise.id;
+    setEntryErrorMsg(null);
+    setSetLogs((prev) => {
+      const arr = [...(prev[id] ?? prescribedEntries(currentExercise))];
+      arr[index] = { ...arr[index], [field]: value };
+      return { ...prev, [id]: arr };
+    });
+  };
+  const addSet = () => {
+    if (!currentExercise) return;
+    const ex = currentExercise;
+    setSetLogs((prev) => ({ ...prev, [ex.id]: addExtraSet(prev[ex.id] ?? prescribedEntries(ex), ex) }));
+    setCompletedSets((prev) => ({ ...prev, [ex.id]: [...(prev[ex.id] ?? ex.sets.map(() => false)), false] }));
+  };
+  const changeNote = (value: string) => {
+    if (!currentExercise) return;
+    const id = currentExercise.id;
+    setNotes((prev) => ({ ...prev, [id]: trimNote(value) }));
   };
 
   const finishAndReturn = () => {
@@ -442,9 +634,15 @@ export default function WorkoutGuide() {
     setActiveWorkoutId(null);
     setWorkoutStartTime(0);
     setCompletedSets({});
+    setSetLogs({});
+    setNotes({});
+    setRestAdjust({});
+    setClientId("");
+    setEntryErrorMsg(null);
     setExerciseIndex(0);
     setSetIndex(0);
     clearSession(userId);
+    clearWorkoutProgress().catch(() => undefined);
   };
 
   const activeWorkout = activeWorkoutId ? schedule.find((w) => w.id === activeWorkoutId) ?? null : null;
@@ -955,7 +1153,7 @@ export default function WorkoutGuide() {
                     <p className="text-sm font-semibold text-foreground">{i + 1}. {ex.name}</p>
                     <p className="text-xs text-muted-foreground">{ex.setPlan ? exerciseLine(ex) : `${ex.sets.length} séries`} • {ex.muscleGroups.map(muscleLabel).join(", ")}</p>
                   </div>
-                  {isExerciseDone(completedSets, ex.id, ex.sets.length) && (
+                  {isExerciseDone(completedSets, ex.id, counts[ex.id] ?? ex.sets.length) && (
                     <span className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/15 text-[11px] font-medium text-primary">
                       <CheckCircle2 size={12} /> Feito
                     </span>
@@ -1027,53 +1225,20 @@ export default function WorkoutGuide() {
           {currentExercise.setPlan || currentExercise.rir ? (
             <p data-testid="exec-set-plan" className="mb-3 text-xs font-medium text-muted-foreground">{exerciseLine(currentExercise)}</p>
           ) : null}
-          {/* Sets */}
-          <div className="flex flex-col gap-2 mb-5">
-            {currentExercise.sets.map((s, i) => {
-              const done = exSets[i];
-              const isCurrent = i === setIndex && !isResting;
-              return (
-                <div key={i} className="flex items-center gap-3">
-                  <div className="flex flex-col items-center w-8">
-                    {done ? (
-                      <div className="w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center">
-                        <CheckCircle2 size={16} className="text-white" />
-                      </div>
-                    ) : (
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                        isCurrent ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"
-                      }`}>
-                        {i + 1}
-                      </div>
-                    )}
-                    {i < currentExercise.sets.length - 1 && (
-                      <div className={`w-0.5 h-4 ${done ? "bg-emerald-500/40" : "bg-card"}`} />
-                    )}
-                  </div>
-
-                  <div className={`flex-1 flex items-center justify-between rounded-xl px-4 py-3 transition-all ${
-                    isCurrent
-                      ? "bg-card border-2 border-primary"
-                      : done
-                        ? "bg-card/40 border border-emerald-500/20"
-                        : "bg-card border border-transparent"
-                  }`}>
-                    <div className="flex items-center gap-6">
-                      <div className="text-center">
-                        <span className="text-lg font-bold text-foreground">{s.reps}</span>
-                        <span className="text-xs text-muted-foreground ml-1">reps</span>
-                      </div>
-                      <span className="text-muted-foreground/30">·</span>
-                      <div className="text-center">
-                        <span className="text-lg font-bold text-foreground">{s.weight}</span>
-                        <span className="text-xs text-muted-foreground ml-1">kg</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          {/* Séries: carga e repetições FEITAS (já com o prescrito), série extra e anotação (Quadro #3118) */}
+          <ExerciseSetsEditor
+            key={currentExercise.id}
+            exercise={currentExercise}
+            entries={setLogs[currentExercise.id] ?? prescribedEntries(currentExercise)}
+            done={exSets}
+            setIndex={setIndex}
+            isResting={isResting}
+            error={entryErrorMsg}
+            note={notes[currentExercise.id] ?? ""}
+            onEntry={changeEntry}
+            onAddSet={addSet}
+            onNote={changeNote}
+          />
 
           {/* Next exercise preview */}
           {nextExercise && (
@@ -1366,10 +1531,13 @@ export default function WorkoutGuide() {
               <div className="bg-card rounded-2xl p-5 shadow-2xl border border-border">
                 <div className="flex items-center justify-center gap-3 mb-3">
                   <button
-                    onClick={() => setRestTime((t) => Math.max(0, t + 15))}
-                    className="w-10 h-10 rounded-full bg-muted flex items-center justify-center"
+                    type="button"
+                    data-testid="rest-minus"
+                    aria-label={`Diminuir ${REST_STEP_SECONDS} segundos de descanso`}
+                    onClick={() => changeRest(-REST_STEP_SECONDS)}
+                    className="min-w-[64px] h-11 rounded-full bg-muted text-sm font-semibold text-foreground"
                   >
-                    <Timer size={16} className="text-muted-foreground" />
+                    −{REST_STEP_SECONDS} s
                   </button>
                   <div className="text-center">
                     <p className="text-4xl font-display font-bold text-foreground tabular-nums">
@@ -1380,10 +1548,13 @@ export default function WorkoutGuide() {
                     </p>
                   </div>
                   <button
-                    onClick={() => { setIsResting(false); setRestTime(0); if (timerRef.current) clearInterval(timerRef.current); }}
-                    className="w-10 h-10 rounded-full bg-muted flex items-center justify-center"
+                    type="button"
+                    data-testid="rest-plus"
+                    aria-label={`Aumentar ${REST_STEP_SECONDS} segundos de descanso`}
+                    onClick={() => changeRest(REST_STEP_SECONDS)}
+                    className="min-w-[64px] h-11 rounded-full bg-muted text-sm font-semibold text-foreground"
                   >
-                    <span className="text-lg text-muted-foreground">⏸</span>
+                    +{REST_STEP_SECONDS} s
                   </button>
                 </div>
                 <div className="flex items-center gap-3">
@@ -1399,6 +1570,14 @@ export default function WorkoutGuide() {
                     Próximo
                   </motion.button>
                 </div>
+                <button
+                  type="button"
+                  data-testid="rest-skip"
+                  onClick={advanceAfterRest}
+                  className="mt-3 w-full min-h-[44px] rounded-xl bg-muted text-foreground text-sm font-medium"
+                >
+                  Pular descanso
+                </button>
                 {/* No descanso também dá para fechar o exercício de uma vez (Quadro #3120). */}
                 <button
                   type="button"
@@ -1421,7 +1600,7 @@ export default function WorkoutGuide() {
                 <div className="text-center mb-3">
                   <p className="text-base font-bold text-foreground">Vamos lá!</p>
                   <p className="text-xs text-muted-foreground">
-                    Série {setIndex + 1} de {currentExercise.sets.length} • {currentSetData?.reps} reps • {currentSetData?.weight}kg
+                    Série {setIndex + 1} de {currentCount}{currentSetData ? ` • prescrito ${currentSetData.reps} reps • ${currentSetData.weight}kg` : " • série extra"}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -1474,7 +1653,10 @@ export default function WorkoutGuide() {
           </motion.div>
 
           <h1 className="text-2xl font-display font-bold text-foreground mb-2">Treino Concluído!</h1>
-          <p className="text-sm text-muted-foreground mb-8">Mais um passo na sua jornada de evolução</p>
+          <p className="text-sm text-muted-foreground mb-2">Mais um passo na sua jornada de evolução</p>
+          <p data-testid="record-status" aria-live="polite" className="text-xs text-muted-foreground mb-6 min-h-[16px]">
+            {recordStatus === "saving" ? "Salvando seu treino…" : recordStatus === "saved" ? "Treino salvo: seu profissional já pode ver." : recordStatus === "pending" ? "Sem conexão. Vamos salvar seu treino assim que a internet voltar." : ""}
+          </p>
 
           <div className="grid grid-cols-3 gap-3 mb-8">
             <div className="bg-card rounded-xl p-4">

@@ -24,11 +24,11 @@ export function firstPendingSet(completed: CompletedSets, exerciseId: string, se
   return 0;
 }
 
-/** Destino ao tocar um exercício na lista: ele, na primeira série não feita. */
-export function jumpTarget(workout: Workout, completed: CompletedSets, index: number): { exerciseIndex: number; setIndex: number } {
+/** Destino ao tocar um exercício na lista: ele, na primeira série não feita (`counts` = séries por exercício com as extras). */
+export function jumpTarget(workout: Workout, completed: CompletedSets, index: number, counts: Record<string, number> = {}): { exerciseIndex: number; setIndex: number } {
   const exerciseIndex = Math.min(Math.max(0, Math.trunc(index) || 0), workout.exercises.length - 1);
   const ex = workout.exercises[exerciseIndex];
-  return { exerciseIndex, setIndex: ex ? firstPendingSet(completed, ex.id, ex.sets.length) : 0 };
+  return { exerciseIndex, setIndex: ex ? firstPendingSet(completed, ex.id, counts[ex.id] ?? ex.sets.length) : 0 };
 }
 
 /** Próximo exercício depois do índice dado, ou null se era o último. */
