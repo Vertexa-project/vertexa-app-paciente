@@ -1,13 +1,18 @@
 // Pré-consulta (A1) no app do paciente: tipos e regras puras (datas em Brasília, arquivos aceitos, estado do cartão do Início).
 
 export type PreConsultaStatus = "enviada" | "rascunho" | "respondida" | "cancelada";
-export interface PreConsultaQuestion { id: string; label: string; type: "short" | "long" }
+/** Área da pergunta (#1497): geral = todos; cardio/nutri = só quem escolheu a especialidade (ou as duas); ambas = só quem escolheu as duas. Ausente = geral. */
+export type QuestionArea = "geral" | "cardio" | "nutri" | "ambas";
+/** Especialidade que o paciente escolhe no começo. */
+export type ChosenArea = "cardio" | "nutri" | "ambas";
+export interface PreConsultaQuestion { id: string; label: string; type: "short" | "long"; section?: string; area?: QuestionArea }
 export interface PreConsultaRow {
   id: string;
   appointment_starts_at: string | null;
   status: PreConsultaStatus;
   questions: PreConsultaQuestion[];
   answers: Record<string, string>;
+  area_escolhida?: ChosenArea | null;
   sent_at: string;
   answered_at: string | null;
 }
@@ -55,3 +60,57 @@ export function homeCardState(row: PreConsultaRow | null, now: Date = new Date()
 }
 
 export const cardTitle = (when: string) => (when ? `Pré-consulta da sua consulta de ${when}` : "Pré-consulta");
+
+// ───────────── Seções e áreas (#1497) — mesmas regras da RPC (private.pre_consulta_question_visible)
+
+export const AREA_CHOICES: Array<{ value: ChosenArea; label: string; hint: string }> = [
+  { value: "cardio", label: "Cardiologia", hint: "Perguntas sobre coração, pressão e sintomas." },
+  { value: "nutri", label: "Nutrição", hint: "Perguntas sobre alimentação, rotina e objetivos." },
+  { value: "ambas", label: "As duas", hint: "Responde os dois conjuntos de perguntas." },
+];
+
+export const QUICK_ANSWERS = ["Não sei", "Não se aplica"] as const;
+
+/** Texto do PDF da clínica: aparece fixo no começo da seção de sintomas do coração. */
+export const EMERGENCY_NOTICE =
+  "Se você estiver com dor no peito intensa ou que não passa, falta de ar importante ou desmaio, procure um atendimento de emergência agora. Não espere a consulta.";
+
+export const questionArea = (q: Pick<PreConsultaQuestion, "area">): QuestionArea => q.area ?? "geral";
+
+/** Geral sempre; cardio/nutri só da especialidade escolhida; "as duas" vê tudo; sem escolha só o geral. */
+export function isQuestionVisible(q: Pick<PreConsultaQuestion, "area">, chosen: ChosenArea | null | undefined): boolean {
+  const a = questionArea(q);
+  return a === "geral" || chosen === "ambas" || a === chosen;
+}
+
+export const hasAreaQuestions = (qs: Array<Pick<PreConsultaQuestion, "area">>): boolean => qs.some((q) => questionArea(q) !== "geral");
+
+/** Pedido com seções (ou áreas) responde em etapas; pedido antigo (sem seção nem área) segue como uma lista só. */
+export const isStepped = (qs: PreConsultaQuestion[]): boolean => qs.some((q) => (q.section ?? "").trim() !== "") || hasAreaQuestions(qs);
+
+export interface Step { title: string | null; questions: PreConsultaQuestion[] }
+
+/** Etapas do paciente: só as perguntas visíveis da área escolhida, agrupadas pelo título da seção, na ordem em que aparecem. */
+export function buildSteps(qs: PreConsultaQuestion[], chosen: ChosenArea | null | undefined): Step[] {
+  const steps: Step[] = [];
+  for (const q of qs) {
+    if (!isQuestionVisible(q, chosen)) continue;
+    const title = (q.section ?? "").trim() || null;
+    const last = steps[steps.length - 1];
+    if (last && last.title === title) last.questions.push(q);
+    else steps.push({ title, questions: [q] });
+  }
+  return steps;
+}
+
+/** A etapa que leva o aviso de emergência: a primeira que tem pergunta de Cardiologia. */
+export function emergencyStepIndex(steps: Step[]): number {
+  return steps.findIndex((st) => st.questions.some((q) => questionArea(q) === "cardio"));
+}
+
+/** Respostas só das perguntas visíveis (o servidor faz o mesmo ao salvar). */
+export function visibleAnswers(qs: PreConsultaQuestion[], answers: Record<string, string>, chosen: ChosenArea | null | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const q of qs) if (isQuestionVisible(q, chosen) && (answers[q.id] ?? "").trim()) out[q.id] = answers[q.id];
+  return out;
+}

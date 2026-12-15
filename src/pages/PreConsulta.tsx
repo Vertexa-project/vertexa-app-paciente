@@ -1,18 +1,22 @@
 import { MsArrowBack as ArrowLeft } from "@/components/icons";
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileText, Loader2, Paperclip, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import BottomNav from "@/components/BottomNav";
+import { AreaChoice, EmergencyNotice, fieldClass, QuestionField, StepProgress } from "@/components/PreConsultaSteps";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   getMyPreConsulta, getMyPreConsultaFiles, removePreConsultaFile, savePreConsultaDraft, submitPreConsulta, uploadPreConsultaFile,
 } from "@/lib/api/preConsulta";
 import { captureException } from "@/lib/observability/sentry";
-import { cardTitle, dayMonthBR, examFileProblem, MAX_ANSWER_CHARS, type PreConsultaRow } from "@/lib/preConsulta";
+import {
+  buildSteps, cardTitle, dayMonthBR, emergencyStepIndex, examFileProblem, hasAreaQuestions, isStepped, MAX_ANSWER_CHARS, visibleAnswers,
+  type ChosenArea, type PreConsultaRow,
+} from "@/lib/preConsulta";
 
-const field = "w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40";
+const field = fieldClass;
 
 function Form({ row }: { row: PreConsultaRow }) {
   const navigate = useNavigate();
@@ -24,16 +28,31 @@ function Form({ row }: { row: PreConsultaRow }) {
   const sentFiles = files.data ?? [];
   const done = row.status === "respondida";
 
+  // Pedido com seções/áreas responde em etapas; pedido antigo continua uma lista só.
+  const stepped = isStepped(row.questions);
+  const needsArea = hasAreaQuestions(row.questions);
+  const [area, setArea] = useState<ChosenArea | null>(row.area_escolhida ?? null);
+  const [choosing, setChoosing] = useState(needsArea && !row.area_escolhida && row.status !== "respondida");
+  const [step, setStep] = useState(0);
+  const steps = useMemo(() => buildSteps(row.questions, area), [row.questions, area]);
+  const total = steps.length + 1; // + etapa dos exames
+  const lastStep = stepped ? step >= total - 1 : true;
+  const emergencyAt = emergencyStepIndex(steps);
+  // Só vai ao servidor a área quando o pedido tem perguntas por área (pedido antigo segue com 2 argumentos).
+  const sentArea = needsArea ? area : null;
+  const send = (fn: typeof savePreConsultaDraft) => (sentArea ? fn(row.id, visibleAnswers(row.questions, answers, sentArea), sentArea) : fn(row.id, answers));
+  useEffect(() => { if (stepped) window.scrollTo?.({ top: 0 }); }, [step, choosing, stepped]);
+
   const refresh = () => { qc.invalidateQueries({ queryKey: ["myPreConsulta"] }); qc.invalidateQueries({ queryKey: ["myPreConsultaFiles", row.id] }); };
   const fail = (scope: string, text: string) => (e: unknown) => { captureException(e, { source: "pre-consulta", scope }); setMessage({ kind: "error", text }); };
 
   const draft = useMutation({
-    mutationFn: () => savePreConsultaDraft(row.id, answers),
+    mutationFn: () => send(savePreConsultaDraft),
     onSuccess: () => { setMessage({ kind: "ok", text: "Rascunho salvo. Você pode continuar depois." }); refresh(); },
     onError: fail("draft", "Não foi possível salvar o rascunho. Tente novamente."),
   });
   const submit = useMutation({
-    mutationFn: () => submitPreConsulta(row.id, answers),
+    mutationFn: () => send(submitPreConsulta),
     onSuccess: () => { setMessage({ kind: "ok", text: "Pré-consulta enviada! A equipe já pode ver suas respostas." }); refresh(); },
     onError: fail("submit", "Não foi possível enviar. Responda ao menos uma pergunta ou anexe um exame e tente de novo."),
   });
@@ -64,27 +83,7 @@ function Form({ row }: { row: PreConsultaRow }) {
 
   const busy = draft.isPending || submit.isPending || upload.isPending || remove.isPending;
 
-  return (
-    <div className="space-y-5">
-      <p className="text-sm text-muted-foreground">
-        {done ? `Você enviou em ${dayMonthBR(row.answered_at)}. Obrigado!` : "Responda o que souber, no seu tempo. Pode salvar e continuar depois. Suas respostas só são vistas pela equipe que cuida de você."}
-      </p>
-
-      <ol className="space-y-4">
-        {row.questions.map((q, i) => (
-          <li key={q.id}>
-            <label htmlFor={`q-${q.id}`} className="mb-1.5 block text-sm font-medium text-foreground">{i + 1}. {q.label}</label>
-            {done ? (
-              <p className="whitespace-pre-wrap break-words rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground">{(answers[q.id] ?? "").trim() || "—"}</p>
-            ) : q.type === "short" ? (
-              <input id={`q-${q.id}`} className={field} value={answers[q.id] ?? ""} maxLength={MAX_ANSWER_CHARS} onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} />
-            ) : (
-              <textarea id={`q-${q.id}`} rows={3} className={field} value={answers[q.id] ?? ""} maxLength={MAX_ANSWER_CHARS} onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} />
-            )}
-          </li>
-        ))}
-      </ol>
-
+  const EXAMS = (
       <section aria-label="Exames">
         <h2 className="mb-1 text-sm font-semibold text-foreground">Seus exames</h2>
         <p className="mb-2 text-xs text-muted-foreground">Anexe PDF ou foto dos exames recentes (até 15 MB cada).</p>
@@ -97,7 +96,7 @@ function Form({ row }: { row: PreConsultaRow }) {
                 <FileText size={18} className="shrink-0 text-primary" aria-hidden />
                 <span className="min-w-0 flex-1 break-all text-sm text-foreground">{f.title ?? "Exame"}</span>
                 {!done ? (
-                  <button type="button" aria-label={`Remover ${f.title ?? "exame"}`} disabled={busy} onClick={() => { setMessage(null); remove.mutate(f.document_id); }} className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground">
+                  <button type="button" aria-label={`Remover ${f.title ?? "exame"}`} disabled={busy} onClick={() => { setMessage(null); remove.mutate(f.document_id); }} className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground">
                     <Trash2 size={16} aria-hidden />
                   </button>
                 ) : null}
@@ -115,17 +114,109 @@ function Form({ row }: { row: PreConsultaRow }) {
           </>
         ) : null}
       </section>
+  );
+
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-muted-foreground">
+        {done ? `Você enviou em ${dayMonthBR(row.answered_at)}. Obrigado!` : "Responda o que souber, no seu tempo. Pode salvar e continuar depois. Suas respostas só são vistas pela equipe que cuida de você."}
+      </p>
+
+      {stepped ? (
+        done ? (
+          <div className="space-y-6">
+            {steps.map((st) => (
+              <section key={st.title ?? "geral"} aria-label={st.title ?? "Respostas"} className="space-y-3">
+                {st.title ? <h2 className="text-sm font-semibold text-foreground">{st.title}</h2> : null}
+                <ol className="space-y-4">
+                  {st.questions.map((q) => (
+                    <li key={q.id}>
+                      <p className="mb-1.5 text-sm font-medium text-foreground">{q.label}</p>
+                      <p className="whitespace-pre-wrap break-words rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground">{(answers[q.id] ?? "").trim() || "—"}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
+            {EXAMS}
+          </div>
+        ) : choosing ? (
+          <AreaChoice value={area} onChange={setArea} onContinue={() => { setChoosing(false); setStep(0); }} />
+        ) : (
+          <div className="space-y-5">
+            <StepProgress current={step + 1} total={total} title={step < steps.length ? steps[step].title : "Exames"} />
+            {step < steps.length ? (
+              <>
+                {step === emergencyAt ? <EmergencyNotice /> : null}
+                <ol className="space-y-5">
+                  {steps[step].questions.map((q) => (
+                    <QuestionField key={q.id} q={q} index={steps.slice(0, step).reduce((n, st) => n + st.questions.length, 0) + steps[step].questions.indexOf(q) + 1} value={answers[q.id] ?? ""} quick onChange={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))} />
+                  ))}
+                </ol>
+              </>
+            ) : null}
+            {step >= steps.length ? EXAMS : null}
+          </div>
+        )
+      ) : (
+      <>
+        <ol className="space-y-4">
+        {row.questions.map((q, i) => (
+          <li key={q.id}>
+            <label htmlFor={`q-${q.id}`} className="mb-1.5 block text-sm font-medium text-foreground">{i + 1}. {q.label}</label>
+            {done ? (
+              <p className="whitespace-pre-wrap break-words rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground">{(answers[q.id] ?? "").trim() || "—"}</p>
+            ) : q.type === "short" ? (
+              <input id={`q-${q.id}`} className={field} value={answers[q.id] ?? ""} maxLength={MAX_ANSWER_CHARS} onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} />
+            ) : (
+              <textarea id={`q-${q.id}`} rows={3} className={field} value={answers[q.id] ?? ""} maxLength={MAX_ANSWER_CHARS} onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} />
+            )}
+          </li>
+        ))}
+      </ol>
+        {EXAMS}
+        </>
+      )}
 
       {message ? <p role={message.kind === "error" ? "alert" : "status"} className={`text-sm ${message.kind === "error" ? "text-destructive" : "text-foreground"}`}>{message.text}</p> : null}
 
-      {!done ? (
-        <div className="flex flex-wrap gap-3">
-          <button type="button" disabled={busy} onClick={() => { setMessage(null); draft.mutate(); }} className="min-h-11 flex-1 rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground disabled:opacity-60">
-            {draft.isPending ? "Salvando…" : "Salvar rascunho"}
-          </button>
-          <button type="button" disabled={busy} onClick={() => { setMessage(null); submit.mutate(); }} className="min-h-11 flex-1 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">
-            {submit.isPending ? "Enviando…" : "Enviar pré-consulta"}
-          </button>
+      {!done && stepped && choosing ? null : !done ? (
+        <div className="space-y-3">
+          {stepped ? (
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => { setMessage(null); if (step > 0) setStep(step - 1); else if (needsArea) setChoosing(true); }}
+                disabled={busy || (step === 0 && !needsArea)}
+                className="min-h-11 flex-1 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground disabled:opacity-50"
+              >
+                {step === 0 && needsArea ? "Trocar especialidade" : "Voltar"}
+              </button>
+              {!lastStep ? (
+                <button
+                  type="button" disabled={busy}
+                  onClick={() => { setMessage(null); draft.mutate(undefined, { onSuccess: () => setMessage(null) }); setStep(step + 1); }}
+                  className="min-h-11 flex-1 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+                >
+                  Próxima seção
+                </button>
+              ) : (
+                <button type="button" disabled={busy} onClick={() => { setMessage(null); submit.mutate(); }} className="min-h-11 flex-1 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+                  {submit.isPending ? "Enviando…" : "Enviar pré-consulta"}
+                </button>
+              )}
+            </div>
+          ) : null}
+          <div className="flex flex-wrap gap-3">
+            <button type="button" disabled={busy} onClick={() => { setMessage(null); draft.mutate(); }} className="min-h-11 flex-1 rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground disabled:opacity-60">
+              {draft.isPending ? "Salvando…" : "Salvar rascunho"}
+            </button>
+            {!stepped ? (
+              <button type="button" disabled={busy} onClick={() => { setMessage(null); submit.mutate(); }} className="min-h-11 flex-1 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+                {submit.isPending ? "Enviando…" : "Enviar pré-consulta"}
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : (
         <button type="button" onClick={() => navigate("/home")} className="min-h-11 w-full rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">Voltar ao início</button>
@@ -144,7 +235,7 @@ export default function PreConsulta() {
     <div className="min-h-screen bg-background pb-24">
       <div className="max-w-[430px] mx-auto px-5 pt-14">
         <div className="flex items-center gap-3 mb-5">
-          <button onClick={() => navigate(-1)} aria-label="Voltar" className="w-10 h-10 rounded-full bg-card flex items-center justify-center">
+          <button onClick={() => navigate(-1)} aria-label="Voltar" className="w-11 h-11 rounded-full bg-card flex items-center justify-center">
             <ArrowLeft size={20} className="text-foreground" />
           </button>
           <h1 className="text-xl font-display font-bold text-foreground">{row ? cardTitle(dayMonthBR(row.appointment_starts_at)) : "Pré-consulta"}</h1>
