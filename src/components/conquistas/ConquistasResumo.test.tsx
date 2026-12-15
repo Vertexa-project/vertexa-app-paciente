@@ -15,14 +15,14 @@ describe("Selos no Perfil", () => {
   it("mostra a contagem e as miniaturas dos selos mais recentes; toque leva ao Passaporte", async () => {
     st.ach = { enabled: true, items: [row("selo", "exp-natal", "2026-12-24T12:00:00Z"), row("selo", "marco-primeira-escalada", "2026-12-24T12:00:00Z"), row("medalha", "sequencia-7", "2026-12-03T12:00:00Z")], progress: {}, medal_animated_today: false, altitude: null };
     const { container } = renderIt();
-    expect(await screen.findByTestId("perfil-conquistas-contagem")).toHaveTextContent("2 de 23 selos · 1 de 21 medalhas");
+    expect(await screen.findByTestId("perfil-conquistas-contagem")).toHaveTextContent("2 de 23 selos · 1 de 20 medalhas");
     expect(container.querySelectorAll("img")).toHaveLength(2);
     fireEvent.click(screen.getByTestId("perfil-conquistas"));
     expect(st.navigate).toHaveBeenCalledWith("/expeditions?aba=selos");
   });
   it("sem nada conquistado, mostra 0 de 23 e convida a chegar ao primeiro cume; sem Expedições na clínica, não aparece", async () => {
     st.ach = { enabled: true, items: [], progress: {}, medal_animated_today: false, altitude: null };
-    const a = renderIt(); expect(await screen.findByTestId("perfil-conquistas-contagem")).toHaveTextContent("0 de 23 selos · 0 de 21 medalhas"); expect(screen.getByTestId("perfil-conquistas-convite")).toHaveTextContent("primeira expedição"); a.unmount();
+    const a = renderIt(); expect(await screen.findByTestId("perfil-conquistas-contagem")).toHaveTextContent("0 de 23 selos · 0 de 20 medalhas"); expect(screen.getByTestId("perfil-conquistas-convite")).toHaveTextContent("primeira expedição"); a.unmount();
     st.ach = { enabled: false, items: [], progress: {}, medal_animated_today: false, altitude: null };
     const { container } = renderIt(); await new Promise((r) => setTimeout(r, 20));
     expect(container.querySelector('[data-testid="perfil-conquistas"]')).toBeNull();

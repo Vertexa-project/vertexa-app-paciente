@@ -337,7 +337,7 @@ describe("Perfil / depois da desativação do profissional (WP-FRONT-2bii-B item
 describe("Perfil / selos e medalhas (Expedições E2)", () => {
   it("mostra o resumo compacto e leva ao Passaporte", async () => {
     renderProfile();
-    expect(await screen.findByTestId("perfil-conquistas-contagem")).toHaveTextContent("1 de 23 selos · 0 de 21 medalhas");
+    expect(await screen.findByTestId("perfil-conquistas-contagem")).toHaveTextContent("1 de 23 selos · 0 de 20 medalhas");
     fireEvent.click(screen.getByTestId("perfil-conquistas"));
     expect(navigate).toHaveBeenCalledWith("/expeditions?aba=selos");
   });

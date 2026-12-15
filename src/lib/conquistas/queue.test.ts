@@ -9,13 +9,13 @@ const selo: EventoConquista = { ...base, tipo: "selo", chave: "s1", id: "exp-nat
 const med = (id: string, chave = id, em = "2026-12-01"): EventoConquista => ({ ...base, tipo: "medalha", chave, id, em });
 
 describe("catálogo", () => {
-  it("tem 24 medalhas, 23 selos (17 expedição + 6 marco) e 3 de passos ocultas", () => {
+  it("tem 24 medalhas, 23 selos (17 expedição + 6 marco) e 4 de passos e distância ocultas", () => {
     expect(MEDALHAS).toHaveLength(24);
     expect(SELOS).toHaveLength(23);
     expect(SELOS.filter((s) => s.tipo === "EXPEDIÇÃO")).toHaveLength(17);
     expect(SELOS.filter((s) => s.tipo === "MARCO")).toHaveLength(6);
-    expect(MEDALHAS.filter((m) => m.oculta).map((m) => m.id).sort()).toEqual(["milhao-de-passos", "passos-10k", "semana-10k"]);
-    expect(MEDALHAS_VISIVEIS).toHaveLength(21);
+    expect(MEDALHAS.filter((m) => m.oculta).map((m) => m.id).sort()).toEqual(["maratona", "milhao-de-passos", "passos-10k", "semana-10k"]);
+    expect(MEDALHAS_VISIVEIS).toHaveLength(20);
   });
 });
 

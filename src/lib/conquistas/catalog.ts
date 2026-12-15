@@ -1,5 +1,5 @@
 // GERADO de catalogo.json do cliente (Vertexa_Medalhas_e_Selos). Não editar à mão: regerar do catálogo.
-// Medalhas de passos ficam ocultas (oculta: true) até existir a integração Apple Saúde / Health Connect.
+// Medalhas de passos e de distância (maratona) ficam ocultas (oculta: true) até existir a integração Apple Saúde / Health Connect.
 
 export type NivelMedalha = 1 | 2 | 3 | 4;
 export type RaridadeSelo = "comum" | "raro" | "lendario";
@@ -47,7 +47,7 @@ export const MEDALHAS: readonly MedalhaDef[] = [
   { id: "passos-10k", nome: "10 Mil Passos", regra: "Faça 10.000 passos em um dia.", nivel: 1, icone: "steps", numero: "10K", oculta: true },
   { id: "semana-10k", nome: "Semana dos 10 Mil", regra: "10.000 passos por dia, 7 dias seguidos.", nivel: 2, icone: "steps", numero: "7×", oculta: true },
   { id: "milhao-de-passos", nome: "1 Milhão de Passos", regra: "Some 1.000.000 de passos.", nivel: 3, icone: "steps", numero: "1M", oculta: true },
-  { id: "maratona", nome: "Maratona da Semana", regra: "42 km caminhando ou correndo em 7 dias.", nivel: 2, icone: "directions_run", numero: "42K", oculta: false },
+  { id: "maratona", nome: "Maratona da Semana", regra: "42 km caminhando ou correndo em 7 dias.", nivel: 2, icone: "directions_run", numero: "42K", oculta: true },
   { id: "treino-50", nome: "50 Treinos", regra: "Registre 50 treinos concluídos.", nivel: 2, icone: "fitness_center", numero: "50", oculta: false },
   { id: "treino-100", nome: "100 Treinos", regra: "Registre 100 treinos concluídos.", nivel: 3, icone: "fitness_center", numero: "100", oculta: false },
   { id: "madrugador", nome: "Madrugador", regra: "20 treinos concluídos antes das 7h.", nivel: 2, icone: "alarm", numero: "", oculta: false },

@@ -15,7 +15,7 @@ describe("mapasConquistados / resumir", () => {
   });
   it("resumo: medalha oculta fora da conta, selos mais recentes primeiro, novas = ainda sem visto", () => {
     const r = resumir(items);
-    expect(r).toMatchObject({ selosGanhos: 2, selosTotal: 23, medalhasGanhas: 1, medalhasTotal: 21, ultimosSelos: ["marco-everest", "exp-natal"], novas: 2 });
+    expect(r).toMatchObject({ selosGanhos: 2, selosTotal: 23, medalhasGanhas: 1, medalhasTotal: 20, ultimosSelos: ["marco-everest", "exp-natal"], novas: 2 });
   });
   it("vazio", () => { expect(resumir([])).toMatchObject({ selosGanhos: 0, medalhasGanhas: 0, ultimosSelos: [], novas: 0 }); });
 });

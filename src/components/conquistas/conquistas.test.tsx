@@ -13,12 +13,23 @@ vi.mock("@/lib/conquistas/loader", () => ({ carregarConquistas: () => Promise.re
 beforeEach(() => vi.clearAllMocks());
 
 describe("Medalhas", () => {
-  it("mostra 21 visíveis (passos ocultas), ganha com data e não ganha com barra de progresso", async () => {
+  it("separa as medalhas pelos 4 níveis, com o bônus de altitude, e esconde passos e maratona (Quadro #3122)", async () => {
+    render(<Medalhas medalhas={{}} />);
+    await waitFor(() => expect(screen.getByTestId("medalhas-nivel-1")).toBeTruthy());
+    expect(screen.getByTestId("medalhas-nivel-1").textContent).toContain("+100 m de altitude");
+    expect(screen.getByTestId("medalhas-nivel-2").textContent).toContain("+300 m de altitude");
+    expect(screen.getByTestId("medalhas-nivel-3").textContent).toContain("+600 m de altitude");
+    expect(screen.getByTestId("medalhas-nivel-4").textContent).toContain("+1.000 m de altitude");
+    expect(screen.queryByText("Maratona da Semana")).toBeNull();
+    expect(screen.queryByText("10 Mil Passos")).toBeNull();
+  });
+
+  it("mostra 20 visíveis (passos ocultas), ganha com data e não ganha com barra de progresso", async () => {
     const { container } = render(<Medalhas medalhas={{ "sequencia-7": "2026-03-21", "passos-10k": "2026-03-22" }} progresso={{ "escalada-10": [7, 10] }} />);
-    await waitFor(() => expect(container.querySelectorAll("li")).toHaveLength(21));
+    await waitFor(() => expect(container.querySelectorAll("li")).toHaveLength(20));
     expect(container.querySelector('[data-id="passos-10k"]')).toBeNull();
     expect(screen.getByText("21/03/2026")).toBeTruthy();
-    expect(screen.getByText("1 de 21")).toBeTruthy();
+    expect(screen.getByText("1 de 20")).toBeTruthy();
     expect(container.querySelector('[data-id="sequencia-7"]')?.getAttribute("data-bloq")).toBe("0");
     expect(container.querySelector('[data-id="escalada-10"]')?.getAttribute("data-bloq")).toBe("1");
     const barra = container.querySelector('[aria-label="Progresso: 10ª Escalada"]');

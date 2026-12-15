@@ -27,13 +27,13 @@ function renderIt() {
 beforeEach(() => { st.ach = A(); st.throws = false; st.seen.mockClear(); st.anim.length = 0; });
 
 describe("Aba Selos", () => {
-  it("Passaporte com os selos do servidor e contagem; Medalhas com 21 visíveis, as ganhas com data e as outras com barra", async () => {
+  it("Passaporte com os selos do servidor e contagem; Medalhas com 20 visíveis, as ganhas com data e as outras com barra", async () => {
     st.ach = A({ items: [it_("selo", "exp-natal", "2026-12-03T13:00:00Z", "2026-12-24T12:00:00Z"), it_("medalha", "sequencia-7", "2026-12-03T13:00:00Z")] });
     const { container } = renderIt();
     await waitFor(() => expect(screen.getByTestId("pp").getAttribute("data-ids")).toBe("exp-natal"));
     expect(screen.getByRole("tab", { name: "Passaporte · 1/23" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Medalhas · 1/21" }));
-    await waitFor(() => expect(container.querySelectorAll("li")).toHaveLength(21));
+    fireEvent.click(screen.getByRole("tab", { name: "Medalhas · 1/20" }));
+    await waitFor(() => expect(container.querySelectorAll("li")).toHaveLength(20));
     expect(screen.getByText("03/12/2026")).toBeInTheDocument();
     expect(screen.getByText("7 de 30")).toBeInTheDocument();          // progresso de 30 Dias Sem Falhar vem do servidor
     expect(st.anim).toEqual([]);                                      // tudo já visto: nada anima

@@ -158,7 +158,7 @@ describe("Expedições · subabas", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Selos" }));
     expect(await screen.findByTestId("selos-tab")).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Passaporte · 0\/23/ })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Medalhas · 0\/21/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Medalhas · 0\/20/ })).toBeInTheDocument();
   });
 });
 
