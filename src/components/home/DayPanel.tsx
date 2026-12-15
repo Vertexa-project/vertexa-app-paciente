@@ -10,7 +10,7 @@ import { useMyMuscleMap, useMyTrainingWeek } from "@/hooks/useTrainingWeek";
 import { getHydrationTodayLiters, getLatestAdherenceState, getMealAdherenceToday, getMyWorkoutPlan, getPendingSummary } from "@/lib/api";
 import { WATER_GOAL_LITERS, mlToLiters } from "@/lib/hydrationMath";
 import { EMPTY_TEXT, isEmptyPeriod } from "@/lib/muscleVolume";
-import { STATE_LABEL, dayAria, type DayState } from "@/lib/trainingWeek";
+import { STATE_LABEL, WEEKDAY_SHORT, dayAria, type DayState } from "@/lib/trainingWeek";
 
 interface TileProps {
   id: string; icon: MsIconName; title: string; to: string; loading: boolean; error: boolean; onRetry: () => void;
@@ -111,7 +111,7 @@ function WorkoutTile() {
   );
 }
 
-const DOT: Record<DayState, string> = { realizado: "bg-success", parcial: "bg-warning", planejado: "bg-primary/40", sem_registro: "bg-muted-foreground/40", descanso: "bg-info/50", nada_previsto: "bg-muted" };
+const DOT: Record<DayState, string> = { realizado: "bg-success", parcial: "bg-warning", planejado: "bg-primary/40", sem_registro: "bg-muted-foreground/40", descanso: "bg-muted-foreground/30", nada_previsto: "bg-muted" };
 
 function CardioTile() {
   const q = useMyTrainingWeek(null);
@@ -131,13 +131,16 @@ function WeekTile() {
   const q = useMyTrainingWeek(null);
   const w = q.data;
   return (
-    <Tile id="week" icon="calendar_month" title="Semana" to="/workout-guide" loading={q.isPending} error={q.isError || (!q.isPending && !w)} onRetry={() => q.refetch()}>
+    <Tile id="week" icon="calendar_month" title="Semana" to="/workout-guide" span2 loading={q.isPending} error={q.isError || (!q.isPending && !w)} onRetry={() => q.refetch()}>
       {w ? (<>
         <Main id="week">{w.strength.goal != null ? `${w.strength.done}/${w.strength.goal}` : w.strength.done} {w.strength.done === 1 && w.strength.goal == null ? "treino" : "treinos"}</Main>
         <Sub>{w.strength.goal != null ? "feitos na semana" : "feitos · sem meta definida no plano"}</Sub>
-        <ul className="mt-2 grid grid-cols-7 gap-1" aria-label="Dias da semana" data-testid="dp-week-days">
+        <ul className="mt-2.5 grid grid-cols-7 gap-1" aria-label="Dias da semana" data-testid="dp-week-days">
           {w.days.map((d) => (
-            <li key={d.date} aria-label={dayAria(d)} title={STATE_LABEL[d.state]} data-state={d.state} className={`h-2.5 rounded-full ${DOT[d.state]} ${d.is_today ? "ring-2 ring-primary ring-offset-1 ring-offset-card" : ""}`} />
+            <li key={d.date} aria-label={dayAria(d)} title={STATE_LABEL[d.state]} data-state={d.state} className="flex min-w-0 flex-col items-center gap-1">
+              <span className={`text-[10px] font-medium uppercase ${d.is_today ? "text-primary" : "text-muted-foreground"}`}>{WEEKDAY_SHORT[d.dow - 1]}</span>
+              <span className={`h-3 w-full max-w-[34px] rounded-full ${DOT[d.state]} ${d.is_today ? "ring-2 ring-primary ring-offset-1 ring-offset-card" : ""}`} />
+            </li>
           ))}
         </ul>
       </>) : null}
