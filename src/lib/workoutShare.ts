@@ -68,7 +68,7 @@ export function dateLabel(iso: string): string {
 /** Números do cartão, na ordem em que aparecem (só o que existe de verdade). */
 export function workoutStats(d: WorkoutShareData): { value: string; label: string }[] {
   const out: { value: string; label: string }[] = [];
-  if (d.minutes) out.push({ value: String(d.minutes), label: "minutos" });
+  if (d.minutes) out.push({ value: String(d.minutes), label: d.minutes === 1 ? "minuto" : "minutos" });
   out.push({ value: String(d.sets), label: d.sets === 1 ? "série" : "séries" });
   if (d.volumeKg > 0) out.push({ value: nf(d.volumeKg), label: "kg de volume" });
   else if (d.kcal) out.push({ value: `~${nf(d.kcal)}`, label: "kcal" });

@@ -21,6 +21,7 @@ describe("imagem do treino concluído", () => {
     expect(workoutStats(D()).map((s) => s.label)).toEqual(["minutos", "séries", "kg de volume"]);
     expect(workoutStats(D({ volumeKg: 0 })).map((s) => s.value)).toEqual(["52", "4", "~340"]);
     expect(workoutStats(D({ volumeKg: 0, kcal: null, minutes: null, sets: 1 }))).toEqual([{ value: "1", label: "série" }]);
+    expect(workoutStats(D({ minutes: 1 }))[0]).toEqual({ value: "1", label: "minuto" }); // não «1 minutos»
   });
   it("formatos: Story 1080x1920; WhatsApp e quadrado 1080x1080", () => {
     expect(SHARE_SIZES.story).toEqual({ w: 1080, h: 1920 });
