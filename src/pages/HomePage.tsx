@@ -22,7 +22,7 @@ import NoPrescriptionYet, {
   VRI_NOT_AVAILABLE_MESSAGE,
 } from "@/components/NoPrescriptionYet";
 import { getAutoActions } from "@/lib/adherenceEngine";
-import { getLatestAdherenceState, getPendingSummary, getHydrationTodayLiters, getRecentSleep, getMyWorkoutPlan, getRecentWeightLogs, getMealAdherenceToday } from "@/lib/api";
+import { getLatestAdherenceState, getStreakSummary, getPendingSummary, getHydrationTodayLiters, getRecentSleep, getMyWorkoutPlan, getRecentWeightLogs, getMealAdherenceToday } from "@/lib/api";
 import { localYmd, SLEEP_GOAL_HOURS } from "@/lib/sleep";
 import ClinicBadge from "@/components/ClinicBadge";
 import MascotCard from "@/components/MascotCard";
@@ -125,6 +125,9 @@ export default function HomePage() {
   // e `state` pode ser null, que é a verdade quando não há snapshot.
   const adherenceQuery = useQuery({ queryKey: ["adherence"], queryFn: getLatestAdherenceState });
   const state = adherenceQuery.data ?? null;
+  // Dias de sequência pela mesma fonte da tela Sequência (o snapshot de adesão pode estar defasado).
+  const streakQuery = useQuery({ queryKey: ["streakSummary"], queryFn: getStreakSummary });
+  const streakDays = streakQuery.data?.streak ?? state?.streak ?? 0;
   // `isPending` e NÃO `isLoading`: em react-query v5, `isLoading === isPending && isFetching`.
   // Offline (fetchStatus 'paused') o isLoading é false com data undefined — uma guarda por
   // isLoading afirmaria "você não tem índice" quando o app está é sem rede. Segue o Perfil.
@@ -398,7 +401,7 @@ export default function HomePage() {
           {/* Streak */}
           <div className="mt-4 pt-3 border-t border-border flex items-center gap-2">
             <Zap size={14} className="text-primary" />
-            <span className="text-xs text-foreground font-medium">{state.streak} dias de sequência</span>
+            <span className="text-xs text-foreground font-medium">{streakDays} {streakDays === 1 ? "dia" : "dias"} de sequência</span>
             <span className="text-[10px] text-muted-foreground ml-auto">{state.weeklyCompletionRate}% da semana</span>
           </div>
         </motion.div>
@@ -410,7 +413,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 gap-3 mb-5" data-testid="home-stat-cards">
             <div className="bg-card rounded-xl p-3.5">
               <Zap size={16} className="text-primary mb-2" />
-              <p className="text-xl font-display font-bold text-foreground">{state.streak} {state.streak === 1 ? "dia" : "dias"}</p>
+              <p className="text-xl font-display font-bold text-foreground">{streakDays} {streakDays === 1 ? "dia" : "dias"}</p>
               <p className="text-[10px] text-muted-foreground">de sequência</p>
             </div>
             <div className="bg-card rounded-xl p-3.5">

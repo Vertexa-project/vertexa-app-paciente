@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import MuscleHeatMap from "@/components/home/MuscleHeatMap";
 import { useAddWater } from "@/hooks/useAddWater";
 import { useMyMuscleMap, useMyTrainingWeek } from "@/hooks/useTrainingWeek";
-import { getHydrationTodayLiters, getLatestAdherenceState, getMealAdherenceToday, getMyWorkoutPlan, getPendingSummary } from "@/lib/api";
+import { getHydrationTodayLiters, getMealAdherenceToday, getMyWorkoutPlan, getStreakSummary } from "@/lib/api";
 import { WATER_GOAL_LITERS, mlToLiters } from "@/lib/hydrationMath";
 import { EMPTY_TEXT, isEmptyPeriod } from "@/lib/muscleVolume";
 import { STATE_LABEL, WEEKDAY_SHORT, dayAria, type DayState } from "@/lib/trainingWeek";
@@ -51,12 +51,13 @@ const Bar = ({ pct, label }: { pct: number; label: string }) => (
 );
 
 function StreakTile() {
-  const q = useQuery({ queryKey: ["adherence"], queryFn: getLatestAdherenceState });
+  // Mesma fonte e mesma regra da tela Sequência (/streak): o dia conta quando é cumprido.
+  const q = useQuery({ queryKey: ["streakSummary"], queryFn: getStreakSummary });
   const s = q.data;
   return (
     <Tile id="streak" icon="local_fire_department" title="Sequência" to="/streak" loading={q.isPending} error={q.isError} onRetry={() => q.refetch()}>
-      {s ? (<><Main id="streak">{s.streak} {s.streak === 1 ? "dia" : "dias"}</Main><Sub>{s.streak > 0 ? "seguidos com registro" : "Registre algo hoje para começar"}</Sub></>)
-        : (<><Main id="streak">—</Main><Sub>Sua sequência começa nos primeiros registros.</Sub></>)}
+      {s ? (<><Main id="streak">{s.streak} {s.streak === 1 ? "dia" : "dias"}</Main><Sub>{s.streak > 0 ? "seguidos cumprindo o plano" : "Cumpra o plano de hoje para começar"}{s.best > s.streak ? ` · recorde ${s.best}` : ""}</Sub></>)
+        : (<><Main id="streak">—</Main><Sub>Sua sequência começa no primeiro dia cumprido.</Sub></>)}
     </Tile>
   );
 }
@@ -92,10 +93,12 @@ function DietTile() {
 
 function WorkoutTile() {
   const plan = useQuery({ queryKey: ["workoutPlan"], queryFn: getMyWorkoutPlan });
-  const pending = useQuery({ queryKey: ["pendingSummary"], queryFn: getPendingSummary });
+  // Feito = treino concluído hoje, pela mesma semana do cartão Semana (começar o treino não conta).
+  const week = useMyTrainingWeek(null);
   const list = plan.data ?? [];
   const today = list.find((w) => w.dayIndex === new Date().getDay());
-  const done = pending.data ? !pending.data.workoutPending : null;
+  const todayState = week.data?.days.find((d) => d.is_today)?.state;
+  const done = todayState ? todayState === "realizado" : null;
   return (
     <Tile id="workout" icon="fitness_center" title="Treino do dia" to="/workout-guide" span2 loading={plan.isPending} error={plan.isError} onRetry={() => plan.refetch()}>
       {list.length === 0 ? (<><Main id="workout">Sem treino ainda</Main><Sub>Seu treino aparece aqui quando a equipe publicar a ficha.</Sub></>)

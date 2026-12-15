@@ -14,7 +14,7 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/api", () => ({
-  getLatestAdherenceState: vi.fn(async () => { if (api.adherenceThrows) throw new Error("x"); return api.adherence; }),
+  getStreakSummary: vi.fn(async () => { if (api.adherenceThrows) throw new Error("x"); const a = api.adherence as { streak: number; best?: number } | null; return a ? { streak: a.streak, best: a.best ?? a.streak, protected: [], fulfilled: [] } : null; }),
   getHydrationTodayLiters: vi.fn(async () => { if (api.waterThrows) throw new Error("x"); return api.water; }),
   getMealAdherenceToday: vi.fn(async () => api.meals),
   getMyWorkoutPlan: vi.fn(async () => api.plan),
@@ -75,10 +75,18 @@ describe("Painel do dia / com dado", () => {
     expect(within(screen.getByTestId("dp-week-days")).getAllByRole("listitem")).toHaveLength(7);
   });
 
-  it("treino já feito hoje aparece como Feito", async () => {
-    api.pending = { workoutPending: false };
+  it("treino concluído hoje aparece como Feito", async () => {
+    api.week = WEEK({ days: [day(0, "realizado"), day(1, "realizado"), day(2, "realizado", true), ...[3, 4, 5, 6].map((i) => day(i, "planejado"))] as TrainingWeek["days"] });
     renderPanel();
     expect(await screen.findByText("Feito")).toBeInTheDocument();
+  });
+
+  it("treino só começado hoje (sem concluir) continua Pendente", async () => {
+    api.pending = { workoutPending: false }; // houve workout_checked 'started' hoje
+    api.week = WEEK({ days: [day(0, "realizado"), day(1, "realizado"), day(2, "parcial", true), ...[3, 4, 5, 6].map((i) => day(i, "planejado"))] as TrainingWeek["days"] });
+    renderPanel();
+    expect(await screen.findByText("Pendente")).toBeInTheDocument();
+    expect(screen.queryByText("Feito")).not.toBeInTheDocument();
   });
 
   it("mapa muscular pinta só os grupos treinados, na faixa da semana", async () => {
@@ -121,7 +129,7 @@ describe("Painel do dia / vazio explicado", () => {
   });
   it("sem nada registrado, cada cartão diz o motivo e nenhum número inventado", async () => {
     renderPanel();
-    expect(await screen.findByText(/Sua sequência começa nos primeiros registros/)).toBeInTheDocument();
+    expect(await screen.findByText(/Sua sequência começa no primeiro dia cumprido/)).toBeInTheDocument();
     expect(screen.getByTestId("dp-water-main")).toHaveTextContent("0 L");
     expect(screen.getByText(/Nada registrado hoje/)).toBeInTheDocument();
     expect(screen.getByText(/Sem plano alimentar publicado ainda/)).toBeInTheDocument();
@@ -136,11 +144,11 @@ describe("Painel do dia / vazio explicado", () => {
     renderPanel();
     expect(await screen.findByText("Sem treino hoje")).toBeInTheDocument();
   });
-  it("sequência zerada convida a registrar", async () => {
-    api.adherence = { streak: 0 };
+  it("sequência zerada (mesma fonte da tela Sequência) convida a cumprir o plano", async () => {
+    api.adherence = { streak: 0, best: 6 };
     renderPanel();
     expect(await screen.findByText("0 dias")).toBeInTheDocument();
-    expect(screen.getByText(/Registre algo hoje/)).toBeInTheDocument();
+    expect(screen.getByText(/Cumpra o plano de hoje para começar · recorde 6/)).toBeInTheDocument();
   });
 });
 

@@ -39,6 +39,8 @@ export async function getPendingSummary(): Promise<PendingState> {
       .select("created_at")
       .eq("patient_id", patientId)
       .eq("type", "workout_checked")
+      // Só a conclusão conta: o WorkoutGuide também grava workout_checked ao COMEÇAR (action=started).
+      .eq("payload->>action", "completed")
       .gte("created_at", startOfToday.toISOString())
       .order("created_at", { ascending: false })
       .limit(1)

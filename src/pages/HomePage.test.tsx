@@ -33,6 +33,7 @@ vi.mock("@/lib/api", () => ({
     return api.snapshot;
   }),
   getPendingSummary: vi.fn(async () => api.pending),
+  getStreakSummary: vi.fn(async () => null),
   getHydrationTodayLiters: vi.fn(async () => 0),
   getMyClinicBrand: vi.fn(async () => null),
   getMySupplements: vi.fn(async () => []),
