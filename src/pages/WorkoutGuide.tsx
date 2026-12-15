@@ -1164,7 +1164,8 @@ export default function WorkoutGuide() {
           </ol>
         </div>
         ) : (
-        <div className="flex-1 max-w-[430px] w-full mx-auto px-5 overflow-y-auto pb-4">
+        <div className="flex-1 max-w-[430px] w-full mx-auto px-5 overflow-y-auto pb-28" data-testid="exercise-scroll">
+          {/* pb-28: o fim da lista (Adicionar série/Anotar) rola acima do botão flutuante do chat */}
           {/* Exercise info */}
           <div className="flex items-start gap-3 mb-5">
             <div className="w-20 h-20 rounded-xl bg-white overflow-hidden flex-shrink-0">
