@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import MuscleHeatMap from "@/components/home/MuscleHeatMap";
 import { useAddWater } from "@/hooks/useAddWater";
 import { useMyMuscleMap, useMyTrainingWeek } from "@/hooks/useTrainingWeek";
-import { getHydrationTodayLiters, getMealAdherenceToday, getMyWorkoutPlan, getStreakSummary } from "@/lib/api";
+import { getHydrationTodayLiters, getMealAdherenceToday, getMyWorkoutPlan, getPendingSummary, getStreakSummary } from "@/lib/api";
 import { WATER_GOAL_LITERS, mlToLiters } from "@/lib/hydrationMath";
 import { EMPTY_TEXT, isEmptyPeriod } from "@/lib/muscleVolume";
 import { STATE_LABEL, WEEKDAY_SHORT, dayAria, type DayState } from "@/lib/trainingWeek";
@@ -93,12 +93,12 @@ function DietTile() {
 
 function WorkoutTile() {
   const plan = useQuery({ queryKey: ["workoutPlan"], queryFn: getMyWorkoutPlan });
-  // Feito = treino concluído hoje, pela mesma semana do cartão Semana (começar o treino não conta).
-  const week = useMyTrainingWeek(null);
+  // Feito = treino CONCLUÍDO hoje (mesma regra da pendência 'Treino do dia não concluído'):
+  // começar não conta; concluir com séries puladas conta, mesmo que a semana marque o dia como parcial.
+  const pending = useQuery({ queryKey: ["pendingSummary"], queryFn: getPendingSummary });
   const list = plan.data ?? [];
   const today = list.find((w) => w.dayIndex === new Date().getDay());
-  const todayState = week.data?.days.find((d) => d.is_today)?.state;
-  const done = todayState ? todayState === "realizado" : null;
+  const done = pending.data ? !pending.data.workoutPending : null;
   return (
     <Tile id="workout" icon="fitness_center" title="Treino do dia" to="/workout-guide" span2 loading={plan.isPending} error={plan.isError} onRetry={() => plan.refetch()}>
       {list.length === 0 ? (<><Main id="workout">Sem treino ainda</Main><Sub>Seu treino aparece aqui quando a equipe publicar a ficha.</Sub></>)

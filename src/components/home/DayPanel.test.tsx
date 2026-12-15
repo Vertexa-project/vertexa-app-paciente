@@ -75,15 +75,15 @@ describe("Painel do dia / com dado", () => {
     expect(within(screen.getByTestId("dp-week-days")).getAllByRole("listitem")).toHaveLength(7);
   });
 
-  it("treino concluído hoje aparece como Feito", async () => {
-    api.week = WEEK({ days: [day(0, "realizado"), day(1, "realizado"), day(2, "realizado", true), ...[3, 4, 5, 6].map((i) => day(i, "planejado"))] as TrainingWeek["days"] });
+  it("treino concluído hoje aparece como Feito, mesmo com o dia parcial na semana", async () => {
+    api.pending = { workoutPending: false }; // há workout_checked 'completed' hoje
+    api.week = WEEK({ days: [day(0, "realizado"), day(1, "realizado"), day(2, "parcial", true), ...[3, 4, 5, 6].map((i) => day(i, "planejado"))] as TrainingWeek["days"] });
     renderPanel();
     expect(await screen.findByText("Feito")).toBeInTheDocument();
   });
 
   it("treino só começado hoje (sem concluir) continua Pendente", async () => {
-    api.pending = { workoutPending: false }; // houve workout_checked 'started' hoje
-    api.week = WEEK({ days: [day(0, "realizado"), day(1, "realizado"), day(2, "parcial", true), ...[3, 4, 5, 6].map((i) => day(i, "planejado"))] as TrainingWeek["days"] });
+    api.pending = { workoutPending: true }; // só 'started' hoje: a leitura de pendências ignora
     renderPanel();
     expect(await screen.findByText("Pendente")).toBeInTheDocument();
     expect(screen.queryByText("Feito")).not.toBeInTheDocument();
