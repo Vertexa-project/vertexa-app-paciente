@@ -6,6 +6,8 @@ import { isSupabaseConfigured } from "@/lib/supabase";
 import { ErrorBoundary } from "@/app/ErrorBoundary";
 import { initObservability } from "@/lib/observability/sentry";
 import { assertAuthMode } from "@/lib/auth/authMode";
+import { startInstallPromptCapture } from "@/lib/installTutorial/installPrompt";
+import { registerServiceWorker } from "@/lib/installTutorial/serviceWorker";
 
 // Observabilidade primeiro: liga o Sentry ANTES do render para capturar erros de boot,
 // independentemente do branch abaixo (app real ou tela de configuração). Sem
@@ -13,6 +15,9 @@ import { assertAuthMode } from "@/lib/auth/authMode";
 initObservability();
 // Fail-closed: VITE_AUTH_MODE=demo (ou qualquer valor que não seja real/vazio) não sobe o app.
 assertAuthMode();
+// Quadro #3297: o Android pode oferecer a instalação antes de o React montar.
+startInstallPromptCapture();
+registerServiceWorker();
 
 const root = createRoot(document.getElementById("root")!);
 

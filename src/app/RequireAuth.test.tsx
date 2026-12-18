@@ -24,6 +24,10 @@ vi.mock("@/hooks/useOnboardingTutorial", () => ({
   useTutorialVideo: () => ({ data: null }),
   useMarkTourSeen: () => ({ mutate: vi.fn(), isPending: false }),
 }));
+// Quadro #3297: o tutorial da tela de início tem teste próprio; aqui só passa os filhos.
+vi.mock("@/components/installTutorial/InstallTutorial", () => ({
+  InstallTutorialProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
 vi.mock("@/pages/ClinicSuspendedScreen", () => ({
   ClinicSuspendedScreen: () => <div data-testid="tela-suspensa" />,
 }));

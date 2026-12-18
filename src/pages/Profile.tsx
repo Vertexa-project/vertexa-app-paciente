@@ -2,7 +2,7 @@ import { MsArrowBack as ArrowLeft, MsChevronRight as ChevronRight } from "@/comp
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 // Settings e Shield saíram junto com os itens "Configurações" e "Privacidade" (WP-APP-6 3.3).
-import { Target, Stethoscope, Bell as BellIcon, FileText, Pill, CalendarDays, LogOut, Zap, Route, PlayCircle } from "lucide-react";
+import { Target, Stethoscope, Bell as BellIcon, FileText, Pill, CalendarDays, LogOut, Zap, Route, PlayCircle, Smartphone } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/providers/auth-context";
@@ -20,6 +20,7 @@ import AccountRights from "@/components/AccountRights";
 import AltitudeResumo from "@/components/conquistas/AltitudeResumo";
 import ConquistasResumo from "@/components/conquistas/ConquistasResumo";
 import { useOnboardingTutorialControls } from "@/components/onboarding/tutorialContext";
+import { useInstallTutorial } from "@/components/installTutorial/installTutorialContext";
 import NoPrescriptionYet, {
   NO_ACTIVE_LINK_TITLE,
   NO_ACTIVE_LINK_MESSAGE,
@@ -45,6 +46,7 @@ function formatMonthYear(isoDate: string): string | null {
 export default function Profile() {
   const navigate = useNavigate();
   const tutorial = useOnboardingTutorialControls();
+  const installTutorial = useInstallTutorial();
   const { me, isLoading: meLoading } = useMe();
   const { signOut } = useAuth();
 
@@ -279,6 +281,22 @@ export default function Profile() {
             </span>
             <ChevronRight size={16} className="text-muted-foreground" />
           </button>
+          {/* Quadro #3297: atalho do tutorial da tela de início; some aberto pelo ícone, no computador ou com a configuração desligada. */}
+          {installTutorial.available ? (
+            <button
+              type="button"
+              onClick={installTutorial.open}
+              className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-border"
+              data-testid="profile-install-shortcut"
+            >
+              <Smartphone size={18} className="text-primary" />
+              <span className="flex-1 text-left">
+                <span className="block text-sm text-foreground">Adicionar à tela de início</span>
+                <span className="block text-xs text-muted-foreground">Abra o Vertexa com um toque, como um app</span>
+              </span>
+              <ChevronRight size={16} className="text-muted-foreground" />
+            </button>
+          ) : null}
           {menuItems.map((item) => (
             <button
               key={item.path}

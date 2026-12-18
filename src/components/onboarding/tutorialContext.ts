@@ -9,6 +9,8 @@ export interface TutorialControls {
   open: () => void;
   /** Abre direto o passo a passo (sem a escolha com o vídeo): usado pelo post «Aprenda a usar o app» das Novidades. */
   openTour: () => void;
+  /** Passo a passo aberto, pendente ou ainda carregando: o tutorial da tela de início (Quadro #3297) espera. */
+  busy: boolean;
 }
 
 export const TutorialContext = createContext<TutorialControls>({
@@ -16,6 +18,7 @@ export const TutorialContext = createContext<TutorialControls>({
   hasVideo: false,
   open: () => {},
   openTour: () => {},
+  busy: false,
 });
 
 export function useOnboardingTutorialControls(): TutorialControls {

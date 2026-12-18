@@ -9,6 +9,7 @@ import { resolvePatientClinicAccess } from "@/lib/auth/patientClinicAccess";
 import { PendingAccessScreen } from "@/pages/PendingAccessScreen";
 import { ClinicSuspendedScreen } from "@/pages/ClinicSuspendedScreen";
 import { OnboardingTutorialProvider } from "@/components/onboarding/OnboardingTutorial";
+import { InstallTutorialProvider } from "@/components/installTutorial/InstallTutorial";
 
 function Loading() {
   return (
@@ -55,7 +56,11 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
       return <ClinicSuspendedScreen />;
     }
     if (clinicAccess === "ok") {
-      return <OnboardingTutorialProvider>{children}</OnboardingTutorialProvider>;
+      return (
+        <OnboardingTutorialProvider>
+          <InstallTutorialProvider>{children}</InstallTutorialProvider>
+        </OnboardingTutorialProvider>
+      );
     }
     return <ClinicSuspendedScreen />;
   }

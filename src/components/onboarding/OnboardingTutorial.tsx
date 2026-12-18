@@ -45,9 +45,11 @@ export function OnboardingTutorialProvider({ children }: { children: ReactNode }
     if (pending && !markSeen.isPending) markSeen.mutate(TOUR_VERSION);
   }, [pending, markSeen]);
 
+  const seenSettled = seen.isSuccess || seen.isError;
+  const busy = !seenSettled || pending || mode !== "none";
   const controls = useMemo<TutorialControls>(
-    () => ({ available: true, hasVideo: Boolean(videoData), open: () => setMode("choose"), openTour: () => setMode("tour") }),
-    [videoData],
+    () => ({ available: true, hasVideo: Boolean(videoData), open: () => setMode("choose"), openTour: () => setMode("tour"), busy }),
+    [videoData, busy],
   );
 
   return (
