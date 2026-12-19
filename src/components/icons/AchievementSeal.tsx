@@ -13,7 +13,7 @@ export default function AchievementSeal({ code, unlocked, size = 48 }: { code: s
       data-seal={unlocked ? "unlocked" : "locked"}
       style={{ width: size, height: size }}
       className={`inline-flex items-center justify-center rounded-full shrink-0 ${
-        unlocked ? "bg-[#FE4927] text-white" : "border-2 border-dashed border-muted-foreground/50 text-muted-foreground"
+        unlocked ? "bg-brand text-on-action" : "border-2 border-dashed border-muted-foreground/50 text-muted-foreground"
       }`}
     >
       <MsIcon name={achievementIcon(code)} filled={unlocked} size={icon} />

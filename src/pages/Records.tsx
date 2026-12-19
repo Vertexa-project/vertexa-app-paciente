@@ -336,7 +336,7 @@ export default function Records() {
                   <div key={h.id} data-testid="weight-in-review" className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
                     <span className="text-xs text-muted-foreground">{formatDayMonth(h.measured_at)}</span>
                     <span className="text-sm text-muted-foreground">
-                      {Number(h.weight_kg).toFixed(1)}kg · <span className={h.review_status === "pending" ? "text-amber-400" : "text-red-400"}>{h.review_status === "pending" ? "em análise da equipe" : "não aceito pela equipe"}</span>
+                      {Number(h.weight_kg).toFixed(1)}kg · <span className={h.review_status === "pending" ? "text-diet" : "text-danger"}>{h.review_status === "pending" ? "em análise da equipe" : "não aceito pela equipe"}</span>
                     </span>
                   </div>
                 ))}
@@ -419,7 +419,7 @@ export default function Records() {
                 </div>
               ) : planError && !hasRealPlan ? (
                 <div className="flex flex-col items-center gap-2 text-center py-2">
-                  <p className="text-xs text-red-400">Não foi possível carregar seu treino.</p>
+                  <p className="text-xs text-danger">Não foi possível carregar seu treino.</p>
                   <button onClick={() => refetchPlan()} className="text-[11px] font-semibold text-primary">
                     Tentar novamente
                   </button>

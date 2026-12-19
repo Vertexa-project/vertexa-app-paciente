@@ -18,8 +18,8 @@ export function ClinicSuspendedScreen() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-5 px-6 text-center">
-      <div className="h-1.5 w-24 rounded-full bg-amber-500" aria-hidden />
-      <div className="w-16 h-16 rounded-full bg-amber-500/15 flex items-center justify-center text-amber-700">
+      <div className="h-1.5 w-24 rounded-full bg-diet-fill" aria-hidden />
+      <div className="w-16 h-16 rounded-full bg-diet-fill/15 flex items-center justify-center text-diet">
         <Pause className="h-7 w-7" aria-hidden />
       </div>
       <div className="space-y-2">

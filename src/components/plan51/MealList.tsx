@@ -18,10 +18,10 @@ export default function MealList({ plan, logs, entries, chosen, currentId, onOpe
         return (
           <li key={m.id}>
             <button type="button" data-testid={`p51-meal-${m.id}`} data-state={st.state} data-current={m.id === currentId ? "1" : "0"} onClick={() => onOpen(m)}
-              className={`flex min-h-[72px] w-full items-center gap-3 rounded-[26px] border bg-card px-4 py-3 text-left ${m.id === currentId ? "border-[#FF4D1F]" : "border-border"}`}>
+              className={`flex min-h-[72px] w-full items-center gap-3 rounded-[26px] border bg-card px-4 py-3 text-left ${m.id === currentId ? "border-brand" : "border-border"}`}>
               <span className="flex shrink-0 -space-x-2" aria-hidden>
                 {icons.map((n, i) => (
-                  <span key={i} className="flex h-8 w-8 items-center justify-center rounded-full border border-card bg-muted text-[#FBBF24]"><P51Icon name={foodIconName(n)} size={18} /></span>
+                  <span key={i} className="flex h-8 w-8 items-center justify-center rounded-full border border-card bg-muted text-diet"><P51Icon name={foodIconName(n)} size={18} /></span>
                 ))}
               </span>
               <span className="min-w-0 flex-1">
@@ -33,7 +33,7 @@ export default function MealList({ plan, logs, entries, chosen, currentId, onOpe
                 <span className="block text-[10px] font-semibold tracking-wide text-muted-foreground">KCAL</span>
               </span>
               {st.state === "done" ? (
-                <span aria-label="Feita" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-success text-white"><P51Icon name="check" size={20} /></span>
+                <span aria-label="Feita" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-success text-on-action"><P51Icon name="check" size={20} /></span>
               ) : (
                 <span aria-label={st.state === "skipped" ? "Pulada" : "Pendente"} className="h-9 w-9 shrink-0 rounded-full border-2 border-dashed border-muted-foreground/50" />
               )}

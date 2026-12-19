@@ -34,12 +34,12 @@ export default function SelosTab({ vistaInicial = "passaporte" }: { vistaInicial
   const progresso = useMemo(() => progressoVisivel(data?.progress ?? {}), [data]);
   const resumo = useMemo(() => resumir(data?.items ?? []), [data]);
 
-  if (isLoading) return <div className="mt-6 h-64 rounded-3xl bg-white/5 animate-pulse" data-testid="selos-loading" />;
+  if (isLoading) return <div className="mt-6 h-64 rounded-3xl bg-foreground/5 animate-pulse" data-testid="selos-loading" />;
   if (isError || !data) {
     return (
       <div className="mt-10 text-center" data-testid="selos-erro">
-        <p className="text-sm text-red-400">Não foi possível carregar seus selos e medalhas.</p>
-        <button type="button" onClick={() => refetch()} className="mt-3 text-sm text-[#FE4927] font-semibold">Tentar de novo</button>
+        <p className="text-sm text-danger">Não foi possível carregar seus selos e medalhas.</p>
+        <button type="button" onClick={() => refetch()} className="mt-3 text-sm text-action-text font-semibold">Tentar de novo</button>
       </div>
     );
   }
@@ -49,13 +49,13 @@ export default function SelosTab({ vistaInicial = "passaporte" }: { vistaInicial
 
   return (
     <div className="mt-5 w-full max-w-full overflow-x-hidden" data-testid="selos-tab">
-      <div role="tablist" aria-label="Selos e medalhas" className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#161618] border border-white/5">
+      <div role="tablist" aria-label="Selos e medalhas" className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-surface border border-foreground/5">
         {([["passaporte", `Passaporte · ${resumo.selosGanhos}/${resumo.selosTotal}`], ["medalhas", `Medalhas · ${resumo.medalhasGanhas}/${resumo.medalhasTotal}`]] as const).map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={vista === k} onClick={() => setVista(k)} className={`h-9 rounded-xl text-[13px] font-medium truncate px-1 ${vista === k ? "bg-white/10 text-foreground" : "text-muted-foreground"}`}>{label}</button>
+          <button key={k} role="tab" aria-selected={vista === k} onClick={() => setVista(k)} className={`h-9 rounded-xl text-[13px] font-medium truncate px-1 ${vista === k ? "bg-foreground/10 text-foreground" : "text-muted-foreground"}`}>{label}</button>
         ))}
       </div>
       {avisos > 0 && (
-        <p className="mt-3 flex items-center gap-2 rounded-2xl bg-[#FFB547]/10 px-3 py-2 text-xs font-semibold text-[#FFB547]" role="status" data-testid="selos-aviso">
+        <p className="mt-3 flex items-center gap-2 rounded-2xl bg-diet-fill/10 px-3 py-2 text-xs font-semibold text-diet" role="status" data-testid="selos-aviso">
           <MsIcon name="award_star" size={16} /> {avisos === 1 ? AVISO_MEDALHA : `${avisos} novas medalhas no perfil`} · a próxima aparece amanhã
         </p>
       )}

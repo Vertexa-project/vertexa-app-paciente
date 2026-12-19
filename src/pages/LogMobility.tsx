@@ -119,7 +119,7 @@ export default function LogMobility() {
           {library.isLoading ? (
             <p className="text-xs text-muted-foreground" aria-busy="true">Carregando exercícios…</p>
           ) : library.isError ? (
-            <p role="alert" className="text-xs text-red-400">Não foi possível carregar os exercícios. Você ainda pode registrar sem eles.</p>
+            <p role="alert" className="text-xs text-danger">Não foi possível carregar os exercícios. Você ainda pode registrar sem eles.</p>
           ) : options.length === 0 ? (
             <p className="text-xs text-muted-foreground">Nenhum exercício para essa região ainda.</p>
           ) : (
@@ -159,7 +159,7 @@ export default function LogMobility() {
           {save.isPending ? "Salvando…" : "Salvar sessão"}
         </button>
         {problem && !save.isPending ? <p className="mt-3 text-center text-[11px] text-muted-foreground" data-testid="mobility-hint">{problem}</p> : null}
-        {save.isError ? <p role="alert" className="mt-3 text-center text-xs text-red-400">{mobilityErrorMessage(save.error)}</p> : null}
+        {save.isError ? <p role="alert" className="mt-3 text-center text-xs text-danger">{mobilityErrorMessage(save.error)}</p> : null}
       </div>
     </div>
   );

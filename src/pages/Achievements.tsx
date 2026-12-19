@@ -69,7 +69,7 @@ export default function Achievements() {
         {!isLoading && !isError && <AchievementsProgress unlocked={unlockedCount} total={totalCount} />}
 
         {isError ? (
-          <p className="text-xs text-red-400 text-center py-6">Não foi possível carregar suas conquistas.</p>
+          <p className="text-xs text-danger text-center py-6">Não foi possível carregar suas conquistas.</p>
         ) : isLoading ? (
           <div className="flex flex-col gap-3">
             {[0, 1, 2, 3].map((i) => (

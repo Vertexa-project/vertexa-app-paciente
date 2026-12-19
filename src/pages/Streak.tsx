@@ -38,7 +38,7 @@ export default function Streak() {
         {adherence.isPending ? (
           <div className="h-48 rounded-2xl bg-muted animate-pulse" />
         ) : adherence.isError ? (
-          <p className="text-xs text-red-400 text-center py-8">Não foi possível carregar sua sequência.</p>
+          <p className="text-xs text-danger text-center py-8">Não foi possível carregar sua sequência.</p>
         ) : (
           <>
             <div className="flex flex-col items-center my-4" data-testid="streak-hero">

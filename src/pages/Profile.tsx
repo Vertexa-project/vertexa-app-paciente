@@ -17,6 +17,7 @@ import { PatientAvatar } from "@/components/avatar/PatientAvatar";
 import { ProfilePhoto } from "@/components/avatar/ProfilePhoto";
 import BottomNav from "@/components/BottomNav";
 import AccountRights from "@/components/AccountRights";
+import ThemeChoice from "@/components/ThemeChoice";
 import AltitudeResumo from "@/components/conquistas/AltitudeResumo";
 import ConquistasResumo from "@/components/conquistas/ConquistasResumo";
 import { useOnboardingTutorialControls } from "@/components/onboarding/tutorialContext";
@@ -221,7 +222,7 @@ export default function Profile() {
           ) : careTeamQuery.isError ? (
             <div className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-border">
               <Stethoscope size={18} className="text-muted-foreground" />
-              <span className="text-xs text-red-400 flex-1 text-left">Não foi possível carregar sua equipe.</span>
+              <span className="text-xs text-danger flex-1 text-left">Não foi possível carregar sua equipe.</span>
               <button onClick={() => careTeamQuery.refetch()} className="text-[11px] font-semibold text-primary whitespace-nowrap">
                 Tentar novamente
               </button>
@@ -281,6 +282,7 @@ export default function Profile() {
             </span>
             <ChevronRight size={16} className="text-muted-foreground" />
           </button>
+          <ThemeChoice />
           {/* Quadro #3297: atalho do tutorial da tela de início; some aberto pelo ícone, no computador ou com a configuração desligada. */}
           {installTutorial.available ? (
             <button

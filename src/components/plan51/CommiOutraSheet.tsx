@@ -82,7 +82,7 @@ export default function CommiOutraSheet({ open, onOpenChange, meal, excludeIndex
             ))}
           </ul>
           {review.notice ? <p className="text-xs text-muted-foreground">{review.notice}</p> : null}
-          <button type="button" onClick={() => setReview(null)} className="self-start text-sm font-semibold text-[#FF4D1F]">Voltar e editar</button>
+          <button type="button" onClick={() => setReview(null)} className="self-start text-sm font-semibold text-action-text">Voltar e editar</button>
         </section>
       ) : (
         <>
@@ -94,13 +94,13 @@ export default function CommiOutraSheet({ open, onOpenChange, meal, excludeIndex
                   const on = o.index === selected;
                   return (
                     <button key={o.index} type="button" role="radio" aria-checked={on} onClick={() => { setSelected(o.index); setText(""); if (portion === 0) setPortion(1); }}
-                      className={`flex min-h-[64px] items-center gap-3 rounded-[20px] border bg-card px-4 py-2 text-left ${on ? "border-[#FF4D1F]" : "border-border"}`}>
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-[#FBBF24]"><P51Icon name={foodIconName(o.items[0]?.name ?? o.textItems[0] ?? "")} size={20} /></span>
+                      className={`flex min-h-[64px] items-center gap-3 rounded-[20px] border bg-card px-4 py-2 text-left ${on ? "border-brand" : "border-border"}`}>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-diet"><P51Icon name={foodIconName(o.items[0]?.name ?? o.textItems[0] ?? "")} size={20} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-base font-semibold text-foreground">{o.code}{o.name ? ` · ${o.name}` : ""}</span>
                         <span className="block text-[12px] uppercase tracking-wide text-muted-foreground">{n0(optionKcal(o))} kcal</span>
                       </span>
-                      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#FF4D1F]" : "border-muted-foreground/50"}`}>{on ? <span className="h-3.5 w-3.5 rounded-full bg-[#FF4D1F]" /> : null}</span>
+                      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-brand" : "border-muted-foreground/50"}`}>{on ? <span className="h-3.5 w-3.5 rounded-full bg-brand" /> : null}</span>
                     </button>
                   );
                 })}
@@ -112,7 +112,7 @@ export default function CommiOutraSheet({ open, onOpenChange, meal, excludeIndex
           <div role="radiogroup" aria-label="Quanto comeu" className="grid grid-cols-4 gap-1">
             {PORTION_CHOICES.map((p) => (
               <button key={p.v} type="button" role="radio" aria-checked={portion === p.v} onClick={() => setPortion(p.v)}
-                className={`min-h-11 rounded-xl border text-[15px] font-semibold ${portion === p.v ? "border-[#FF4D1F] text-[#FF4D1F]" : "border-transparent text-foreground"}`}>{p.label}</button>
+                className={`min-h-11 rounded-xl border text-[15px] font-semibold ${portion === p.v ? "border-brand text-action-text" : "border-transparent text-foreground"}`}>{p.label}</button>
             ))}
           </div>
 
@@ -123,7 +123,7 @@ export default function CommiOutraSheet({ open, onOpenChange, meal, excludeIndex
               placeholder="comi a vitamina sem o whey e um pão de queijo" className="min-h-[52px] flex-1 resize-none bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground" />
             {speech.supported ? (
               <button type="button" onClick={speech.toggle} aria-label={speech.listening ? "Parar de ouvir" : "Falar"} aria-pressed={speech.listening}
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${speech.listening ? "border-[#FF4D1F] text-[#FF4D1F]" : "border-border text-foreground"}`}><P51Icon name="mic" size={20} /></button>
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${speech.listening ? "border-brand text-action-text" : "border-border text-foreground"}`}><P51Icon name="mic" size={20} /></button>
             ) : null}
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -136,10 +136,10 @@ export default function CommiOutraSheet({ open, onOpenChange, meal, excludeIndex
         </>
       )}
 
-      {err ? <p role="alert" className="pt-3 text-sm text-red-400">Não consegui concluir agora. Tente de novo.</p> : null}
-      <div className="sticky bottom-0 -mx-1 mt-4 grid grid-cols-[1fr_1.4fr] gap-3 bg-[hsl(0_0%_9%)] px-1 pb-1 pt-3">
+      {err ? <p role="alert" className="pt-3 text-sm text-danger">Não consegui concluir agora. Tente de novo.</p> : null}
+      <div className="sticky bottom-0 -mx-1 mt-4 grid grid-cols-[1fr_1.4fr] gap-3 bg-surface px-1 pb-1 pt-3">
         <button type="button" onClick={onPhoto} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-muted text-base font-bold text-foreground"><P51Icon name="camera" size={20} /> Foto</button>
-        <button type="button" data-testid="p51-save" disabled={!canSave || busy} onClick={onPrimary} className="min-h-14 rounded-full bg-[#FF4D1F] text-base font-bold text-white disabled:opacity-50">{label}</button>
+        <button type="button" data-testid="p51-save" disabled={!canSave || busy} onClick={onPrimary} className="min-h-14 rounded-full bg-action text-base font-bold text-on-action disabled:opacity-50">{label}</button>
       </div>
     </P51Sheet>
   );

@@ -36,7 +36,7 @@ export default function ScannerView({ meal, mode, onMode, onClose, onPickMeal, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#121214] text-white" data-testid="photo-scanner">
+    <div data-theme="dark" className="fixed inset-0 z-50 flex flex-col bg-surface text-foreground" data-testid="photo-scanner">
       <video ref={videoRef} playsInline muted className={`absolute inset-0 h-full w-full object-cover ${state === "live" ? "" : "hidden"}`} data-testid="photo-video" />
       <div className="absolute inset-0 bg-black/25" />
       <header className="relative flex items-center justify-between px-6 pt-6">
@@ -45,7 +45,7 @@ export default function ScannerView({ meal, mode, onMode, onClose, onPickMeal, o
       </header>
       <div className="relative mt-4 flex justify-center">
         <button type="button" onClick={onPickMeal} data-testid="photo-meal-chip" className="rounded-full bg-black/70 px-5 py-3 text-base">
-          Para: <b>{meal.label}{meal.time ? ` · ${meal.time}` : ""}</b> <span className="ml-1 font-semibold text-[#FF4D1F]">trocar</span>
+          Para: <b>{meal.label}{meal.time ? ` · ${meal.time}` : ""}</b> <span className="ml-1 font-semibold text-action-text">trocar</span>
         </button>
       </div>
       <div className="relative flex flex-1 flex-col items-center justify-center gap-4 px-8">
@@ -61,7 +61,7 @@ export default function ScannerView({ meal, mode, onMode, onClose, onPickMeal, o
           const on = m.id === mode;
           return (
             <button key={m.id} type="button" aria-pressed={on} onClick={() => (m.id === "galeria" ? galRef.current?.click() : onMode(m.id))}
-              className={`flex h-[60px] flex-col items-center justify-center gap-1 rounded-2xl text-sm ${on ? "bg-[#F5F5F7] font-semibold text-black" : "bg-[#2A2A2D]"}`}>
+              className={`flex h-[60px] flex-col items-center justify-center gap-1 rounded-2xl text-sm ${on ? "bg-ink font-semibold text-black" : "bg-surface-2"}`}>
               {m.icon}{m.label}
             </button>
           );
@@ -69,7 +69,7 @@ export default function ScannerView({ meal, mode, onMode, onClose, onPickMeal, o
       </nav>
       <div className="relative flex items-center justify-center px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
         <button type="button" aria-label="Tirar foto" onClick={shoot} data-testid="photo-shutter" className="grid h-[84px] w-[84px] place-items-center rounded-full border-4 border-white">
-          <span className="block h-[64px] w-[64px] rounded-full bg-[#FF4D1F]" />
+          <span className="block h-[64px] w-[64px] rounded-full bg-action" />
         </button>
         {state === "live" && <button type="button" aria-label="Virar câmera" onClick={flip} className="absolute right-6 grid h-14 w-14 place-items-center rounded-full bg-black/60"><IconFlip /></button>}
       </div>

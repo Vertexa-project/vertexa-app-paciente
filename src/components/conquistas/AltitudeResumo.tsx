@@ -20,11 +20,11 @@ export default function AltitudeResumo() {
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline justify-between gap-2">
           <span className="text-sm text-foreground">Altitude</span>
-          <span className="text-base font-display font-bold text-[#FFB547]" data-testid="perfil-altitude-valor">{fmtM(data.altitude)}</span>
+          <span className="text-base font-display font-bold text-diet" data-testid="perfil-altitude-valor">{fmtM(data.altitude)}</span>
         </span>
         <span className="block text-xs text-muted-foreground truncate" data-testid="perfil-altitude-nivel">{l.name}</span>
-        <span className="block h-1.5 rounded-full bg-white/10 mt-1.5 overflow-hidden" role="progressbar" aria-label="Até o próximo acampamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-          <span className="block h-full rounded-full bg-[#FFB547]" style={{ width: `${pct}%` }} />
+        <span className="block h-1.5 rounded-full bg-foreground/10 mt-1.5 overflow-hidden" role="progressbar" aria-label="Até o próximo acampamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <span className="block h-full rounded-full bg-diet-fill" style={{ width: `${pct}%` }} />
         </span>
         <span className="block text-xs text-muted-foreground mt-1">{nextLevelText(data.altitude)} · 100 m a cada dia cumprido</span>
       </span>

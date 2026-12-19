@@ -63,9 +63,9 @@ export default function MealScreen() {
               const on = o.index === opt.index;
               return (
                 <button key={o.index} type="button" role="radio" aria-checked={on} onClick={() => setPicked(o.index)}
-                  className={`flex min-h-[88px] min-w-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-[20px] border bg-card ${on ? "border-[#FF4D1F]" : "border-border"}`}>
-                  <P51Icon name={foodIconName(o.items[0]?.name ?? o.textItems[0] ?? "")} size={22} className="text-[#FBBF24]" />
-                  <span className={`text-[15px] font-bold ${on ? "text-[#FF4D1F]" : "text-foreground"}`}>{o.code}</span>
+                  className={`flex min-h-[88px] min-w-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-[20px] border bg-card ${on ? "border-brand" : "border-border"}`}>
+                  <P51Icon name={foodIconName(o.items[0]?.name ?? o.textItems[0] ?? "")} size={22} className="text-diet" />
+                  <span className={`text-[15px] font-bold ${on ? "text-action-text" : "text-foreground"}`}>{o.code}</span>
                   <span className="text-[13px] text-muted-foreground">{n0(optionKcal(o))}</span>
                 </button>
               );
@@ -76,7 +76,7 @@ export default function MealScreen() {
 
       <section className="rounded-[28px] border border-border bg-card p-4" data-testid="p51-option-card">
         <div className="flex items-center gap-3 pb-3">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-muted text-[#FBBF24]"><P51Icon name={foodIconName(opt.items[0]?.name ?? opt.textItems[0] ?? "")} size={32} /></span>
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-muted text-diet"><P51Icon name={foodIconName(opt.items[0]?.name ?? opt.textItems[0] ?? "")} size={32} /></span>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold tracking-widest text-muted-foreground">{opt.code}</p>
             <p className="text-lg font-semibold leading-snug text-foreground">{opt.name || meal.name}</p>
@@ -89,7 +89,7 @@ export default function MealScreen() {
         <ul className="divide-y divide-border border-t border-border">
           {(opt.items.length ? opt.items.map((i) => ({ name: i.name, qty: itemQty(i) })) : opt.textItems.map((t) => ({ name: t, qty: "" }))).map((i, k) => (
             <li key={k} className="flex min-h-14 items-center gap-3 py-2">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-[#FBBF24]"><P51Icon name={foodIconName(i.name)} size={18} /></span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-diet"><P51Icon name={foodIconName(i.name)} size={18} /></span>
               <span className="min-w-0 flex-1 text-[17px] text-foreground">{i.name}</span>
               {i.qty ? <span className="shrink-0 text-[17px] text-muted-foreground">{i.qty}</span> : null}
             </li>
@@ -115,14 +115,14 @@ export default function MealScreen() {
         {isRegisteredOne ? (
           <button type="button" disabled data-testid="p51-registered" className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-success/25 text-lg font-bold text-success"><P51Icon name="check" size={20} /> Registrado</button>
         ) : (
-          <button type="button" data-testid="p51-eat" disabled={register.isPending} onClick={() => void eat().catch(() => undefined)} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#FF4D1F] text-lg font-bold text-white disabled:opacity-60"><P51Icon name="check" size={20} /> Comi esta</button>
+          <button type="button" data-testid="p51-eat" disabled={register.isPending} onClick={() => void eat().catch(() => undefined)} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-action text-lg font-bold text-on-action disabled:opacity-60"><P51Icon name="check" size={20} /> Comi esta</button>
         )}
       </div>
-      {register.isError ? <p role="alert" className="text-center text-sm text-red-400">Não consegui registrar agora. Tente de novo.</p> : null}
+      {register.isError ? <p role="alert" className="text-center text-sm text-danger">Não consegui registrar agora. Tente de novo.</p> : null}
       {log ? (
         <p data-testid="p51-undo-line" className="text-center text-[15px] text-muted-foreground">
           {log.portion > 0 ? `Registrado${log.consumedAt ? ` às ${clockText(log.consumedAt)}` : ""}` : "Você pulou esta refeição"} ·{" "}
-          <button type="button" disabled={undo.isPending} onClick={() => undo.mutate(meal.id)} className="font-bold text-[#FF4D1F]">Desfazer</button>
+          <button type="button" disabled={undo.isPending} onClick={() => undo.mutate(meal.id)} className="font-bold text-action-text">Desfazer</button>
         </p>
       ) : null}
 

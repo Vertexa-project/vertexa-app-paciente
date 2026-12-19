@@ -61,12 +61,12 @@ export default function DiaryScreen() {
             const on = dd.day === sel.day;
             return (
               <button key={dd.day} type="button" data-testid={`p51-bar-${dd.day}`} aria-pressed={on} aria-label={`${cap(WEEKDAY[(i + 1) % 7])}: ${n0(dd.eaten.kcal)} kcal`} onClick={() => setPicked(dd.day)} className="flex h-full min-w-[32px] flex-1 flex-col items-center justify-end">
-                <span className="flex w-5 flex-1 items-end rounded-full bg-muted"><span className="w-full rounded-full" style={{ height: `${h}%`, background: dd.day === day.todayKey ? "#FF4D1F" : "hsl(0 0% 32%)" }} /></span>
+                <span className="flex w-5 flex-1 items-end rounded-full bg-muted"><span className="w-full rounded-full" style={{ height: `${h}%`, background: dd.day === day.todayKey ? "var(--brand)" : "var(--border)" }} /></span>
               </button>
             );
           })}
         </div>
-        <div className="mt-2 flex justify-between gap-2">{WEEK_LETTERS.map((l, i) => <span key={i} className={`flex-1 text-center text-sm ${sum.days[i].day === sel.day ? "font-bold text-[#FF4D1F]" : "text-muted-foreground"}`}>{l}</span>)}</div>
+        <div className="mt-2 flex justify-between gap-2">{WEEK_LETTERS.map((l, i) => <span key={i} className={`flex-1 text-center text-sm ${sum.days[i].day === sel.day ? "font-bold text-action-text" : "text-muted-foreground"}`}>{l}</span>)}</div>
         <p className="mt-3 text-[12px] uppercase tracking-wide text-muted-foreground">--- Total do plano {n0(tot)} kcal</p>
       </section>
 
@@ -84,7 +84,7 @@ export default function DiaryScreen() {
         <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{isToday ? `Hoje · ${cap(wd)}, ${d}` : `${cap(wd)}, ${d}`}</h2>
         <p data-testid="p51-diary-daytotal" className="text-right text-[12px] text-muted-foreground">
           <span className="font-semibold text-foreground">{n0(sel.eaten.kcal)} kcal</span> consumidas
-          {" · "}{sel.eaten.kcal > tot ? <span className="font-semibold text-[#FF4D1F]">{n0(sel.eaten.kcal - tot)} acima</span> : <>{n0(tot - sel.eaten.kcal)} restantes</>}
+          {" · "}{sel.eaten.kcal > tot ? <span className="font-semibold text-action-text">{n0(sel.eaten.kcal - tot)} acima</span> : <>{n0(tot - sel.eaten.kcal)} restantes</>}
         </p>
       </div>
       {sel.items.length === 0 ? <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">Nada registrado neste dia.</p> : (
@@ -98,7 +98,7 @@ export default function DiaryScreen() {
                 </button>
               ) : (
                 <div className="flex min-h-[72px] items-center gap-3 rounded-[24px] border border-border bg-card px-4 py-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-[#FBBF24]"><P51Icon name={it.kind === "entry" ? "restaurant" : foodIconName(it.title)} size={18} /></span>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-diet"><P51Icon name={it.kind === "entry" ? "restaurant" : foodIconName(it.title)} size={18} /></span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-[17px] font-semibold text-foreground">{it.title}</span><span data-testid="p51-origin" className="block truncate text-[12px] uppercase tracking-wide text-muted-foreground">{it.origin}</span></span>
                   <span className="shrink-0 text-right"><span className="block text-[22px] font-light leading-none text-foreground">{it.kind === "skip" ? "—" : n0(it.kcal)}</span><span className="block text-[10px] font-semibold tracking-wide text-muted-foreground">KCAL</span></span>
                 </div>

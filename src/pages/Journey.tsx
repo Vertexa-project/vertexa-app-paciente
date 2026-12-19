@@ -62,7 +62,7 @@ export default function Journey() {
         </div>
 
         {isError ? (
-          <p className="text-xs text-red-400 text-center py-8">Não foi possível carregar sua jornada.</p>
+          <p className="text-xs text-danger text-center py-8">Não foi possível carregar sua jornada.</p>
         ) : isLoading ? (
           <div className="flex flex-col gap-3">
             <div className="h-24 rounded-2xl bg-muted animate-pulse" />

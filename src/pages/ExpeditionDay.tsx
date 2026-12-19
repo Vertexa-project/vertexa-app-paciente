@@ -18,18 +18,18 @@ function Celebration({ r, title, dayIndex, onBack, onSeals }: { r: ClaimResult; 
   return (
     <div className="min-h-screen bg-[radial-gradient(ellipse_at_50%_25%,#3a1d10_0%,#0B0B0C_60%)] flex flex-col px-5 pt-24 pb-8" data-testid="celebration">
       <div className="max-w-[430px] w-full mx-auto flex-1 flex flex-col items-center text-center">
-        <p className="text-xs tracking-[0.2em] font-semibold uppercase text-[#FFB547]">Dia {dayIndex} cumprido</p>
-        <p className="text-7xl font-display font-light text-[#FFB547] mt-4" data-testid="celebration-gain">+{r.gained} m</p>
-        <div className="w-28 h-28 rounded-full border-4 border-[#FE4927] bg-[#161618] flex items-center justify-center mt-8"><MsIcon name="landscape" filled size={56} className="text-[#FE4927]" /></div>
+        <p className="text-xs tracking-[0.2em] font-semibold uppercase text-diet">Dia {dayIndex} cumprido</p>
+        <p className="text-7xl font-display font-light text-diet mt-4" data-testid="celebration-gain">+{r.gained} m</p>
+        <div className="w-28 h-28 rounded-full border-4 border-brand bg-surface flex items-center justify-center mt-8"><MsIcon name="landscape" filled size={56} className="text-action-text" /></div>
         <p className="text-xl font-display font-bold text-foreground mt-6" data-testid="celebration-text">{fmtM(r.expedition_meters_to)} na {title}.</p>
         <p className="text-base text-foreground/80 mt-1">{to.nextName ? `${to.nextName} está a ${fmtM(to.remaining)}.` : "Você está no Cume."}</p>
         {r.gained === 0 && <p className="text-sm text-muted-foreground mt-3" data-testid="celebration-cap">Hoje você já somou os 100 m do dia em outra expedição.</p>}
-        {r.level_up && <p className="mt-4 rounded-full bg-[#34C77B]/15 text-[#34C77B] text-sm font-semibold px-4 py-1.5" data-testid="celebration-levelup">Novo nível: {r.level_to.name}</p>}
-        {(r.bonus_gained ?? 0) > 0 && <p className="mt-3 text-sm font-semibold text-[#FFB547]" data-testid="celebration-bonus">+{r.bonus_gained} m de bônus das medalhas · altitude {fmtM(r.altitude_to)}</p>}
-        {r.expedition_completed && <p className="mt-3 text-sm font-semibold text-[#FFB547]">Você chegou ao cume desta expedição!</p>}
-        {(r.achievements?.length ?? 0) > 0 && onSeals && <button type="button" onClick={onSeals} data-testid="celebration-seals" className="mt-4 text-sm font-semibold text-[#5B8CFF]">Ver meus selos e medalhas</button>}
+        {r.level_up && <p className="mt-4 rounded-full bg-done-fill/15 text-done text-sm font-semibold px-4 py-1.5" data-testid="celebration-levelup">Novo nível: {r.level_to.name}</p>}
+        {(r.bonus_gained ?? 0) > 0 && <p className="mt-3 text-sm font-semibold text-diet" data-testid="celebration-bonus">+{r.bonus_gained} m de bônus das medalhas · altitude {fmtM(r.altitude_to)}</p>}
+        {r.expedition_completed && <p className="mt-3 text-sm font-semibold text-diet">Você chegou ao cume desta expedição!</p>}
+        {(r.achievements?.length ?? 0) > 0 && onSeals && <button type="button" onClick={onSeals} data-testid="celebration-seals" className="mt-4 text-sm font-semibold text-water">Ver meus selos e medalhas</button>}
         <div className="flex-1" />
-        <button type="button" onClick={onBack} className="w-full h-14 rounded-full bg-[#FE4927] text-white font-semibold mt-10">Voltar às expedições</button>
+        <button type="button" onClick={onBack} className="w-full h-14 rounded-full bg-action text-on-action font-semibold mt-10">Voltar às expedições</button>
       </div>
     </div>
   );
@@ -70,12 +70,12 @@ export default function ExpeditionDay() {
   });
 
   if (result && data) return <Celebration r={result} title={data.title} dayIndex={data.day_index} onBack={() => navigate("/expeditions", { replace: true })} onSeals={() => navigate("/expeditions?aba=selos", { replace: true })} />;
-  if (isLoading) return <div className="min-h-screen bg-[#0B0B0C]" data-testid="day-loading" />;
+  if (isLoading) return <div className="min-h-screen bg-canvas" data-testid="day-loading" />;
   if (isError || !data) {
     return (
-      <div className="min-h-screen bg-[#0B0B0C] px-5 pt-20 text-center">
-        <p className="text-sm text-red-400">Não foi possível carregar o dia desta expedição.</p>
-        <button type="button" onClick={() => refetch()} className="mt-3 text-sm text-[#FE4927] font-semibold">Tentar de novo</button>
+      <div className="min-h-screen bg-canvas px-5 pt-20 text-center">
+        <p className="text-sm text-danger">Não foi possível carregar o dia desta expedição.</p>
+        <button type="button" onClick={() => refetch()} className="mt-3 text-sm text-action-text font-semibold">Tentar de novo</button>
         <button type="button" onClick={() => navigate("/expeditions")} className="block mx-auto mt-3 text-sm text-muted-foreground">Voltar</button>
       </div>
     );
@@ -90,43 +90,43 @@ export default function ExpeditionDay() {
   const remaining = Math.max(0, data.goal_meters - data.meters);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] pb-32 overflow-x-hidden">
+    <div className="min-h-screen bg-canvas pb-32 overflow-x-hidden">
       <div className="max-w-[430px] mx-auto px-5 pt-12">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => navigate(-1)} aria-label="Voltar" className="w-10 h-10 rounded-full bg-[#161618] border border-white/5 flex items-center justify-center"><MsIcon name="arrow_back" size={22} className="text-foreground" /></button>
+          <button type="button" onClick={() => navigate(-1)} aria-label="Voltar" className="w-10 h-10 rounded-full bg-surface border border-foreground/5 flex items-center justify-center"><MsIcon name="arrow_back" size={22} className="text-foreground" /></button>
           <div className="min-w-0"><h1 className="text-lg font-display font-bold text-foreground truncate">{data.title}</h1><p className="text-xs text-muted-foreground">Dia {data.day_index} de {data.total_days}</p></div>
         </div>
         <div className="mt-6"><MountainProfile fraction={frac} /></div>
-        <p className="text-5xl font-display font-light text-[#FFB547] mt-3" data-testid="day-meters">{fmtM(data.meters)}</p>
+        <p className="text-5xl font-display font-light text-diet mt-3" data-testid="day-meters">{fmtM(data.meters)}</p>
         <p className="text-xs text-muted-foreground mt-1" data-testid="day-sub">de {fmtM(data.goal_meters)} · faltam {fmtM(remaining)} · altitude {fmtM(data.altitude)} ({data.level.name})</p>
 
-        <div className="rounded-3xl bg-[#161618] border border-white/5 p-4 mt-5" data-testid="day-tasks">
+        <div className="rounded-3xl bg-surface border border-foreground/5 p-4 mt-5" data-testid="day-tasks">
           <p className="text-[11px] tracking-[0.14em] text-muted-foreground font-semibold uppercase mb-2">Hoje · +{data.day_meters} m</p>
           {data.tasks.length === 0 ? (
             <p className="text-sm text-muted-foreground py-3">Seu plano não tem tarefas previstas para hoje. Qualquer registro de cuidado no app (refeição, treino, suplemento…) cumpre o dia.</p>
           ) : data.tasks.map((t) => (
-            <div key={`${t.kind}-${t.id}`} className="flex items-center gap-3 py-3 border-b border-white/5 last:border-0" data-testid="day-task" data-done={t.done}>
-              <MsIcon name={TASK_ICON[t.kind]} size={24} className="text-[#FE4927] shrink-0" />
+            <div key={`${t.kind}-${t.id}`} className="flex items-center gap-3 py-3 border-b border-foreground/5 last:border-0" data-testid="day-task" data-done={t.done}>
+              <MsIcon name={TASK_ICON[t.kind]} size={24} className="text-action-text shrink-0" />
               <div className="min-w-0 flex-1"><p className={`text-sm font-semibold truncate ${t.done ? "line-through text-muted-foreground" : "text-foreground"}`}>{t.title}</p>{t.detail && <p className="text-xs text-muted-foreground truncate">{t.detail}</p>}</div>
-              {t.done ? <span className="w-7 h-7 rounded-full bg-[#34C77B] flex items-center justify-center shrink-0"><MsIcon name="check" size={18} className="text-white" /></span> : <span className="w-7 h-7 rounded-full border-2 border-white/20 shrink-0" />}
+              {t.done ? <span className="w-7 h-7 rounded-full bg-done-fill flex items-center justify-center shrink-0"><MsIcon name="check" size={18} className="text-foreground" /></span> : <span className="w-7 h-7 rounded-full border-2 border-foreground/20 shrink-0" />}
             </div>
           ))}
           {data.tasks.length > 0 && <p className="text-xs text-muted-foreground mt-2">Marque no seu plano; o dia vale com metade ou mais.</p>}
         </div>
         {cordada && (
           <button type="button" onClick={() => navigate(`/expeditions/cordada/${cordada.cordada_id}`)} data-testid="day-cordada"
-            className="w-full mt-4 rounded-2xl bg-[#161618] border border-[#5B8CFF]/40 p-4 flex items-center gap-3 text-left">
-            <MsIcon name="groups" size={26} className="text-[#5B8CFF] shrink-0" />
+            className="w-full mt-4 rounded-2xl bg-surface border border-water/40 p-4 flex items-center gap-3 text-left">
+            <MsIcon name="groups" size={26} className="text-water shrink-0" />
             <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-foreground">Sua cordada · {cordada.cordada_members ?? 1} {(cordada.cordada_members ?? 1) === 1 ? "pessoa" : "pessoas"}</span><span className="block text-xs text-muted-foreground">Veja quem já subiu hoje e segure a corda.</span></span>
             <MsIcon name="chevron_right" size={22} className="text-muted-foreground shrink-0" />
           </button>
         )}
-        {error && <p role="alert" className="text-sm text-red-400 mt-3">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger mt-3">{error}</p>}
       </div>
-      <div className="fixed left-0 right-0 bottom-0 z-40 px-5 pb-6 pt-3 bg-gradient-to-t from-[#0B0B0C] via-[#0B0B0C]/95 to-transparent">
+      <div className="fixed left-0 right-0 bottom-0 z-40 px-5 pb-6 pt-3 bg-gradient-to-t from-border via-border/95 to-transparent">
         <div className="max-w-[430px] mx-auto">
           <button type="button" data-testid="day-cta" disabled={!!data.completed || !data.fulfilled || data.claimed || claim.isPending} onClick={() => claim.mutate()}
-            className={`w-full h-14 rounded-full font-semibold ${data.claimed || data.completed ? "bg-[#161618] border border-[#34C77B]/40 text-[#34C77B]" : "bg-[#FE4927] text-white disabled:bg-[#161618] disabled:text-muted-foreground disabled:border disabled:border-white/10"}`}>{claim.isPending ? "Confirmando…" : label}</button>
+            className={`w-full h-14 rounded-full font-semibold ${data.claimed || data.completed ? "bg-surface border border-done-fill/40 text-done" : "bg-action text-on-action disabled:bg-surface disabled:text-muted-foreground disabled:border disabled:border-foreground/10"}`}>{claim.isPending ? "Confirmando…" : label}</button>
         </div>
       </div>
     </div>

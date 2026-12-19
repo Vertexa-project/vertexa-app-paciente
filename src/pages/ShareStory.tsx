@@ -400,7 +400,7 @@ export default function ShareStory() {
                 </button>
               )}
               {!hub.isLoading && !communityOn && <p className="text-xs text-muted-foreground text-center" data-testid="no-community">Sua clínica ainda não ativou a comunidade. Quando ela ativar, você poderá postar seu treino no mural.</p>}
-              {msg && <p role={msg.kind === "error" ? "alert" : "status"} data-testid="share-msg" className={`text-xs text-center ${msg.kind === "error" ? "text-red-400" : "text-[#34C77B]"}`}>{msg.text}</p>}
+              {msg && <p role={msg.kind === "error" ? "alert" : "status"} data-testid="share-msg" className={`text-xs text-center ${msg.kind === "error" ? "text-danger" : "text-done"}`}>{msg.text}</p>}
             </div>
           ) : (
             <div className="space-y-3 pt-2">

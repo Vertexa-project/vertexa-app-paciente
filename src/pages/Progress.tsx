@@ -230,8 +230,8 @@ export default function Progress() {
               ))}
             </div>
           ) : activitiesError ? (
-            <div className="w-full p-4 rounded-xl border border-dashed border-red-500/30 flex flex-col items-center gap-2 text-center">
-              <p className="text-xs text-red-400">Não foi possível carregar suas atividades.</p>
+            <div className="w-full p-4 rounded-xl border border-dashed border-danger/30 flex flex-col items-center gap-2 text-center">
+              <p className="text-xs text-danger">Não foi possível carregar suas atividades.</p>
               <button onClick={() => refetchActivities()} className="text-[11px] font-semibold text-primary">
                 Tentar novamente
               </button>
@@ -296,9 +296,9 @@ export default function Progress() {
               )}
             </div>
             {hasWeight && weightDelta != null && (
-              <div className={`flex items-center gap-1 px-2.5 py-1 rounded-full ${weightDelta <= 0 ? "bg-emerald-500/10" : "bg-amber-500/10"}`}>
-                {weightDelta <= 0 ? <TrendingDown size={14} className="text-emerald-400" /> : <TrendingUp size={14} className="text-amber-400" />}
-                <span className={`text-xs font-semibold ${weightDelta <= 0 ? "text-emerald-400" : "text-amber-400"}`}>
+              <div className={`flex items-center gap-1 px-2.5 py-1 rounded-full ${weightDelta <= 0 ? "bg-done-fill/10" : "bg-diet-fill/10"}`}>
+                {weightDelta <= 0 ? <TrendingDown size={14} className="text-done" /> : <TrendingUp size={14} className="text-diet" />}
+                <span className={`text-xs font-semibold ${weightDelta <= 0 ? "text-done" : "text-diet"}`}>
                   {weightDelta > 0 ? "+" : ""}{weightDelta.toFixed(1)}kg
                 </span>
               </div>
@@ -307,8 +307,8 @@ export default function Progress() {
           {weightLoading ? (
             <div className="h-28 rounded-xl bg-muted/40 animate-pulse" />
           ) : weightError ? (
-            <div className="p-4 rounded-xl border border-dashed border-red-500/30 flex flex-col items-center gap-2 text-center">
-              <p className="text-xs text-red-400">Não foi possível carregar seu peso.</p>
+            <div className="p-4 rounded-xl border border-dashed border-danger/30 flex flex-col items-center gap-2 text-center">
+              <p className="text-xs text-danger">Não foi possível carregar seu peso.</p>
               <button onClick={() => refetchWeight()} className="text-[11px] font-semibold text-primary">Tentar novamente</button>
             </div>
           ) : hasWeight ? (
@@ -352,8 +352,8 @@ export default function Progress() {
               ))}
             </div>
           ) : eventsError ? (
-            <div className="p-4 rounded-xl border border-dashed border-red-500/30 flex flex-col items-center gap-2 text-center">
-              <p className="text-xs text-red-400">Não foi possível carregar sua constância.</p>
+            <div className="p-4 rounded-xl border border-dashed border-danger/30 flex flex-col items-center gap-2 text-center">
+              <p className="text-xs text-danger">Não foi possível carregar sua constância.</p>
               <button onClick={() => refetchEvents()} className="text-[11px] font-semibold text-primary">Tentar novamente</button>
             </div>
           ) : (
@@ -387,11 +387,11 @@ export default function Progress() {
           ) : adherenceQuery.isError ? (
             <div className="flex items-center gap-4 w-full">
               <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center shrink-0">
-                <Activity size={18} className="text-red-400" />
+                <Activity size={18} className="text-danger" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground">Índice VRI</p>
-                <p className="text-xs text-red-400">
+                <p className="text-xs text-danger">
                   Não foi possível carregar.{" "}
                   <button onClick={() => adherenceQuery.refetch()} className="font-semibold text-primary underline">
                     Tentar novamente
@@ -440,7 +440,7 @@ export default function Progress() {
               {[0, 1, 2].map((i) => <div key={i} className="aspect-[3/4] rounded-xl bg-muted animate-pulse" />)}
             </div>
           ) : photosError ? (
-            <p className="text-xs text-red-400 text-center py-4">Não foi possível carregar suas fotos.</p>
+            <p className="text-xs text-danger text-center py-4">Não foi possível carregar suas fotos.</p>
           ) : photos.length > 0 ? (
             <>
               <div className="grid grid-cols-3 gap-2">
@@ -586,7 +586,7 @@ export default function Progress() {
                 {/* Único número: Δpeso REAL de weight_logs (sem métricas fabricadas) */}
                 {hasWeight && weightDelta != null && (
                   <div className="p-3 rounded-xl bg-card border border-border text-center mb-5">
-                    <p className={`text-lg font-bold ${weightDelta <= 0 ? "text-emerald-400" : "text-amber-400"}`}>
+                    <p className={`text-lg font-bold ${weightDelta <= 0 ? "text-done" : "text-diet"}`}>
                       {weightDelta > 0 ? "+" : ""}{weightDelta.toFixed(1)} kg
                     </p>
                     <p className="text-[10px] text-muted-foreground">variação de peso no período registrado</p>

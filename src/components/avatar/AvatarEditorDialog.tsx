@@ -119,7 +119,7 @@ export function AvatarEditorDialog({
             ref={stageRef}
             className={cn(
               "relative mx-auto aspect-square w-full max-w-[min(100%,min(18rem,42dvh))] touch-none overflow-hidden rounded-full",
-              "bg-[hsl(24_14%_8%)] ring-2 ring-primary ring-offset-4 ring-offset-background",
+              "bg-surface-2 ring-2 ring-primary ring-offset-4 ring-offset-background",
               busy ? "cursor-wait" : "cursor-grab active:cursor-grabbing",
             )}
             onPointerDown={onPointerDown}

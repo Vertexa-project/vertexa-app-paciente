@@ -19,7 +19,7 @@ export default function RegisterSheet({ open, onOpenChange, onPlan, onPhoto, onW
       <div className="flex flex-col gap-3">
         {rows.map((r) => (
           <button key={r.title} type="button" onClick={r.act} className="flex min-h-[76px] items-center gap-4 rounded-[22px] border border-border bg-card px-4 py-3 text-left">
-            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-muted ${r.tone ? "text-[#FBBF24]" : "text-foreground"}`}><P51Icon name={r.icon} size={22} /></span>
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-muted ${r.tone ? "text-diet" : "text-foreground"}`}><P51Icon name={r.icon} size={22} /></span>
             <span>
               <span className="block text-[17px] font-semibold text-foreground">{r.title}</span>
               <span className="block text-sm text-muted-foreground">{r.sub}</span>

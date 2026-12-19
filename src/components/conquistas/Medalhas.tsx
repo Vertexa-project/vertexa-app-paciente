@@ -33,18 +33,18 @@ export function Medalhas({
   return (
     <section
       aria-label="Medalhas"
-      className={`w-full max-w-full overflow-x-hidden rounded-2xl bg-[#0B0B0C] p-4 text-[#F5F5F7] ${className}`}
+      className={`w-full max-w-full overflow-x-hidden rounded-2xl bg-canvas p-4 text-ink ${className}`}
       data-testid="medalhas"
     >
       <div className="mb-3 flex items-end justify-between">
         <h2 className="text-[22px] font-bold tracking-tight">Medalhas</h2>
-        <span className="text-xs text-[#8E8E93]">
+        <span className="text-xs text-ink-muted">
           {qtd} de {total}
         </span>
       </div>
       {!api ? (
         <p
-          className="flex items-center gap-2 text-sm text-[#8E8E93]"
+          className="flex items-center gap-2 text-sm text-ink-muted"
           role="status"
         >
           <MsIcon name="lock" size={18} />
@@ -57,11 +57,11 @@ export function Medalhas({
           {/* Por nível (Quadro #3122): Trilha, Altitude, Cume e Lendário, cada um com o bônus de altitude. */}
           {GRUPOS.map((g) => (
             <div key={g.nivel} data-testid={`medalhas-nivel-${g.nivel}`}>
-              <div className="mb-2 flex items-baseline justify-between gap-2 border-b border-white/5 pb-1">
+              <div className="mb-2 flex items-baseline justify-between gap-2 border-b border-foreground/5 pb-1">
                 <h3 className="text-sm font-bold uppercase tracking-wide">
                   {NIVEIS[g.nivel].nome}
                 </h3>
-                <span className="text-xs font-semibold text-[#FFB547]">
+                <span className="text-xs font-semibold text-diet">
                   {NIVEIS[g.nivel].bonus}
                 </span>
               </div>
@@ -88,18 +88,18 @@ export function Medalhas({
                         }}
                       />
                       <span
-                        className={`w-full break-words text-xs font-semibold leading-tight ${ok ? "text-[#F5F5F7]" : "text-[#8E8E93]"}`}
+                        className={`w-full break-words text-xs font-semibold leading-tight ${ok ? "text-ink" : "text-ink-muted"}`}
                       >
                         {m.nome}
                       </span>
                       {ok ? (
-                        <span className="text-[10.5px] text-[#8E8E93]">
+                        <span className="text-[10.5px] text-ink-muted">
                           {dataBR(ganhas[m.id])}
                         </span>
                       ) : (
                         <>
                           <span
-                            className="h-1 w-16 overflow-hidden rounded-sm bg-[#232326]"
+                            className="h-1 w-16 overflow-hidden rounded-sm bg-surface-2"
                             role="progressbar"
                             aria-label={`Progresso: ${m.nome}`}
                             aria-valuemin={0}
@@ -107,11 +107,11 @@ export function Medalhas({
                             aria-valuenow={pct(a, t)}
                           >
                             <span
-                              className="block h-full bg-[#FE4927]"
+                              className="block h-full bg-brand"
                               style={{ width: `${pct(a, t)}%` }}
                             />
                           </span>
-                          <span className="text-[10.5px] text-[#8E8E93]">
+                          <span className="text-[10.5px] text-ink-muted">
                             {pr ? `${a} de ${t}` : m.regra}
                           </span>
                         </>

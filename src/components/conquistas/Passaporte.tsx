@@ -17,11 +17,11 @@ export function Passaporte({ selos, className = "" }: PassaporteProps) {
   const html = useMemo(() => (api ? api.passaporteHTML(limpos, { colunas: 2 }) : ""), [api, limpos]);
   const ganhos = Object.keys(limpos).length;
   return (
-    <section aria-label="Passaporte de selos" className={`w-full max-w-full overflow-x-hidden rounded-2xl bg-[#0B0B0C] p-4 ${className}`} data-testid="passaporte">
+    <section aria-label="Passaporte de selos" className={`w-full max-w-full overflow-x-hidden rounded-2xl bg-canvas p-4 ${className}`} data-testid="passaporte">
       {html ? (
         <div dangerouslySetInnerHTML={{ __html: html }} />
       ) : (
-        <p className="flex items-center gap-2 text-sm text-[#8E8E93]" role="status">
+        <p className="flex items-center gap-2 text-sm text-ink-muted" role="status">
           <MsIcon name="lock" size={18} />
           {erro ? `Não foi possível abrir o passaporte agora (${ganhos} de ${SELOS.length} selos).` : "Abrindo o passaporte…"}
         </p>

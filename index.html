@@ -6,7 +6,21 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
-    <meta name="theme-color" content="#121212" />
+    <meta name="theme-color" content="#0B0B0C" />
+    <!-- Quadro #3445: Google Sans Flex servida pelo app e paleta em tokens (arquivos do Ernani em public/fonts). -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/web/GoogleSansFlex-Variable-latin.woff2" />
+    <link rel="stylesheet" href="/fonts/fontes.css" />
+    <link rel="stylesheet" href="/fonts/cores.css" />
+    <script>
+      // Tema antes da pintura (sem piscar): escuro por padrão; claro se escolhido em Perfil > Aparência.
+      (function () {
+        var t = "dark";
+        try { if (localStorage.getItem("vertexa-theme") === "light") t = "light"; } catch (e) {}
+        document.documentElement.setAttribute("data-theme", t);
+        if (t === "dark") document.documentElement.classList.add("dark");
+        if (t === "light") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#F4F3F0");
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Vertexa" />

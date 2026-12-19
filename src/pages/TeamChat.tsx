@@ -32,8 +32,8 @@ import { ChatReplyQuote } from "@/components/ChatReplyQuote";
 import { useChannelMessages } from "@/hooks/useChannelMessages";
 
 const TYPE_STYLES: Record<string, string> = {
-  doctor: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-  nutritionist: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+  doctor: "bg-water/20 text-water border-water/30",
+  nutritionist: "bg-done-fill/20 text-done border-done/30",
   personal_trainer: "bg-primary/20 text-primary border-primary/30",
   physiotherapist: "bg-purple-500/20 text-purple-400 border-purple-500/30",
   other: "bg-secondary text-muted-foreground border-border",
@@ -718,8 +718,8 @@ export default function TeamChat() {
           >
             <div className="flex justify-around py-4 px-6">
               {[
-                { icon: Camera, label: "Câmera", color: "bg-blue-500/15 text-blue-400", ref: cameraInputRef },
-                { icon: ImageIcon, label: "Galeria", color: "bg-emerald-500/15 text-emerald-400", ref: galleryInputRef },
+                { icon: Camera, label: "Câmera", color: "bg-water/15 text-water", ref: cameraInputRef },
+                { icon: ImageIcon, label: "Galeria", color: "bg-done-fill/15 text-done", ref: galleryInputRef },
                 { icon: FileText, label: "Documento", color: "bg-purple-500/15 text-purple-400", ref: documentInputRef },
               ].map(item => (
                 <button

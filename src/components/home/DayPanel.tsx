@@ -12,6 +12,9 @@ import { WATER_GOAL_LITERS, mlToLiters } from "@/lib/hydrationMath";
 import { EMPTY_TEXT, isEmptyPeriod } from "@/lib/muscleVolume";
 import { STATE_LABEL, WEEKDAY_SHORT, dayAria, type DayState } from "@/lib/trainingWeek";
 
+/** Uma cor por tema (guia do Ernani, Quadro #3445): água azul, dieta amarela, treino e sequência laranja, feito verde. */
+const TONE: Record<string, string> = { water: "text-water", diet: "text-diet", streak: "text-training", workout: "text-training", cardio: "text-training", week: "text-done" };
+
 interface TileProps {
   id: string; icon: MsIconName; title: string; to: string; loading: boolean; error: boolean; onRetry: () => void;
   span2?: boolean; footer?: ReactNode; children: ReactNode;
@@ -21,8 +24,8 @@ interface TileProps {
 function Tile({ id, icon, title, to, loading, error, onRetry, span2, footer, children }: TileProps) {
   const navigate = useNavigate();
   const head = (
-    <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-      <MsIcon name={icon} size={18} className="shrink-0 text-primary" aria-hidden />{title}
+    <span className="t-rotulo flex items-center gap-1.5 text-muted-foreground">
+      <MsIcon name={icon} size={18} className={`shrink-0 ${TONE[id] ?? "text-training"}`} aria-hidden />{title}
     </span>
   );
   return (
@@ -44,7 +47,7 @@ function Tile({ id, icon, title, to, loading, error, onRetry, span2, footer, chi
   );
 }
 
-const Main = ({ children, id }: { children: ReactNode; id: string }) => <p className="mt-1.5 font-display text-xl font-bold leading-tight text-foreground" data-testid={`dp-${id}-main`}>{children}</p>;
+const Main = ({ children, id }: { children: ReactNode; id: string }) => <p className="t-valor mt-1.5 text-foreground" data-testid={`dp-${id}-main`}>{children}</p>;
 const Sub = ({ children }: { children: ReactNode }) => <p className="mt-0.5 break-words text-[11px] leading-snug text-muted-foreground">{children}</p>;
 const Bar = ({ pct, label }: { pct: number; label: string }) => (
   <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} /></div>
@@ -70,7 +73,7 @@ function WaterTile() {
   return (
     <Tile id="water" icon="water_drop" title="Água" to="/habits" loading={q.isPending} error={q.isError} onRetry={() => q.refetch()}
       footer={<div className="px-3.5 pb-3.5"><button type="button" onClick={() => add.mutate(mlToLiters(250))} disabled={add.isPending} aria-label="Registrar 250 mL de água"
-        className="flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl gradient-orange text-xs font-semibold text-primary-foreground disabled:opacity-60"><MsIcon name="add" size={16} aria-hidden />250 mL</button>
+        className="t-botao flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-action text-on-action disabled:opacity-60"><MsIcon name="add" size={16} aria-hidden />250 mL</button>
         {add.isError ? <p className="mt-1 text-[11px] text-destructive" role="alert">Não foi possível registrar.</p> : null}</div>}>
       <Main id="water">{fmt(liters)} L</Main>
       <Sub>{liters === 0 ? `Nada registrado hoje · meta ${fmt(WATER_GOAL_LITERS)} L` : `de ${fmt(WATER_GOAL_LITERS)} L`}</Sub>

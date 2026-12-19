@@ -34,8 +34,8 @@ export default function ExerciseSetsEditor({ exercise, entries, done, setIndex, 
             <div key={i} className="flex items-start gap-3" data-testid={`set-row-${i}`}>
               <div className="flex flex-col items-center w-8 pt-3">
                 {isDone ? (
-                  <div className="w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center">
-                    <CheckCircle2 size={16} className="text-white" />
+                  <div className="w-7 h-7 rounded-full bg-done-fill flex items-center justify-center">
+                    <CheckCircle2 size={16} className="text-foreground" />
                   </div>
                 ) : (
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${isCurrent ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}>
@@ -43,7 +43,7 @@ export default function ExerciseSetsEditor({ exercise, entries, done, setIndex, 
                   </div>
                 )}
               </div>
-              <div className={`flex-1 min-w-0 rounded-xl px-3 py-2 transition-all ${isCurrent ? "bg-card border-2 border-primary" : isDone ? "bg-card/40 border border-emerald-500/20" : "bg-card border border-transparent"}`}>
+              <div className={`flex-1 min-w-0 rounded-xl px-3 py-2 transition-all ${isCurrent ? "bg-card border-2 border-primary" : isDone ? "bg-card/40 border border-done/20" : "bg-card border border-transparent"}`}>
                 <div className="flex items-center gap-2">
                   <input
                     data-testid="set-weight-input"
@@ -78,7 +78,7 @@ export default function ExerciseSetsEditor({ exercise, entries, done, setIndex, 
       </div>
 
       {error && (
-        <p role="alert" data-testid="set-error" className="mb-3 text-xs font-medium text-red-400">
+        <p role="alert" data-testid="set-error" className="mb-3 text-xs font-medium text-danger">
           {error}
         </p>
       )}

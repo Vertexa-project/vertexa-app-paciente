@@ -16,17 +16,17 @@ export default function DayCard({ total, eaten, rem, goals }: { total: number; e
   ];
   return (
     <>
-      <section aria-label="Restante hoje" className="flex items-center justify-between rounded-[28px] border border-border p-5" style={{ background: "linear-gradient(160deg, hsl(10 40% 13%), hsl(0 0% 9%) 60%)" }}>
+      <section aria-label="Restante hoje" className="flex items-center justify-between rounded-[28px] border border-border p-5" style={{ background: "linear-gradient(160deg, var(--training-bg), var(--surface) 60%)" }}>
         <div className="min-w-0">
           <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Restante hoje</p>
           <p className="mt-1 flex items-baseline gap-1.5">
             <span data-testid="p51-remaining" className="font-display text-[56px] font-light leading-none text-foreground">{n0(rem.remaining)}</span>
             <span className="text-base text-muted-foreground">kcal</span>
           </p>
-          {rem.over > 0 ? <p data-testid="p51-over" className="mt-1 text-sm font-bold text-[#FF4D1F]">{n0(rem.over)} kcal acima</p> : null}
+          {rem.over > 0 ? <p data-testid="p51-over" className="mt-1 text-sm font-bold text-action-text">{n0(rem.over)} kcal acima</p> : null}
           <p data-testid="p51-progress" className="mt-2 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{n0(eaten.kcal)} de {n0(total)} · {rem.pct}%</p>
         </div>
-        <Ring fraction={ringFraction(eaten.kcal, total)} size={110} stroke={13} color="#FF4D1F" label={`${rem.pct}% do dia`}>
+        <Ring fraction={ringFraction(eaten.kcal, total)} size={110} stroke={13} color="var(--brand)" label={`${rem.pct}% do dia`}>
           <P51Icon name="fire" size={30} className="text-foreground" />
         </Ring>
       </section>

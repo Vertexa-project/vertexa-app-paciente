@@ -95,7 +95,7 @@ export default function Onboarding() {
               onClick={() => goTo(i)}
               aria-label={`Ir para a tela ${i + 1}`}
               className={`h-2 rounded-full transition-all duration-300 ${
-                i === step ? "w-7 bg-primary" : "w-2 bg-white/40"
+                i === step ? "w-7 bg-primary" : "w-2 bg-foreground/40"
               }`}
             />
           ))}

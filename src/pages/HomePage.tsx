@@ -96,7 +96,7 @@ function VRIRing({ score, level }: { score: number; level: string }) {
         />
       </svg>
       <div className="absolute flex flex-col items-center">
-        <span className="text-3xl font-display font-bold text-foreground">{score}%</span>
+        <span className="t-valor text-foreground">{score}%</span>
         <span className={`text-[10px] font-semibold ${levelColors[level]}`}>{levelLabel}</span>
       </div>
     </div>
@@ -267,11 +267,11 @@ export default function HomePage() {
             />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-display font-bold text-foreground">{meLoading ? <Skeleton className="inline-block h-6 w-3/4 max-w-[260px] align-middle rounded" /> : (() => { const msg = pickWelcomeMessage({ name: me.name }); return msg.startsWith("Falta pouco") ? <span className="inline-flex items-start gap-1.5"><Zap size={22} filled className="text-primary shrink-0 mt-0.5" aria-hidden />{msg}</span> : msg; })()}</h1>
+            <h1 className="t-manchete text-[28px] text-foreground">{meLoading ? <Skeleton className="inline-block h-6 w-3/4 max-w-[260px] align-middle rounded" /> : (() => { const msg = pickWelcomeMessage({ name: me.name }); return msg.startsWith("Falta pouco") ? <span className="inline-flex items-start gap-1.5"><Zap size={22} filled className="text-primary shrink-0 mt-0.5" aria-hidden />{msg}</span> : msg; })()}</h1>
             {/* Frase de coaching DERIVADA do score (adherenceEngine.ts:169-177). Sem score não
                 há do que derivar: sem snapshot ela dizia "Você está arrasando! 🔥" para quem
                 nunca registrou nada. A saudação acima é real (me.name) e fica. */}
-            {state && <p className="text-sm text-muted-foreground mt-0.5">{state.contextualMessage}</p>}
+            {state && <p className="t-apoio text-muted-foreground mt-0.5">{state.contextualMessage}</p>}
           </div>
           <button onClick={() => setNotifOpen(true)} aria-label="Abrir notificações" className="relative w-10 h-10 rounded-full bg-card flex items-center justify-center">
             <Bell size={20} className="text-foreground" />
@@ -334,9 +334,9 @@ export default function HomePage() {
           // adesão": a falha se disfarçava de saúde. Falha ≠ "não tem" ≠ número bonito.
           <motion.div
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-            className="bg-card rounded-2xl p-5 shadow-card mb-5 flex flex-col items-center gap-2 text-center border border-dashed border-red-500/30"
+            className="bg-card rounded-2xl p-5 shadow-card mb-5 flex flex-col items-center gap-2 text-center border border-dashed border-danger/30"
           >
-            <p className="text-xs text-red-400">Não foi possível carregar seu índice VRI.</p>
+            <p className="text-xs text-danger">Não foi possível carregar seu índice VRI.</p>
             <button onClick={() => adherenceQuery.refetch()} className="text-[11px] font-semibold text-primary">
               Tentar novamente
             </button>
@@ -413,12 +413,12 @@ export default function HomePage() {
           <div className="grid grid-cols-2 gap-3 mb-5" data-testid="home-stat-cards">
             <div className="bg-card rounded-xl p-3.5">
               <Zap size={16} className="text-primary mb-2" />
-              <p className="text-xl font-display font-bold text-foreground">{streakDays} {streakDays === 1 ? "dia" : "dias"}</p>
+              <p className="t-valor text-foreground">{streakDays} {streakDays === 1 ? "dia" : "dias"}</p>
               <p className="text-[10px] text-muted-foreground">de sequência</p>
             </div>
             <div className="bg-card rounded-xl p-3.5">
               <Target size={16} className="text-primary mb-2" />
-              <p className="text-xl font-display font-bold text-foreground">{state.weeklyCompletionRate}%</p>
+              <p className="t-valor text-foreground">{state.weeklyCompletionRate}%</p>
               <p className="text-[10px] text-muted-foreground">da semana concluída</p>
             </div>
           </div>

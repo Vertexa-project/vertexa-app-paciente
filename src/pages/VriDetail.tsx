@@ -51,8 +51,8 @@ export default function VriDetail() {
         {adherence.isPending ? (
           <div className="h-48 rounded-2xl bg-muted animate-pulse" />
         ) : adherence.isError ? (
-          <div className="bg-card rounded-2xl p-5 text-center border border-dashed border-red-500/30">
-            <p className="text-xs text-red-400">Não foi possível carregar seu índice.</p>
+          <div className="bg-card rounded-2xl p-5 text-center border border-dashed border-danger/30">
+            <p className="text-xs text-danger">Não foi possível carregar seu índice.</p>
             <button onClick={() => adherence.refetch()} className="mt-2 text-[11px] font-semibold text-primary">Tentar novamente</button>
           </div>
         ) : !state ? (
@@ -79,7 +79,7 @@ export default function VriDetail() {
                 <p className="text-[11px] text-muted-foreground">Desde o início{points.length > 0 ? ` · ${points.length} ${points.length === 1 ? "medição" : "medições"}` : ""}</p>
                 <p className="text-[10px] text-muted-foreground">linha tracejada: 70</p>
               </div>
-              {history.isError ? <p className="text-xs text-red-400 py-4 text-center">Não foi possível carregar a curva.</p> : <VriCurve points={points} />}
+              {history.isError ? <p className="text-xs text-danger py-4 text-center">Não foi possível carregar a curva.</p> : <VriCurve points={points} />}
             </div>
 
             <div className="bg-card rounded-2xl p-4 mb-4" data-testid="vri-components">

@@ -162,8 +162,8 @@ export default function Plan() {
                 <div className="h-[124px] bg-card rounded-xl animate-pulse" />
               ) : workoutError && !hasRealWorkoutPlan ? (
                 // FALHOU a leitura — não é "sem ficha". A paciente pode tentar de novo.
-                <div className="bg-card rounded-xl p-5 flex flex-col items-center gap-2 text-center border border-dashed border-red-500/30">
-                  <p className="text-xs text-red-400">Não foi possível carregar sua ficha de treino.</p>
+                <div className="bg-card rounded-xl p-5 flex flex-col items-center gap-2 text-center border border-dashed border-danger/30">
+                  <p className="text-xs text-danger">Não foi possível carregar sua ficha de treino.</p>
                   <button onClick={() => refetchWorkout()} className="text-[11px] font-semibold text-primary">
                     Tentar novamente
                   </button>
@@ -192,8 +192,8 @@ export default function Plan() {
               ) : supplementsError && supplementList.length === 0 ? (
                 // Card de erro SÓ quando não há cache válido: refetch de fundo falho (isError=true com
                 // data preservado no v5) não pode esconder a lista/checks já carregados.
-                <div className="bg-card rounded-xl p-5 flex flex-col items-center gap-2 text-center border border-dashed border-red-500/30">
-                  <p className="text-xs text-red-400">Não foi possível carregar seus suplementos.</p>
+                <div className="bg-card rounded-xl p-5 flex flex-col items-center gap-2 text-center border border-dashed border-danger/30">
+                  <p className="text-xs text-danger">Não foi possível carregar seus suplementos.</p>
                   <button onClick={() => refetchSupplements()} className="text-[11px] font-semibold text-primary">
                     Tentar novamente
                   </button>

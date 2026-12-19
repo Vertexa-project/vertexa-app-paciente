@@ -131,7 +131,7 @@ export function StepHint({ kind }: { kind: HintKind }) {
           </div>
           <div className="flex items-center justify-between rounded-md bg-background/60 px-2.5 py-1 text-xs">
             Abrir como App Web
-            <span className="relative h-4 w-7 rounded-full bg-emerald-500">
+            <span className="relative h-4 w-7 rounded-full bg-done-fill">
               <span className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-white" />
             </span>
           </div>

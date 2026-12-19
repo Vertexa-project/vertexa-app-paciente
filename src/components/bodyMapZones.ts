@@ -56,8 +56,8 @@ export const RECOVERY_LEGEND_ORDER: MuscleStatus[] = [
 
 /** Cor de cada estado (tokens do tema); "neutral" não pinta o músculo (fica o PNG oficial). */
 export const RECOVERY_COLOR: Record<Exclude<MuscleStatus, "neutral">, string> = {
-  fatigued: "hsl(var(--recovery-fatigued))",
-  recovering: "hsl(var(--recovery-recovering))",
-  recovered: "hsl(var(--recovery-recovered))",
-  weakened: "hsl(var(--recovery-weakened))",
+  fatigued: "rgb(var(--recovery-fatigued))",
+  recovering: "rgb(var(--recovery-recovering))",
+  recovered: "rgb(var(--recovery-recovered))",
+  weakened: "rgb(var(--recovery-weakened))",
 };

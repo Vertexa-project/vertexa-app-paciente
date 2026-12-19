@@ -43,8 +43,8 @@ export default function EducatorNote({ workoutLabel }: { workoutLabel: string })
         placeholder="Ex.: senti o ombro na terceira série"
         className="mt-2 w-full rounded-xl bg-muted p-3 text-sm text-foreground focus:outline-none resize-none"
       />
-      {status === "error" && <p role="alert" className="mt-1 text-[11px] text-red-400">Não foi possível enviar. Tente de novo.</p>}
-      {status === "noChannel" && <p role="alert" className="mt-1 text-[11px] text-red-400">O chat com a equipe ainda não está ativo. Fale com a sua clínica.</p>}
+      {status === "error" && <p role="alert" className="mt-1 text-[11px] text-danger">Não foi possível enviar. Tente de novo.</p>}
+      {status === "noChannel" && <p role="alert" className="mt-1 text-[11px] text-danger">O chat com a equipe ainda não está ativo. Fale com a sua clínica.</p>}
       <button onClick={send} disabled={!canSendNote(text) || status === "sending"}
         className="mt-2 w-full h-11 rounded-xl gradient-orange text-primary-foreground text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-50">
         {status === "sending" && <Loader2 size={14} className="animate-spin" />} Enviar recado

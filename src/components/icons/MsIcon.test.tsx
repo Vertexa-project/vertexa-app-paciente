@@ -34,7 +34,7 @@ describe("Material Symbols do app do paciente", () => {
 
   it("selo: desbloqueado preenchido em laranja; bloqueado em contorno tracejado", () => {
     const on = render(<AchievementSeal code="first_workout" unlocked />).container;
-    expect(on.querySelector("[data-seal]")!.className).toContain("bg-[#FE4927]");
+    expect(on.querySelector("[data-seal]")!.className).toContain("bg-brand");
     expect(on.querySelector("svg")!.getAttribute("data-ms-fill")).toBe("1");
     expect(on.querySelector("svg")!.getAttribute("data-ms-icon")).toBe("fitness_center");
     const off = render(<AchievementSeal code="weight_target" unlocked={false} />).container;

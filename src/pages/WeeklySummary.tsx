@@ -44,8 +44,8 @@ export default function WeeklySummary() {
         {isLoading ? (
           <div className="h-64 rounded-2xl bg-muted animate-pulse" />
         ) : isError || !s ? (
-          <div className="bg-card rounded-2xl p-5 text-center border border-dashed border-red-500/30">
-            <p className="text-xs text-red-400">Não foi possível carregar o resumo da semana.</p>
+          <div className="bg-card rounded-2xl p-5 text-center border border-dashed border-danger/30">
+            <p className="text-xs text-danger">Não foi possível carregar o resumo da semana.</p>
             <button onClick={refetch} className="mt-2 text-[11px] font-semibold text-primary">Tentar novamente</button>
           </div>
         ) : (

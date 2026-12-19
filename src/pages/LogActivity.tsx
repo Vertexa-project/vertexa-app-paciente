@@ -148,7 +148,7 @@ export default function LogActivity() {
               {/* Estimated calories */}
               <div className="bg-card rounded-2xl p-4 shadow-card border border-border mb-6">
                 <div className="flex items-center gap-2 mb-2">
-                  <Flame size={14} className="text-amber-400" />
+                  <Flame size={14} className="text-diet" />
                   <p className="text-xs text-muted-foreground">Calorias estimadas</p>
                 </div>
                 <p className="text-2xl font-display font-bold text-foreground">
@@ -199,7 +199,7 @@ export default function LogActivity() {
                 {saving ? "Salvando…" : "Salvar atividade"}
               </button>
               {error && (
-                <p role="alert" className="mt-3 text-center text-xs text-red-400">{error}</p>
+                <p role="alert" className="mt-3 text-center text-xs text-danger">{error}</p>
               )}
             </motion.div>
           )}
@@ -239,7 +239,7 @@ export default function LogActivity() {
                     <p className="text-[10px] text-muted-foreground">kcal</p>
                   </div>
                   <div className="text-center">
-                    <p className="text-lg font-display font-bold text-emerald-400">✓</p>
+                    <p className="text-lg font-display font-bold text-done">✓</p>
                     <p className="text-[10px] text-muted-foreground">constância</p>
                   </div>
                 </div>

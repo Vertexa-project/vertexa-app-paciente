@@ -139,8 +139,8 @@ export default function SOS() {
               )}
 
               {channelQuery.isError && (
-                <div className="rounded-xl border border-dashed border-red-500/30 p-4 mb-4 flex flex-col items-center gap-2 text-center">
-                  <p className="text-xs text-red-400">Não foi possível verificar sua conversa com a equipe.</p>
+                <div className="rounded-xl border border-dashed border-danger/30 p-4 mb-4 flex flex-col items-center gap-2 text-center">
+                  <p className="text-xs text-danger">Não foi possível verificar sua conversa com a equipe.</p>
                   <button onClick={() => channelQuery.refetch()} className="text-[11px] font-semibold text-primary">
                     Tentar novamente
                   </button>
@@ -151,8 +151,8 @@ export default function SOS() {
                   sucesso incondicional apagaria o que ela escreveu. Aqui o erro fica visível,
                   o texto dela permanece no campo, e o botão continua disponível para reenviar. */}
               {sendMutation.isError && (
-                <div className="rounded-xl border border-dashed border-red-500/30 p-4 mb-4">
-                  <p className="text-xs text-red-400 font-medium">Não foi possível enviar sua mensagem.</p>
+                <div className="rounded-xl border border-dashed border-danger/30 p-4 mb-4">
+                  <p className="text-xs text-danger font-medium">Não foi possível enviar sua mensagem.</p>
                   <p className="text-[11px] text-muted-foreground/70 mt-1">
                     Ela não chegou à sua equipe. Seu texto continua aqui — você pode tentar de novo.
                   </p>

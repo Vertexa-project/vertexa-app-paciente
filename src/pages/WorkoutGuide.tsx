@@ -693,8 +693,8 @@ export default function WorkoutGuide() {
             </div>
           ) : planError && !hasRealPlan ? (
             // FALHOU a leitura — diferente de "sem ficha". Retry explícito, sem inventar treino.
-            <div className="bg-card rounded-2xl p-5 flex flex-col items-center gap-2 text-center border border-dashed border-red-500/30">
-              <p className="text-xs text-red-400">Não foi possível carregar seu treino.</p>
+            <div className="bg-card rounded-2xl p-5 flex flex-col items-center gap-2 text-center border border-dashed border-danger/30">
+              <p className="text-xs text-danger">Não foi possível carregar seu treino.</p>
               <button onClick={() => refetchPlan()} className="text-[11px] font-semibold text-primary">
                 Tentar novamente
               </button>
@@ -785,7 +785,7 @@ export default function WorkoutGuide() {
             {/* Stepper */}
             <div className="flex items-center gap-1.5 mb-6">
               <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold ${
-                warmupCompleted ? "bg-emerald-500/15 text-emerald-400" : "bg-primary/15 text-primary"
+                warmupCompleted ? "bg-done-fill/15 text-done" : "bg-primary/15 text-primary"
               }`}>
                 <span className="w-4 h-4 rounded-full bg-current/20 flex items-center justify-center text-[8px]">1</span>
                 Preparação
@@ -805,7 +805,7 @@ export default function WorkoutGuide() {
             {/* Warmup block */}
             <div className={`rounded-2xl p-5 mb-5 border ${
               warmupCompleted
-                ? "bg-emerald-500/5 border-emerald-500/20"
+                ? "bg-done-fill/5 border-done/20"
                 : "bg-primary/5 border-primary/20"
             }`}>
               {/* Recommendation badge */}
@@ -816,11 +816,11 @@ export default function WorkoutGuide() {
               )}
 
               <div className="flex items-center gap-2.5 mb-1.5">
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${warmupCompleted ? "bg-emerald-500/15" : "bg-primary/15"}`}>
-                  <StretchHorizontal size={16} className={warmupCompleted ? "text-emerald-400" : "text-primary"} />
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${warmupCompleted ? "bg-done-fill/15" : "bg-primary/15"}`}>
+                  <StretchHorizontal size={16} className={warmupCompleted ? "text-done" : "text-primary"} />
                 </div>
                 <div>
-                  <span className={`text-sm font-bold ${warmupCompleted ? "text-emerald-400" : "text-foreground"}`}>
+                  <span className={`text-sm font-bold ${warmupCompleted ? "text-done" : "text-foreground"}`}>
                     {warmupCompleted ? "Preparação concluída ✓" : "Preparação corporal"}
                   </span>
                   {!warmupCompleted && (
@@ -1050,9 +1050,9 @@ export default function WorkoutGuide() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.2, type: "spring", damping: 12 }}
-            className="w-20 h-20 rounded-full bg-emerald-500/15 mx-auto flex items-center justify-center mb-6"
+            className="w-20 h-20 rounded-full bg-done-fill/15 mx-auto flex items-center justify-center mb-6"
           >
-            <CheckCircle2 size={36} className="text-emerald-400" />
+            <CheckCircle2 size={36} className="text-done" />
           </motion.div>
 
           <h1 className="text-xl font-display font-bold text-foreground mb-2">Preparação concluída!</h1>
@@ -1073,7 +1073,7 @@ export default function WorkoutGuide() {
             </div>
             <div className="w-px h-8 bg-border" />
             <div className="text-center">
-              <p className="text-lg font-display font-bold text-emerald-400">✓</p>
+              <p className="text-lg font-display font-bold text-done">✓</p>
               <p className="text-[10px] text-muted-foreground">{getWarmupFocusLabel(selectedWorkout)}</p>
             </div>
           </div>
@@ -1394,10 +1394,10 @@ export default function WorkoutGuide() {
                     </div>
                     <div className={`px-3 py-1 rounded-full text-[10px] font-bold ${
                       analysisResult.status === "boa execução"
-                        ? "bg-emerald-500/15 text-emerald-400"
+                        ? "bg-done-fill/15 text-done"
                         : analysisResult.status === "atenção"
-                          ? "bg-amber-500/15 text-amber-400"
-                          : "bg-red-500/15 text-red-400"
+                          ? "bg-diet-fill/15 text-diet"
+                          : "bg-danger/15 text-danger"
                     }`}>
                       {analysisResult.status}
                     </div>
@@ -1431,13 +1431,13 @@ export default function WorkoutGuide() {
                   {/* Positives */}
                   <div className="mb-4">
                     <div className="flex items-center gap-2 mb-2.5">
-                      <CheckCircle2 size={14} className="text-emerald-400" />
-                      <p className="text-xs font-bold text-emerald-400">Pontos positivos</p>
+                      <CheckCircle2 size={14} className="text-done" />
+                      <p className="text-xs font-bold text-done">Pontos positivos</p>
                     </div>
                     <div className="flex flex-col gap-1.5">
                       {analysisResult.positives.map((p, i) => (
-                        <div key={i} className="flex items-start gap-2 px-3 py-2 rounded-lg bg-emerald-500/5">
-                          <span className="text-emerald-400 text-[10px] mt-0.5 shrink-0">✓</span>
+                        <div key={i} className="flex items-start gap-2 px-3 py-2 rounded-lg bg-done-fill/5">
+                          <span className="text-done text-[10px] mt-0.5 shrink-0">✓</span>
                           <span className="text-xs text-foreground">{p}</span>
                         </div>
                       ))}
@@ -1447,13 +1447,13 @@ export default function WorkoutGuide() {
                   {/* Improvements */}
                   <div className="mb-4">
                     <div className="flex items-center gap-2 mb-2.5">
-                      <AlertCircle size={14} className="text-amber-400" />
-                      <p className="text-xs font-bold text-amber-400">Pontos a melhorar</p>
+                      <AlertCircle size={14} className="text-diet" />
+                      <p className="text-xs font-bold text-diet">Pontos a melhorar</p>
                     </div>
                     <div className="flex flex-col gap-1.5">
                       {analysisResult.improvements.map((item, i) => (
-                        <div key={i} className="flex items-start gap-2 px-3 py-2 rounded-lg bg-amber-500/5">
-                          <span className="text-amber-400 text-[10px] mt-0.5 shrink-0">!</span>
+                        <div key={i} className="flex items-start gap-2 px-3 py-2 rounded-lg bg-diet-fill/5">
+                          <span className="text-diet text-[10px] mt-0.5 shrink-0">!</span>
                           <span className="text-xs text-foreground">{item}</span>
                         </div>
                       ))}

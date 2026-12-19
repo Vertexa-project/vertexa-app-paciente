@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 
 import tigre from "@/assets/mascot/tigre.webp";
 
-const COLORS = ["#FE4927", "#FFB020", "#2FBF71", "#3B82F6", "#E83E8C", "#FFFFFF"];
+const COLORS = ["var(--brand)", "var(--diet-fill)", "var(--done-fill)", "var(--water)", "#E83E8C", "var(--text)"];
 const PIECES = Array.from({ length: 24 }, (_, i) => ({
   id: i, x: Math.cos((i / 24) * Math.PI * 2) * (90 + (i % 3) * 38), y: Math.sin((i / 24) * Math.PI * 2) * (90 + (i % 3) * 38) - 30,
   rot: (i % 2 ? 1 : -1) * (180 + i * 17), color: COLORS[i % COLORS.length], delay: (i % 6) * 0.04,

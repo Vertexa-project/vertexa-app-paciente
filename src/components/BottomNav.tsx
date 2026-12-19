@@ -40,7 +40,7 @@ export default function BottomNav() {
                 className={active ? "text-primary" : "text-muted-foreground"}
               />
               <span
-                className={`text-[10px] font-medium ${
+                className={`t-nav ${
                   active ? "text-primary" : "text-muted-foreground"
                 }`}
               >

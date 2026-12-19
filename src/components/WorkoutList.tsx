@@ -34,7 +34,7 @@ export default function WorkoutList({ schedule, todayId, onOpen }: { schedule: W
                 <p className="text-xs text-muted-foreground mt-1"><WorkoutSummary w={w} /></p>
                 {!isToday && <p className="text-[10px] text-muted-foreground/60 mt-1">Programado para {w.dayOfWeek}</p>}
               </div>
-              <div className={`w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold text-white ${getDayColor(w.dayOfWeek)}`}>{w.dayOfWeek}</div>
+              <div className={`w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold text-foreground ${getDayColor(w.dayOfWeek)}`}>{w.dayOfWeek}</div>
             </motion.button>
           );
         })}

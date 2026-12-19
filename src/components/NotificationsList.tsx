@@ -52,7 +52,7 @@ export default function NotificationsList({ notifications, isLoading, isError, m
   return (
     <>
     {isError ? (
-        <p className="text-xs text-red-400 text-center py-8">Não foi possível carregar suas notificações.</p>
+        <p className="text-xs text-danger text-center py-8">Não foi possível carregar suas notificações.</p>
       ) : isLoading ? (
         <div className="flex flex-col gap-2">
           {[0, 1, 2].map((i) => <div key={i} className="h-20 rounded-xl bg-muted animate-pulse" />)}
