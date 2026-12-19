@@ -1,6 +1,6 @@
 // "Registrar o que comi" e Diário alimentar (Quadro #2575). Puro: tipos, texto para leigo, conta dos itens e validação do que o paciente edita.
 export type MealSlot = "cafe" | "lanche_manha" | "almoco" | "lanche_tarde" | "jantar" | "ceia" | "outro";
-export type EntrySource = "manual" | "estimativa_exemplo" | "ia";
+export type EntrySource = "manual" | "estimativa_exemplo" | "ia" | "texto" | "foto" | "rotulo" | "codigo";
 
 export const SLOTS: { id: MealSlot; label: string }[] = [
   { id: "cafe", label: "Café da manhã" }, { id: "lanche_manha", label: "Lanche da manhã" }, { id: "almoco", label: "Almoço" },
@@ -143,4 +143,8 @@ export const SOURCE_NOTE: Record<EntrySource, string | null> = {
   manual: null,
   estimativa_exemplo: "Estimativa de exemplo",
   ia: "Estimado por IA e conferido por você",
+  texto: "Estimado pelo texto e conferido por você",
+  foto: "Estimado pela foto e conferido por você",
+  rotulo: "Lido do rótulo",
+  codigo: "Lido do código de barras",
 };

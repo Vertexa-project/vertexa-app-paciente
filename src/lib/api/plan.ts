@@ -12,12 +12,19 @@ export interface MealView {
   done: boolean;
   /** Alternativas cadastradas pela nutricionista (a "Opção 1" é a própria refeição). */
   options: MealOption[];
+  /** Código e nome do prato da opção 1 (Quadro #3429); ausentes em planos antigos. */
+  code?: string;
+  dish?: string;
 }
+
+export interface PlanTargets { kcal: number | null; protein_g: number | null; carb_g: number | null; fat_g: number | null }
 
 export interface NutritionPlanView {
   title: string;
   status: string;
   meals: MealView[];
+  /** Meta da nutricionista (nutrition_plans.target_*), quando definida. */
+  target: PlanTargets;
 }
 
 interface RawMeal {
@@ -28,7 +35,14 @@ interface RawMeal {
   calories: number | null;
   order_index: number | null;
   options: unknown;
+  code?: string | null;
+  dish?: string | null;
 }
+
+const numOrNull = (v: unknown): number | null => {
+  const n = typeof v === "string" ? Number(v) : v;
+  return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : null;
+};
 
 /**
  * Real nutrition plan for the current patient (most recent), with meals ordered by
@@ -42,7 +56,7 @@ export async function getMyNutritionPlan(): Promise<NutritionPlanView | null> {
 
   const { data: plan, error: planError } = await supabase
     .from("nutrition_plans")
-    .select("id, title, status")
+    .select("id, title, status, target_kcal, target_protein_g, target_carb_g, target_fat_g")
     .eq("patient_id", patientId)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -52,7 +66,7 @@ export async function getMyNutritionPlan(): Promise<NutritionPlanView | null> {
 
   const { data, error } = await supabase
     .from("meals")
-    .select("id, time, name, items, calories, order_index, options")
+    .select("*") // code/dish (Quadro #3429) podem ainda não existir no banco: "*" não quebra sem elas
     .eq("nutrition_plan_id", plan.id)
     .order("order_index", { ascending: true });
   if (error) throw error;
@@ -65,8 +79,12 @@ export async function getMyNutritionPlan(): Promise<NutritionPlanView | null> {
     items: m.items ?? [],
     calories: m.calories,
     options: parseOptions(m.options),
+    code: m.code?.trim() || undefined,
+    dish: m.dish?.trim() || undefined,
     done: false, // "feita" agora vem de meal_logs (getMealsDoneToday), não desta leitura do plano.
   }));
 
-  return { title: plan.title ?? "", status: plan.status ?? "", meals };
+  const t = plan as Record<string, unknown>;
+  const target: PlanTargets = { kcal: numOrNull(t.target_kcal), protein_g: numOrNull(t.target_protein_g), carb_g: numOrNull(t.target_carb_g), fat_g: numOrNull(t.target_fat_g) };
+  return { title: plan.title ?? "", status: plan.status ?? "", meals, target };
 }

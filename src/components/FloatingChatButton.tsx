@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 
 const VISIBLE_ROUTES = ["/home", "/plan", "/habits", "/progress", "/journey", "/workout-guide", "/records", "/challenges", "/achievements", "/vri", "/weekly-summary", "/streak"];
-const HIDDEN_ROUTES = ["/", "/onboarding", "/login", "/team-chat", "/sos"];
+const HIDDEN_ROUTES = ["/", "/onboarding", "/login", "/team-chat", "/sos", "/plan/planejar"];
 
 // Para quem o chat abre pré-preenchido, conforme a aba (PDF do Ernâni, tela 26: "Para: já vem preenchido").
 const contextRecipient: Record<string, string> = {
@@ -18,6 +18,9 @@ const contextLabels: Record<string, string> = {
   "/habits": "Falar com equipe",
   "/progress": "Tirar dúvida",
 };
+
+// Telas internas do Plano (/plan/diario…) falam com a nutricionista como o Plano.
+const planRoot = (p: string) => (p.startsWith("/plan/") ? "/plan" : p);
 
 export default function FloatingChatButton() {
   const location = useLocation();
@@ -35,7 +38,7 @@ export default function FloatingChatButton() {
 
   if (!isVisible) return null;
 
-  const label = contextLabels[location.pathname] || "Minha equipe";
+  const label = contextLabels[planRoot(location.pathname)] || "Minha equipe";
 
   return (
     <AnimatePresence>
@@ -46,7 +49,7 @@ export default function FloatingChatButton() {
         whileTap={{ scale: 0.9 }}
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
         data-tour="chat-button"
-        onClick={() => navigate("/team-chat", { state: { toDiscipline: contextRecipient[location.pathname] ?? null } })}
+        onClick={() => navigate("/team-chat", { state: { toDiscipline: contextRecipient[planRoot(location.pathname)] ?? null } })}
         className="fixed z-40 right-5 flex items-center gap-2 gradient-orange rounded-full shadow-lg shadow-primary/30 active:shadow-primary/50 transition-shadow"
         style={{ bottom: "calc(88px + var(--fab-lift, 0px))", padding: showLabel ? "12px 18px 12px 14px" : "14px" }}
       >

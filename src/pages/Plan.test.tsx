@@ -8,32 +8,19 @@ const api = vi.hoisted(() => ({
   supplements: [] as unknown[],
   intakes: [] as unknown[],
   completions: [] as unknown[],
-  nutrition: null as unknown,
-  register: vi.fn(async () => undefined),
-  simulate: vi.fn(async () => ({ has_plan: false })),
-  optionToday: {} as Record<string, number>,
-  done: new Set<string>(),
 }));
 
 vi.mock("@/lib/api", () => ({
-  getMyNutritionPlan: vi.fn(async () => api.nutrition),
-  getMealsDoneToday: vi.fn(async () => api.done),
-  toggleMealDone: vi.fn(),
-  registerMealOption: api.register,
-  getMealOptionsToday: vi.fn(async () => api.optionToday),
   getMySupplements: vi.fn(async () => api.supplements),
   getSupplementsTakenToday: vi.fn(async () => new Set<string>()),
   getSupplementIntakesWeek: vi.fn(async () => api.intakes),
   getWorkoutCompletionsSince: vi.fn(async () => api.completions),
   toggleSupplementTaken: vi.fn(),
   getMyWorkoutPlan: vi.fn(async () => api.workouts),
-  getMyNutritionSimulation: api.simulate,
 }));
 
-vi.mock("@/lib/api/foodLog", async () => ({
-  ...(await vi.importActual<typeof import("@/lib/api/foodLog")>("@/lib/api/foodLog")),
-  getMyFoodDiary: vi.fn(async () => ({ has_plan: true, plan_title: "Plano", notice: "n", from: "2026-12-01", to: "2026-12-10", target: { kcal: 2000, protein_g: null, carb_g: null, fat_g: null }, days: [] })),
-}));
+// A aba Alimentar (5.1) tem testes próprios em components/plan51; aqui ela só precisa existir.
+vi.mock("@/components/plan51/Plan51Tab", () => ({ default: () => <div data-testid="p51-tab" /> }));
 
 const { default: Plan } = await import("./Plan");
 const { NO_WORKOUT_PLAN_TITLE } = await import("@/components/NoPrescriptionYet");
@@ -64,8 +51,6 @@ beforeEach(() => {
   api.supplements = [];
   api.intakes = [];
   api.completions = [];
-  api.nutrition = null;
-  api.register.mockClear(); api.optionToday = {}; api.done = new Set<string>();
 });
 
 describe("Meu Plano / aba Treino (WP-APP-4 item 6)", () => {
@@ -161,76 +146,12 @@ describe("Meu Plano / Treino — 'feito' na semana (PDF do Ernâni, tela 20)", (
 const MEAL = { id: "m1", time: "09:00", name: "Café da manhã", items: ["Leite 200 mL"], calories: 325, done: false,
   options: [{ items: ["Pão integral 2 fatias", "Ovos 2"], calories: 330 }, { items: ["Tapioca 40 g"], calories: 310 }] };
 
-describe("Plano › Alimentar — Simular meu dia (Quadro #2055, Entrega 4)", () => {
-  it("com plano, o botão 'Simular meu dia' abre a simulação (uma chamada, escolha vazia); sem plano o botão não existe", async () => {
-    api.nutrition = null;
-    const { unmount } = renderPlan();
-    await screen.findAllByText(/ainda não/i);
-    expect(screen.queryByTestId("open-day-simulator")).not.toBeInTheDocument();
-    unmount();
-    api.nutrition = { title: "Plano", status: "active", meals: [MEAL] };
-    api.simulate.mockClear();
+describe("Meu Plano / topo (ajuste 1 da 5.1)", () => {
+  it("Plano é aba da barra de baixo: título e abas, sem seta de voltar", async () => {
     renderPlan();
-    const btn = await screen.findByTestId("open-day-simulator");
-    expect(btn).toHaveTextContent("Simular meu dia");
-    expect(api.simulate).not.toHaveBeenCalled();           // a conta só roda quando a folha abre
-    fireEvent.click(btn);
-    expect(await screen.findByText("Você ainda não tem plano alimentar para simular.")).toBeInTheDocument();
-    expect(api.simulate).toHaveBeenCalledWith({ options: {}, optional: [] });
-  });
-});
-
-describe("Plano › Alimentar — Registrar o que comi e Meu diário (Quadro #2575)", () => {
-  it("os dois botões aparecem com plano e sem plano; abrem o registro e o diário", async () => {
-    api.nutrition = null;
-    const { unmount } = renderPlan();
-    await screen.findAllByText(/ainda não/i);
-    expect(screen.getByTestId("open-food-log")).toHaveTextContent("Registrar o que comi");
-    expect(screen.getByTestId("open-food-diary")).toHaveTextContent("Meu diário");
-    unmount();
-    api.nutrition = { title: "Plano", status: "active", meals: [MEAL] };
-    renderPlan();
-    fireEvent.click(await screen.findByTestId("open-food-log"));
-    expect(await screen.findByTestId("food-text")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Comi o do plano" })).toBeInTheDocument();   // com plano: marcar a refeição do plano dentro do registro
-    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
-    fireEvent.click(screen.getByTestId("open-food-diary"));
-    expect(await screen.findByTestId("diary-summary")).toBeInTheDocument();
-    expect(screen.getByTestId("diary-empty")).toHaveTextContent("Nada registrado neste dia ainda.");
-  });
-});
-
-describe("Plano › Alimentar — opções de troca (tela 19 do PDF do Ernâni)", () => {
-  it("sem alternativas cadastradas não mostra 'Ver opções'", async () => {
-    api.nutrition = { title: "Plano", status: "active", meals: [{ ...MEAL, options: [] }] };
-    renderPlan();
-    expect(await screen.findByText("Café da manhã")).toBeInTheDocument();
-    expect(screen.queryByText("Ver opções")).not.toBeInTheDocument();
-  });
-  it("abre o painel com a opção atual destacada e as alternativas com kcal", async () => {
-    api.nutrition = { title: "Plano", status: "active", meals: [MEAL] };
-    renderPlan();
-    fireEvent.click(await screen.findByText("Ver opções"));
-    expect(await screen.findByText("Opção 1 · atual")).toBeInTheDocument();
-    expect(screen.getByText("Opção 2")).toBeInTheDocument();
-    expect(screen.getByText("330 kcal")).toBeInTheDocument();
-    expect(screen.getByText("Pão integral 2 fatias · Ovos 2")).toBeInTheDocument();
-  });
-  it("'Usar opção selecionada' registra a opção escolhida (2) e não a original", async () => {
-    api.nutrition = { title: "Plano", status: "active", meals: [MEAL] };
-    renderPlan();
-    fireEvent.click(await screen.findByText("Ver opções"));
-    fireEvent.click(await screen.findByText("Opção 3"));
-    fireEvent.click(screen.getByText("Usar opção selecionada"));
-    await vi.waitFor(() => expect(api.register).toHaveBeenCalledWith({ mealId: "m1", optionIndex: 3 }));
-  });
-  it("refeição feita com a opção 2 mostra os itens e a kcal dela, com o aviso", async () => {
-    api.nutrition = { title: "Plano", status: "active", meals: [MEAL] };
-    api.done = new Set(["m1"]); api.optionToday = { m1: 2 };
-    renderPlan();
-    expect(await screen.findByTestId("meal-used-option")).toHaveTextContent("Opção 2 usada hoje");
-    expect(screen.getByText("• Pão integral 2 fatias")).toBeInTheDocument();
-    expect(screen.getByText("330 kcal")).toBeInTheDocument();
-    expect(screen.queryByText("• Leite 200 mL")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Meu Plano" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /voltar/i })).not.toBeInTheDocument();
+    expect(screen.getByText("Alimentar")).toBeInTheDocument();
+    expect(await screen.findByTestId("p51-tab")).toBeInTheDocument();
   });
 });

@@ -18,7 +18,8 @@ export default function BottomNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-xl border-t border-border safe-bottom">
       <div className="max-w-[430px] mx-auto flex items-center justify-around h-16 px-2">
         {tabs.map((tab) => {
-          const active = location.pathname === tab.path;
+          // "/plan/refeicao/…", "/plan/diario" e "/plan/planejar" são telas do Plano: a aba segue ativa.
+          const active = location.pathname === tab.path || location.pathname.startsWith(`${tab.path}/`);
           return (
             <button
               key={tab.path}
