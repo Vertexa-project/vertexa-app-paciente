@@ -136,13 +136,13 @@ export default function Plan() {
     <div className="min-h-screen bg-background pb-20">
       <div className="max-w-[430px] mx-auto px-5 pt-14">
         {/* Plano é aba da barra de baixo: sem seta de voltar (ajuste 1 da 5.1). */}
-        <h1 className="mb-5 text-3xl font-display font-bold text-foreground">Meu Plano</h1>
+        <h1 className="t-pagina mb-5 text-foreground">Meu Plano</h1>
 
         <div className="flex gap-2 mb-5 overflow-x-auto">
           {tabs.map((t) => (
             <button key={t.key} onClick={() => handleTabChange(t.key)}
               className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                tab === t.key ? "gradient-orange text-primary-foreground shadow-orange" : "bg-card text-muted-foreground"
+                tab === t.key ? "bg-foreground text-background" : "bg-card text-muted-foreground"
               }`}>{t.label}</button>
           ))}
         </div>

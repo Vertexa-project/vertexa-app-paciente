@@ -73,7 +73,7 @@ function WaterTile() {
   return (
     <Tile id="water" icon="water_drop" title="Água" to="/habits" loading={q.isPending} error={q.isError} onRetry={() => q.refetch()}
       footer={<div className="px-3.5 pb-3.5"><button type="button" onClick={() => add.mutate(mlToLiters(250))} disabled={add.isPending} aria-label="Registrar 250 mL de água"
-        className="t-botao flex min-h-[44px] w-full items-center justify-center gap-1 rounded-xl bg-action text-on-action disabled:opacity-60"><MsIcon name="add" size={16} aria-hidden />250 mL</button>
+        className="t-botao flex min-h-[44px] w-full items-center justify-center gap-1 rounded-full bg-water-bg text-water disabled:opacity-60"><MsIcon name="add" size={16} aria-hidden />250 mL</button>
         {add.isError ? <p className="mt-1 text-[11px] text-destructive" role="alert">Não foi possível registrar.</p> : null}</div>}>
       <Main id="water">{fmt(liters)} L</Main>
       <Sub>{liters === 0 ? `Nada registrado hoje · meta ${fmt(WATER_GOAL_LITERS)} L` : `de ${fmt(WATER_GOAL_LITERS)} L`}</Sub>

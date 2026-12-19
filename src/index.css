@@ -18,7 +18,7 @@
 
     --radius: 0.875rem;
 
-    --gradient-orange: linear-gradient(135deg, var(--action), var(--brand));
+    --gradient-orange: linear-gradient(var(--action), var(--action)); /* Quadro #3445: botão de ação em laranja sólido */
     --gradient-card: linear-gradient(145deg, var(--surface), var(--surface));
     --gradient-dark: linear-gradient(180deg, var(--bg), var(--bg));
     --shadow-card: var(--shadow);
@@ -31,6 +31,11 @@
 }
 
 @layer base {
+  /* Quadro #3445: cabeçalho de tabela sem o negrito 700 do navegador. */
+  th { font-weight: 600; }
+  /* barras de rolagem e controles nativos seguem o tema */
+  [data-theme="dark"] { color-scheme: dark; }
+  [data-theme="light"] { color-scheme: light; }
   * {
     @apply border-border;
   }

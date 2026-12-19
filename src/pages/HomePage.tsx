@@ -103,6 +103,13 @@ function VRIRing({ score, level }: { score: number; level: string }) {
   );
 }
 
+/** Manchete do guia (Quadro #3445): a 2ª frase em laranja. */
+function Manchete({ text }: { text: string }) {
+  const m = text.match(/^(.+?[.!?])\s+(.+)$/);
+  if (!m) return <>{text}</>;
+  return <>{m[1]} <span className="text-action-text">{m[2]}</span></>;
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
   const [notifOpen, setNotifOpen] = useState(false);
@@ -267,7 +274,7 @@ export default function HomePage() {
             />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className="t-manchete text-[28px] text-foreground">{meLoading ? <Skeleton className="inline-block h-6 w-3/4 max-w-[260px] align-middle rounded" /> : (() => { const msg = pickWelcomeMessage({ name: me.name }); return msg.startsWith("Falta pouco") ? <span className="inline-flex items-start gap-1.5"><Zap size={22} filled className="text-primary shrink-0 mt-0.5" aria-hidden />{msg}</span> : msg; })()}</h1>
+            <h1 className="t-manchete text-[28px] text-foreground">{meLoading ? <Skeleton className="inline-block h-6 w-3/4 max-w-[260px] align-middle rounded" /> : (() => { const msg = pickWelcomeMessage({ name: me.name }); return msg.startsWith("Falta pouco") ? <span className="inline-flex items-start gap-1.5"><Zap size={22} filled className="text-primary shrink-0 mt-0.5" aria-hidden /><Manchete text={msg} /></span> : <Manchete text={msg} />; })()}</h1>
             {/* Frase de coaching DERIVADA do score (adherenceEngine.ts:169-177). Sem score não
                 há do que derivar: sem snapshot ela dizia "Você está arrasando! 🔥" para quem
                 nunca registrou nada. A saudação acima é real (me.name) e fica. */}

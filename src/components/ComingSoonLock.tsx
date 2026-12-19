@@ -46,7 +46,7 @@ export function ComingSoonBadge({ className = "" }: { className?: string }) {
       className={["inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5", className].join(" ")}
     >
       <Lock size={10} className="text-muted-foreground/70" aria-hidden />
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
         Em breve
       </span>
     </span>
