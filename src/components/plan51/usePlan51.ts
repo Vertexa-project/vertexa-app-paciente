@@ -33,8 +33,9 @@ export function useDay() {
   const p = plan.data ?? null;
   const total = p ? dayTotal(p, chosen) : null;
   const eaten = p ? consumed(p, logs, entries) : null;
+  // Sem os registros de hoje, o card mostraria 0 consumido como se fosse real: espera também por eles.
   return {
-    plan: p, isPending: plan.isPending, isError: plan.isError, refetch: plan.refetch, todayKey,
+    plan: p, isPending: plan.isPending || (hasPlan && (logsQ.isPending || entriesQ.isPending)), isError: plan.isError, refetch: plan.refetch, todayKey,
     logs, entries, chosen, setChosen,
     total, eaten, goals: p ? macroGoals(p, chosen) : null,
     rem: total && eaten ? remainingOf(total.kcal, eaten.kcal) : null,

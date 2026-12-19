@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 
 const VISIBLE_ROUTES = ["/home", "/plan", "/habits", "/progress", "/journey", "/workout-guide", "/records", "/challenges", "/achievements", "/vri", "/weekly-summary", "/streak"];
+const HIDDEN_PREFIXES = ["/plan/refeicao/"];
 const HIDDEN_ROUTES = ["/", "/onboarding", "/login", "/team-chat", "/sos", "/plan/planejar"];
 
 // Para quem o chat abre pré-preenchido, conforme a aba (PDF do Ernâni, tela 26: "Para: já vem preenchido").
@@ -27,7 +28,8 @@ export default function FloatingChatButton() {
   const navigate = useNavigate();
   const [showLabel, setShowLabel] = useState(false);
 
-  const isVisible = VISIBLE_ROUTES.some(r => location.pathname.startsWith(r)) && !HIDDEN_ROUTES.includes(location.pathname);
+  // Refeição aberta tem o botão "Comi esta" embaixo: o botão do chat ficaria por cima dele.
+  const isVisible = VISIBLE_ROUTES.some(r => location.pathname.startsWith(r)) && !HIDDEN_ROUTES.includes(location.pathname) && !HIDDEN_PREFIXES.some(r => location.pathname.startsWith(r));
 
   useEffect(() => {
     if (!isVisible) return;

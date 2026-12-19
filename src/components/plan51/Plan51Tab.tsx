@@ -1,3 +1,4 @@
+import { mealStatus } from "@/lib/plan51/mealStatus";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import DayCard from "./DayCard";
@@ -45,9 +46,15 @@ export default function Plan51Tab() {
   if (!day.plan || !day.total || !day.eaten || !day.goals || !day.rem) return <NoPlan />;
 
   const cur = currentMeal(day.plan.meals, new Date());
-  const toPhoto = () => navigate("/plano/foto", { state: { mealId: cur?.id } });
+  // Foto: a refeição da hora; se ela já foi registrada, a próxima pendente.
+  const plan = day.plan;
+  const ms = plan.meals;
+  const pending = (m: (typeof ms)[number]) => mealStatus(plan, m, day.logs, day.entries, day.chosen).state === "pending";
+  const ci = cur ? ms.findIndex((m) => m.id === cur.id) : 0;
+  const photoMeal = cur && !pending(cur) ? ([...ms.slice(ci + 1), ...ms.slice(0, ci)].find(pending) ?? cur) : cur;
+  const toPhoto = () => navigate("/plano/foto", { state: { mealId: photoMeal?.id } });
   return (
-    <div className="flex flex-col gap-3" data-testid="p51-day">
+    <div className="flex flex-col gap-3 pb-24" data-testid="p51-day">
       <DayCard total={day.total.kcal} eaten={day.eaten} rem={day.rem} goals={day.goals} />
       <div className="mt-1 grid grid-cols-2 gap-3">
         <button type="button" data-testid="p51-register" onClick={() => setRegisterOpen(true)} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#FF4D1F] text-lg font-bold text-white"><P51Icon name="camera" size={22} /> Registrar</button>
