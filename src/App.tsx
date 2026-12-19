@@ -17,6 +17,7 @@ import VriDetail from "./pages/VriDetail";
 import WeeklySummary from "./pages/WeeklySummary";
 import Streak from "./pages/Streak";
 import Plan from "./pages/Plan";
+import PhotoFlow from "./components/plan51/photo/PhotoFlow";
 import Habits from "./pages/Habits";
 import Records from "./pages/Records";
 import Achievements from "./pages/Achievements";
@@ -68,6 +69,7 @@ const App = () => (
               <Route path="/weekly-summary" element={<WeeklySummary />} />
               <Route path="/streak" element={<Streak />} />
               <Route path="/plan" element={<Plan />} />
+              <Route path="/plano/foto" element={<PhotoFlow />} />
               <Route path="/workout-guide" element={<WorkoutGuide />} />
               <Route path="/challenges" element={<Challenges />} />
               <Route path="/team-chat" element={<TeamChat />} />
