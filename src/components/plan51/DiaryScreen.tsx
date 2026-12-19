@@ -66,7 +66,7 @@ export default function DiaryScreen() {
             );
           })}
         </div>
-        <div className="mt-2 flex justify-between gap-2">{WEEK_LETTERS.map((l, i) => <span key={i} className={`flex-1 text-center text-sm ${sum.days[i].day === sel.day ? "font-bold text-primary" : "text-muted-foreground"}`}>{l}</span>)}</div>
+        <div className="mt-2 flex justify-between gap-2">{WEEK_LETTERS.map((l, i) => <span key={i} className={`flex-1 text-center text-sm ${sum.days[i].day === sel.day ? "font-bold text-[#FF4D1F]" : "text-muted-foreground"}`}>{l}</span>)}</div>
         <p className="mt-3 text-[12px] uppercase tracking-wide text-muted-foreground">--- Total do plano {n0(tot)} kcal</p>
       </section>
 

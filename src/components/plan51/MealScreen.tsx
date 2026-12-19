@@ -63,9 +63,9 @@ export default function MealScreen() {
               const on = o.index === opt.index;
               return (
                 <button key={o.index} type="button" role="radio" aria-checked={on} onClick={() => setPicked(o.index)}
-                  className={`flex min-h-[88px] min-w-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-[20px] border bg-card ${on ? "border-primary" : "border-border"}`}>
+                  className={`flex min-h-[88px] min-w-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-[20px] border bg-card ${on ? "border-[#FF4D1F]" : "border-border"}`}>
                   <P51Icon name={foodIconName(o.items[0]?.name ?? o.textItems[0] ?? "")} size={22} className="text-[#FBBF24]" />
-                  <span className={`text-[15px] font-bold ${on ? "text-primary" : "text-foreground"}`}>{o.code}</span>
+                  <span className={`text-[15px] font-bold ${on ? "text-[#FF4D1F]" : "text-foreground"}`}>{o.code}</span>
                   <span className="text-[13px] text-muted-foreground">{n0(optionKcal(o))}</span>
                 </button>
               );
@@ -115,14 +115,14 @@ export default function MealScreen() {
         {isRegisteredOne ? (
           <button type="button" disabled data-testid="p51-registered" className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-success/25 text-lg font-bold text-success"><P51Icon name="check" size={20} /> Registrado</button>
         ) : (
-          <button type="button" data-testid="p51-eat" disabled={register.isPending} onClick={() => void eat().catch(() => undefined)} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground disabled:opacity-60"><P51Icon name="check" size={20} /> Comi esta</button>
+          <button type="button" data-testid="p51-eat" disabled={register.isPending} onClick={() => void eat().catch(() => undefined)} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#FF4D1F] text-lg font-bold text-white disabled:opacity-60"><P51Icon name="check" size={20} /> Comi esta</button>
         )}
       </div>
       {register.isError ? <p role="alert" className="text-center text-sm text-red-400">Não consegui registrar agora. Tente de novo.</p> : null}
       {log ? (
         <p data-testid="p51-undo-line" className="text-center text-[15px] text-muted-foreground">
           {log.portion > 0 ? `Registrado${log.consumedAt ? ` às ${clockText(log.consumedAt)}` : ""}` : "Você pulou esta refeição"} ·{" "}
-          <button type="button" disabled={undo.isPending} onClick={() => undo.mutate(meal.id)} className="font-bold text-primary">Desfazer</button>
+          <button type="button" disabled={undo.isPending} onClick={() => undo.mutate(meal.id)} className="font-bold text-[#FF4D1F]">Desfazer</button>
         </p>
       ) : null}
 

@@ -14,7 +14,7 @@ export default function RegisterSheet({ open, onOpenChange, onPlan, onPhoto, onW
     <P51Sheet open={open} onOpenChange={onOpenChange} title="Registrar refeição" description="Escolha como registrar o que você comeu" testId="p51-register-sheet">
       <div className="flex items-center justify-between pb-4 pt-1">
         <h2 className="font-display text-2xl font-bold text-foreground">Registrar refeição</h2>
-        <button type="button" aria-label="Fechar" onClick={() => onOpenChange(false)} className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-foreground"><P51Icon name="close" size={20} /></button>
+        <button type="button" aria-label="Fechar" onClick={() => onOpenChange(false)} className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-foreground outline-none"><P51Icon name="close" size={20} /></button>
       </div>
       <div className="flex flex-col gap-3">
         {rows.map((r) => (

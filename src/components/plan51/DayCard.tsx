@@ -23,7 +23,7 @@ export default function DayCard({ total, eaten, rem, goals }: { total: number; e
             <span data-testid="p51-remaining" className="font-display text-[56px] font-light leading-none text-foreground">{n0(rem.remaining)}</span>
             <span className="text-base text-muted-foreground">kcal</span>
           </p>
-          {rem.over > 0 ? <p data-testid="p51-over" className="mt-1 text-sm font-bold text-primary">{n0(rem.over)} kcal acima</p> : null}
+          {rem.over > 0 ? <p data-testid="p51-over" className="mt-1 text-sm font-bold text-[#FF4D1F]">{n0(rem.over)} kcal acima</p> : null}
           <p data-testid="p51-progress" className="mt-2 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{n0(eaten.kcal)} de {n0(total)} · {rem.pct}%</p>
         </div>
         <Ring fraction={ringFraction(eaten.kcal, total)} size={110} stroke={13} color="#FF4D1F" label={`${rem.pct}% do dia`}>

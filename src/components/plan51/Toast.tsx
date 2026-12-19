@@ -12,7 +12,7 @@ export default function Toast({ message, actionLabel, onAction, onDone }: { mess
       <div className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-[15px] font-semibold text-neutral-900 shadow-2xl">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success text-white"><P51Icon name="check" size={16} /></span>
         <span className="min-w-0 flex-1">{message}</span>
-        {actionLabel && onAction ? <button type="button" onClick={onAction} className="shrink-0 py-1 text-sm font-bold text-primary">{actionLabel}</button> : null}
+        {actionLabel && onAction ? <button type="button" onClick={onAction} className="shrink-0 py-1 text-sm font-bold text-[#FF4D1F]">{actionLabel}</button> : null}
       </div>
     </div>
   );

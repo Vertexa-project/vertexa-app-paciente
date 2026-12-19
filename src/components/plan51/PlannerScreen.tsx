@@ -34,7 +34,7 @@ export default function PlannerScreen() {
       <section className="rounded-[28px] border border-border p-5" style={{ background: "linear-gradient(160deg, hsl(10 40% 13%), hsl(0 0% 9%) 60%)" }}>
         <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Total do dia</p>
         <p className="mt-1 flex items-baseline gap-1.5"><span data-testid="p51-sim-total" className="font-display text-6xl font-light leading-none text-foreground">{n0(sim.kcal)}</span><span className="text-muted-foreground">kcal</span></p>
-        <p data-testid="p51-sim-diff" className={`mt-2 text-[15px] ${sim.diff > 0 ? "font-semibold text-primary" : "text-muted-foreground"}`}>{diffText(sim.diff, sim.planKcal)}</p>
+        <p data-testid="p51-sim-diff" className={`mt-2 text-[15px] ${sim.diff > 0 ? "font-semibold text-[#FF4D1F]" : "text-muted-foreground"}`}>{diffText(sim.diff, sim.planKcal)}</p>
       </section>
       {day.plan.meals.map((m) => (
         <section key={m.id} className="rounded-[24px] border border-border bg-card p-4">
@@ -44,8 +44,8 @@ export default function PlannerScreen() {
               const on = picks[m.id] === o.index;
               return (
                 <button key={o.index} type="button" role="radio" aria-checked={on} onClick={() => setPicks({ ...picks, [m.id]: o.index })}
-                  className={`flex min-h-[64px] flex-col items-center justify-center rounded-2xl border bg-muted/40 ${on ? "border-primary" : "border-border"}`}>
-                  <span className={`text-[15px] font-bold ${on ? "text-primary" : "text-foreground"}`}>{o.code}</span>
+                  className={`flex min-h-[64px] flex-col items-center justify-center rounded-2xl border bg-muted/40 ${on ? "border-[#FF4D1F]" : "border-border"}`}>
+                  <span className={`text-[15px] font-bold ${on ? "text-[#FF4D1F]" : "text-foreground"}`}>{o.code}</span>
                   <span className="text-[13px] text-muted-foreground">{n0(optionKcal(o))}</span>
                 </button>
               );
@@ -53,8 +53,8 @@ export default function PlannerScreen() {
           </div>
         </section>
       ))}
-      <div className="fixed inset-x-0 z-40 mx-auto max-w-[430px] px-5" style={{ bottom: "calc(76px + env(safe-area-inset-bottom, 0px))" }}>
-        <button type="button" data-testid="p51-use-options" onClick={() => { day.setChosen(picks); navigate("/plan"); }} className="min-h-14 w-full rounded-full bg-primary text-lg font-bold text-primary-foreground shadow-lg shadow-black/40">Usar estas opções hoje</button>
+      <div className="fixed inset-x-0 z-40 mx-auto max-w-[430px] bg-gradient-to-t from-background via-background/95 to-transparent px-5 pt-6" style={{ bottom: "calc(76px + env(safe-area-inset-bottom, 0px))" }}>
+        <button type="button" data-testid="p51-use-options" onClick={() => { day.setChosen(picks); navigate("/plan"); }} className="min-h-14 w-full rounded-full bg-[#FF4D1F] text-lg font-bold text-white shadow-lg shadow-black/40">Usar estas opções hoje</button>
       </div>
     </div>
   );

@@ -18,14 +18,14 @@ export default function MealList({ plan, logs, entries, chosen, currentId, onOpe
         return (
           <li key={m.id}>
             <button type="button" data-testid={`p51-meal-${m.id}`} data-state={st.state} data-current={m.id === currentId ? "1" : "0"} onClick={() => onOpen(m)}
-              className={`flex min-h-[72px] w-full items-center gap-3 rounded-[26px] border bg-card px-4 py-3 text-left ${m.id === currentId ? "border-primary" : "border-border"}`}>
+              className={`flex min-h-[72px] w-full items-center gap-3 rounded-[26px] border bg-card px-4 py-3 text-left ${m.id === currentId ? "border-[#FF4D1F]" : "border-border"}`}>
               <span className="flex shrink-0 -space-x-2" aria-hidden>
                 {icons.map((n, i) => (
-                  <span key={i} className="flex h-9 w-9 items-center justify-center rounded-full border border-card bg-muted text-[#FBBF24]"><P51Icon name={foodIconName(n)} size={18} /></span>
+                  <span key={i} className="flex h-8 w-8 items-center justify-center rounded-full border border-card bg-muted text-[#FBBF24]"><P51Icon name={foodIconName(n)} size={18} /></span>
                 ))}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[17px] font-semibold text-foreground">{m.name}</span>
+                <span className="block text-[17px] font-semibold leading-tight text-foreground">{m.name}</span>
                 <span className="block truncate text-[13px] text-muted-foreground">{[m.time, st.code].filter(Boolean).join(" · ")}</span>
               </span>
               <span className="shrink-0 text-right">

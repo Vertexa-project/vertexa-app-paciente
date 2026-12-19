@@ -38,7 +38,7 @@ export default function Plan51Tab() {
     return (
       <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-red-500/30 bg-card p-5 text-center">
         <p className="text-sm text-red-400">Não foi possível carregar seu plano alimentar.</p>
-        <button type="button" onClick={() => void day.refetch()} className="min-h-11 text-sm font-semibold text-primary">Tentar novamente</button>
+        <button type="button" onClick={() => void day.refetch()} className="min-h-11 text-sm font-semibold text-[#FF4D1F]">Tentar novamente</button>
       </div>
     );
   }
@@ -50,12 +50,12 @@ export default function Plan51Tab() {
     <div className="flex flex-col gap-3" data-testid="p51-day">
       <DayCard total={day.total.kcal} eaten={day.eaten} rem={day.rem} goals={day.goals} />
       <div className="mt-1 grid grid-cols-2 gap-3">
-        <button type="button" data-testid="p51-register" onClick={() => setRegisterOpen(true)} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground"><P51Icon name="camera" size={22} /> Registrar</button>
+        <button type="button" data-testid="p51-register" onClick={() => setRegisterOpen(true)} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-[#FF4D1F] text-lg font-bold text-white"><P51Icon name="camera" size={22} /> Registrar</button>
         <button type="button" data-testid="p51-diary" onClick={() => navigate("/plan/diario")} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-muted text-lg font-bold text-foreground"><P51Icon name="restaurant" size={22} /> Meu diário</button>
       </div>
       <div className="mt-2 flex items-center justify-between">
         <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Refeições de hoje</h2>
-        <button type="button" data-testid="p51-planner" onClick={() => navigate("/plan/planejar")} className="flex min-h-11 items-center gap-1 rounded-full bg-primary/15 px-4 text-[15px] font-bold text-primary">Planejar meu dia <P51Icon name="chevron" size={18} /></button>
+        <button type="button" data-testid="p51-planner" onClick={() => navigate("/plan/planejar")} className="flex min-h-11 items-center gap-1 rounded-full bg-[#FF4D1F]/15 px-4 text-[15px] font-bold text-[#FF4D1F]">Planejar meu dia <P51Icon name="chevron" size={18} /></button>
       </div>
       <MealList plan={day.plan} logs={day.logs} entries={day.entries} chosen={day.chosen} currentId={cur?.id} onOpen={(m) => navigate(`/plan/refeicao/${m.id}`)} />
 
