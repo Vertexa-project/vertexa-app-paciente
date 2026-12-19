@@ -44,15 +44,18 @@ export function useDay() {
 /** Gravações do plano: Comi esta / Comi outra (com porção) e Desfazer (apaga a linha de hoje; o servidor guarda cópia). */
 export function useMealWrites() {
   const qc = useQueryClient();
+  // Espera os registros de hoje voltarem antes de seguir: o Plano já abre com o total novo junto do aviso.
   const refresh = () => {
-    void qc.invalidateQueries({ queryKey: [...PLAN51_KEY, "logs"] });
-    void qc.invalidateQueries({ queryKey: [...PLAN51_KEY, "entries"] });
     void qc.invalidateQueries({ queryKey: ["mealAdherenceToday"] });
     void qc.invalidateQueries({ queryKey: ["mealsDoneToday"] });
+    return Promise.all([
+      qc.invalidateQueries({ queryKey: [...PLAN51_KEY, "logs"] }),
+      qc.invalidateQueries({ queryKey: [...PLAN51_KEY, "entries"] }),
+    ]).then(() => undefined);
   };
   const register = useMutation({
     mutationFn: registerMealOption,
-    onSuccess: (_d, v) => { if ((v.portion ?? 1) > 0) tracker.track("meal_logged", { meal_id: v.mealId }); refresh(); },
+    onSuccess: (_d, v) => { if ((v.portion ?? 1) > 0) tracker.track("meal_logged", { meal_id: v.mealId }); return refresh(); },
   });
   const undo = useMutation({
     mutationFn: (mealId: string) => toggleMealDone({ mealId, on: false }),

@@ -39,7 +39,7 @@ export default function CommiOutraSheet({ open, onOpenChange, meal, excludeIndex
         items: r.items.map((i) => ({ name: i.name, quantity_text: i.grams != null ? `${Math.round(i.grams)} g` : "", kcal: i.kcal, protein_g: i.protein_g, carb_g: i.carb_g, fat_g: i.fat_g })),
         total: r.total,
       });
-      refresh();
+      await refresh();
       return r;
     },
     onSuccess: (r) => onSaved(`${meal.name} registrado · texto · ${n0(r.total.kcal)} kcal`),

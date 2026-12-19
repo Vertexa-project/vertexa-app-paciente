@@ -22,10 +22,11 @@ async function statusOf(error: unknown): Promise<{ status: number; code: string 
 }
 
 /** Lê a foto (já enviada ao bucket). Só reconhece: a conta por 100 g vem pronta e o app recalcula sozinho depois. */
-export async function estimatePhoto(input: { photoPath: string; mealId: string | null; mode: ScanMode }): Promise<EstimateResponse> {
-  const { data, error } = await supabase.functions.invoke("vertexa-food-estimate", {
-    body: { action: "estimate", photo_path: input.photoPath, meal_id: input.mealId, scan_mode: input.mode },
-  });
+export async function estimatePhoto(input: { photoPath?: string | null; photoBase64?: string | null; mealId: string | null; mode: ScanMode }): Promise<EstimateResponse> {
+  // A foto vai junto no pedido (já comprimida), enquanto o envio ao bucket corre em paralelo: o resultado não espera o envio.
+  const body: Record<string, unknown> = { action: "estimate", meal_id: input.mealId, scan_mode: input.mode };
+  if (input.photoBase64) body.photo_base64 = input.photoBase64; else body.photo_path = input.photoPath;
+  const { data, error } = await supabase.functions.invoke("vertexa-food-estimate", { body });
   if (error) {
     const { status, code } = await statusOf(error);
     if (status === 429 || code === "daily_limit") throw new PhotoApiError("Você chegou ao limite de fotos de hoje.", "limit");
@@ -62,4 +63,14 @@ export async function savePhotoEntry(v: SavePhotoInput): Promise<void> {
     kcal_min: band.min, kcal_max: band.max, source: "foto", confirmed_by_patient: true,
   });
   if (error) throw new PhotoApiError("Não consegui salvar. Tente de novo.");
+}
+
+/** Arquivo → base64 (sem o prefixo data:). */
+export function fileToBase64(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ""));
+    r.onerror = () => reject(r.error ?? new Error("leitura"));
+    r.readAsDataURL(file);
+  });
 }

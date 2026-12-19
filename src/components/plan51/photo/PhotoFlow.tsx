@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { PLAN51_KEY } from "@/components/plan51/usePlan51";
 import { useQuery } from "@tanstack/react-query";
 import { getMyNutritionPlan } from "@/lib/api/plan";
 import { slotLabel } from "@/lib/foodLog";
-import { estimatePhoto, PhotoApiError, removeFoodPhoto, savePhotoEntry, uploadFoodPhoto, type ScanMode } from "@/lib/plan51/photo/api";
+import { estimatePhoto, fileToBase64, PhotoApiError, removeFoodPhoto, savePhotoEntry, uploadFoodPhoto, type ScanMode } from "@/lib/plan51/photo/api";
 import { pickMealByTime, slotFromMeal, type PickableMeal } from "@/lib/plan51/photo/pickMeal";
 import { itemsFromEstimate, type EstimateResponse, type PhotoItem } from "@/lib/plan51/photo/recalc";
 import { recordTiming } from "@/lib/plan51/photo/timing";
@@ -22,6 +24,7 @@ export default function PhotoFlow() {
   const { data: plan } = useQuery({ queryKey: ["nutritionPlan", "photo"], queryFn: getMyNutritionPlan, staleTime: 60_000 });
   const meals: PickableMeal[] = useMemo(() => (plan?.meals ?? []).map((m) => ({ id: m.id, name: m.name, time: m.time })), [plan]);
   const location = useLocation();
+  const qc = useQueryClient();
   // Vindo da refeição aberta ("Comi outra" → Foto) ou do Registrar, a refeição já chega escolhida.
   const [chosenId, setChosenId] = useState<string | null>(() => (location.state as { mealId?: string } | null)?.mealId ?? null);
   const [now] = useState(() => new Date());
@@ -54,13 +57,14 @@ export default function PhotoFlow() {
     let uploadMs = 0, estimateMs = 0;
     try {
       const t1 = performance.now();
-      const p = await uploadFoodPhoto(file);
-      if (id !== run.current) { void removeFoodPhoto(p); return; }
-      path.current = p; setPhotoPath(p); uploadMs = Math.round(performance.now() - t1);
-      const t2 = performance.now();
-      const res = await estimatePhoto({ photoPath: p, mealId: meal?.id ?? null, mode });
+      // Envio ao bucket e leitura da foto ao mesmo tempo (a leitura recebe a foto junto no pedido).
+      const upP = uploadFoodPhoto(file).then((p) => { uploadMs = Math.round(performance.now() - t1); return p; });
+      upP.then((p) => { if (id !== run.current) void removeFoodPhoto(p); else { path.current = p; setPhotoPath(p); } }, () => undefined);
+      const b64 = await fileToBase64(file);
+      const res = await estimatePhoto({ photoBase64: b64, mealId: meal?.id ?? null, mode });
+      estimateMs = Math.round(performance.now() - t1);
+      await upP; // o registro guarda o caminho da foto
       if (id !== run.current) return;
-      estimateMs = Math.round(performance.now() - t2);
       const items = itemsFromEstimate(res);
       if (items.length === 0) throw new PhotoApiError("sem itens");
       setEst({ items, res }); setPhase("result");
@@ -78,6 +82,7 @@ export default function PhotoFlow() {
     setSaving(true); setSaveError(null);
     try {
       await savePhotoEntry({ mealSlot: slot, mealId: meal?.id ?? null, photoPath, items });
+      await qc.invalidateQueries({ queryKey: [...PLAN51_KEY, "entries"] }); // o Plano abre já com o total novo
       path.current = null; // a foto agora pertence ao registro
       back({ toast: `${mealLabel} registrado`, link: "diario" });
     } catch (e) { setSaveError(e instanceof Error ? e.message : "Não consegui salvar. Tente de novo."); setSaving(false); }

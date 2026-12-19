@@ -80,7 +80,13 @@ export default function DiaryScreen() {
         ))}
       </div>
 
-      <h2 className="mt-2 text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{isToday ? `Hoje · ${cap(wd)}, ${d}` : `${cap(wd)}, ${d}`}</h2>
+      <div className="mt-2 flex items-baseline justify-between gap-3">
+        <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{isToday ? `Hoje · ${cap(wd)}, ${d}` : `${cap(wd)}, ${d}`}</h2>
+        <p data-testid="p51-diary-daytotal" className="text-right text-[12px] text-muted-foreground">
+          <span className="font-semibold text-foreground">{n0(sel.eaten.kcal)} kcal</span> consumidas
+          {" · "}{sel.eaten.kcal > tot ? <span className="font-semibold text-[#FF4D1F]">{n0(sel.eaten.kcal - tot)} acima</span> : <>{n0(tot - sel.eaten.kcal)} restantes</>}
+        </p>
+      </div>
       {sel.items.length === 0 ? <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">Nada registrado neste dia.</p> : (
         <ul className="flex flex-col gap-3" data-testid="p51-diary-list">
           {sel.items.map((it, k) => (
