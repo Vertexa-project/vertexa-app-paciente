@@ -18,6 +18,7 @@ import WeeklySummary from "./pages/WeeklySummary";
 import Streak from "./pages/Streak";
 import Plan from "./pages/Plan";
 import { PlanMealPage, PlanDiaryPage, PlanPlannerPage } from "./pages/plan51Pages";
+import PhotoFlow from "./components/plan51/photo/PhotoFlow";
 import Habits from "./pages/Habits";
 import Records from "./pages/Records";
 import Achievements from "./pages/Achievements";
@@ -72,6 +73,7 @@ const App = () => (
               <Route path="/plan/refeicao/:mealId" element={<PlanMealPage />} />
               <Route path="/plan/diario" element={<PlanDiaryPage />} />
               <Route path="/plan/planejar" element={<PlanPlannerPage />} />
+              <Route path="/plano/foto" element={<PhotoFlow />} />
               <Route path="/workout-guide" element={<WorkoutGuide />} />
               <Route path="/challenges" element={<Challenges />} />
               <Route path="/team-chat" element={<TeamChat />} />

@@ -1,0 +1,12 @@
+import type { SVGProps } from "react";
+const base = (p: SVGProps<SVGSVGElement>) => ({ width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true, ...p });
+export const IconX = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M6 6l12 12M18 6L6 18" /></svg>;
+export const IconBack = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M15 6l-6 6 6 6" /></svg>;
+export const IconMinus = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M6 12h12" /></svg>;
+export const IconPlus = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M12 6v12M6 12h12" /></svg>;
+export const IconTag = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M3 12V4h8l9 9-8 8z" /><circle cx="7.5" cy="8.5" r="1" fill="currentColor" /></svg>;
+export const IconGrid = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16" /></svg>;
+export const IconImage = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="M21 16l-5-5-9 9" /></svg>;
+export const IconFlip = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M20 12a8 8 0 00-14-5.3L4 9M4 4v5h5M4 12a8 8 0 0014 5.3L20 15M20 20v-5h-5" /></svg>;
+export const IconLeaf = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)} fill="currentColor" stroke="none"><path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15l-1-1zm1.5-1.5C10 14 13 11 16 9c-5 1-8 4-9.500 8.500z" /></svg>;
+export const IconSearch = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>;
