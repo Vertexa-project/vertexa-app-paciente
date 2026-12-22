@@ -20,6 +20,7 @@ import { tracker } from "@/lib/eventTracker";
 import { useAchievements } from "@/hooks/useAchievements";
 import WeeklyKcalCard from "@/components/WeeklyKcalCard";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
+import FramedPhoto from "@/components/FramedPhoto";
 import { photoCaption, weightNear } from "@/lib/photoWeight";
 import BottomNav from "@/components/BottomNav";
 import DynamicBodyMap from "@/components/DynamicBodyMap";
@@ -447,7 +448,7 @@ export default function Progress() {
                 {photos.map((p) => (
                   <div key={p.id} className="aspect-[3/4] rounded-xl bg-muted overflow-hidden relative">
                     {p.display_url ? (
-                      <img src={p.display_url} alt={`Foto ${photoLabel(p.taken_at)}`} className="absolute inset-0 w-full h-full object-contain" loading="lazy" />
+                      <FramedPhoto key={p.display_url} src={p.display_url} alt={`Foto ${photoLabel(p.taken_at)}`} photo={p} lazy />
                     ) : null}
                     <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-background/70 backdrop-blur-sm text-[9px] text-foreground">{photoLabel(p.taken_at)}</span>
                     {poseKey(p) !== "none" && (
@@ -579,8 +580,8 @@ export default function Progress() {
                 </div>
 
                 <BeforeAfterSlider
-                  before={{ url: firstPhoto.display_url, alt: "Foto ANTES", caption: photoCaption(dayLabel(firstPhoto.taken_at), weightNear(firstPhoto.taken_at ?? "", weightRows)) }}
-                  after={{ url: lastPhoto.display_url, alt: "Foto ATUAL", caption: photoCaption(dayLabel(lastPhoto.taken_at), weightNear(lastPhoto.taken_at ?? "", weightRows)) }}
+                  before={{ url: firstPhoto.display_url, frame: firstPhoto, alt: "Foto ANTES", caption: photoCaption(dayLabel(firstPhoto.taken_at), weightNear(firstPhoto.taken_at ?? "", weightRows)) }}
+                  after={{ url: lastPhoto.display_url, frame: lastPhoto, alt: "Foto ATUAL", caption: photoCaption(dayLabel(lastPhoto.taken_at), weightNear(lastPhoto.taken_at ?? "", weightRows)) }}
                 />
 
                 {/* Único número: Δpeso REAL de weight_logs (sem métricas fabricadas) */}

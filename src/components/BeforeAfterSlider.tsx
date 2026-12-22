@@ -1,6 +1,8 @@
 import { useState } from "react";
+import FramedPhoto from "./FramedPhoto";
+import type { CropRow } from "@/lib/photoFrame";
 
-export interface SliderPhoto { url: string | null; caption: string; alt: string }
+export interface SliderPhoto { url: string | null; caption: string; alt: string; frame?: CropRow | null }
 
 /** Antes e depois com divisor arrastável (PDF do Ernâni, tela 16). O controle é um <input range> (teclado e leitor de tela ok). */
 export default function BeforeAfterSlider({ before, after }: { before: SliderPhoto; after: SliderPhoto }) {
@@ -8,10 +10,11 @@ export default function BeforeAfterSlider({ before, after }: { before: SliderPho
   return (
     <div className="mb-4" data-testid="ba-slider">
       <div className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-muted select-none touch-none">
-        {after.url && <img src={after.url} alt={after.alt} className="absolute inset-0 w-full h-full object-contain" draggable={false} />}
+        {after.url && <FramedPhoto key={after.url} src={after.url} alt={after.alt} photo={after.frame} />}
         {before.url && (
-          <img src={before.url} alt={before.alt} data-testid="ba-before" className="absolute inset-0 w-full h-full object-contain bg-muted" draggable={false}
-            style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }} />
+          <div data-testid="ba-before" className="absolute inset-0 overflow-hidden bg-muted" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+            <FramedPhoto key={before.url} src={before.url} alt={before.alt} photo={before.frame} />
+          </div>
         )}
         <div className="absolute top-0 bottom-0 w-0.5 bg-primary pointer-events-none" style={{ left: `${pos}%` }} data-testid="ba-divider">
           <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 left-1/2 w-8 h-8 rounded-full gradient-orange flex items-center justify-center text-primary-foreground text-xs">⇆</div>

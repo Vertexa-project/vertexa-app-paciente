@@ -359,7 +359,7 @@ export default function Records() {
                 className="w-full border-2 border-dashed border-border rounded-xl h-48 flex flex-col items-center justify-center gap-2 overflow-hidden"
               >
                 {photoPreview ? (
-                  <img src={photoPreview} alt="Pré-visualização" className="w-full h-full object-cover" />
+                  <img src={photoPreview} alt="Pré-visualização" className="w-full h-full object-contain" />
                 ) : (
                   <>
                     <Camera size={32} className="text-muted-foreground" />

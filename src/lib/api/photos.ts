@@ -30,6 +30,10 @@ export interface ProgressPhotoRow {
   taken_at: string | null;
   /** WP-PHOTOS-A: 'front' | 'side' | 'back' | null (sem posição — fotos antigas). */
   pose?: "front" | "side" | "back" | null;
+  /** Quadro #3428: enquadramento escolhido no painel (nulos = foto inteira). */
+  crop_x?: number | null;
+  crop_y?: number | null;
+  crop_zoom?: number | null;
 }
 
 /** Foto já resolvida p/ exibição: `display_url` = signed URL, fallback legado ou null. */
