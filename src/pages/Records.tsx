@@ -1,3 +1,4 @@
+import { kgText } from "@/lib/engine";
 import { workoutSummaryLine } from "@/lib/workoutStats";
 import { checkWeight, confirmMessage } from "@/lib/weightGuard";
 import { useState, useEffect, useRef } from "react";
@@ -328,7 +329,7 @@ export default function Records() {
                   recentWeights.data!.map((h) => (
                     <div key={h.id} className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
                       <span className="text-xs text-muted-foreground">{formatDayMonth(h.measured_at)}</span>
-                      <span className="text-sm font-medium text-foreground">{Number(h.weight_kg).toFixed(1)}kg</span>
+                      <span className="text-sm font-medium text-foreground">{kgText(Number(h.weight_kg))}</span>
                     </div>
                   ))
                 )}
@@ -336,7 +337,7 @@ export default function Records() {
                   <div key={h.id} data-testid="weight-in-review" className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
                     <span className="text-xs text-muted-foreground">{formatDayMonth(h.measured_at)}</span>
                     <span className="text-sm text-muted-foreground">
-                      {Number(h.weight_kg).toFixed(1)}kg · <span className={h.review_status === "pending" ? "text-diet" : "text-danger"}>{h.review_status === "pending" ? "em análise da equipe" : "não aceito pela equipe"}</span>
+                      {kgText(Number(h.weight_kg))} · <span className={h.review_status === "pending" ? "text-diet" : "text-danger"}>{h.review_status === "pending" ? "em análise da equipe" : "não aceito pela equipe"}</span>
                     </span>
                   </div>
                 ))}

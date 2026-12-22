@@ -29,6 +29,7 @@ import { clearSession, countDone, isFresh, loadSession, migrateSession, restorab
 import {
   addExtraSet, adjustRest, alignSetLogs, buildRecordPayload, effectiveRest, entryError, fillRemainingWithPrescribed, newClientId, prescribedEntries,
   REST_STEP_SECONDS, sendWithRetry, setCountOf, trimNote, type ExerciseNotes, type RestAdjust, type SetEntry, type SetLogs, type WorkoutRecordPayload,
+  formatWeight,
 } from "@/lib/workoutRecord";
 import { clearPending, loadPending, savePending } from "@/lib/pendingWorkoutRecord";
 import { buildWorkoutShareData, saveWorkoutShare } from "@/lib/workoutShare";
@@ -1608,7 +1609,7 @@ export default function WorkoutGuide() {
                 <div className="text-center mb-3">
                   <p className="text-base font-bold text-foreground">Vamos lá!</p>
                   <p className="text-xs text-muted-foreground">
-                    Série {setIndex + 1} de {currentCount}{currentSetData ? ` • prescrito ${currentSetData.reps} reps • ${currentSetData.weight}kg` : " • série extra"}
+                    Série {setIndex + 1} de {currentCount}{currentSetData ? ` • prescrito ${currentSetData.reps} reps • ${formatWeight(Number(currentSetData.weight))}kg` : " • série extra"}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">

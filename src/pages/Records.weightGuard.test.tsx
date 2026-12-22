@@ -99,7 +99,7 @@ describe("Registrar peso — conferência antes de salvar (PDF do Ernâni, tela 
     renderRecords();
     const rows = await screen.findAllByTestId("weight-in-review");
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent("58.0kg · em análise da equipe");
-    expect(rows[1]).toHaveTextContent("40.0kg · não aceito pela equipe");
+    expect(rows[0]).toHaveTextContent("58kg · em análise da equipe");
+    expect(rows[1]).toHaveTextContent("40kg · não aceito pela equipe");
   });
 });
