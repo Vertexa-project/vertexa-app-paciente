@@ -12,14 +12,12 @@ import { muralErrorMessage } from "@/lib/mural";
 import { shareOrDownload } from "@/lib/weeklyCard";
 import { dateLabel, drawWorkoutShare, loadWorkoutShare, muralTextForWorkout, workoutShareFilename, workoutStats, type WorkoutShareData } from "@/lib/workoutShare";
 
-type TemplateType = 'workout' | 'evolution' | 'challenge' | 'achievement';
+type TemplateType = 'workout'; // evolução e conquista voltam quando saírem com os números reais do paciente
 type FormatType = 'story' | 'feed' | 'whatsapp';
 
 
 const templates: { type: TemplateType; label: string; icon: React.ReactNode; desc: string }[] = [
   { type: 'workout', label: 'Treino concluído', icon: <Dumbbell size={20} />, desc: 'Compartilhe que finalizou o treino do dia' },
-  { type: 'evolution', label: 'Evolução', icon: <TrendingUp size={20} />, desc: 'Mostre seu comparativo ou marco de evolução' },
-  { type: 'achievement', label: 'Conquista', icon: <Award size={20} />, desc: 'Celebre uma meta batida ou marco de constância' },
 ];
 
 function downloadBlob(blob: Blob, name: string) {
@@ -33,7 +31,7 @@ export default function ShareStory() {
   const { data: brand } = useClinicBrand();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const initialType = (searchParams.get('type') as TemplateType) || null;
+  const initialType: TemplateType | null = searchParams.get('type') === 'workout' ? 'workout' : null;
 
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType | null>(initialType);
   const [selectedFormat, setSelectedFormat] = useState<FormatType>('story');
@@ -52,8 +50,7 @@ export default function ShareStory() {
   useEffect(() => { setMsg(null); }, [selectedFormat]);
 
   const communityOn = hub.data?.enabled === true;
-  const isWorkout = selectedTemplate === 'workout';
-  const noWorkout = isWorkout && !workoutData;
+  const noWorkout = !workoutData;
 
   const onShare = async (download: boolean) => {
     if (!workoutData) return;
@@ -123,138 +120,6 @@ export default function ShareStory() {
         </div>
       </div>
     );
-  };
-
-  const renderEvolutionCard = () => (
-    <div className="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-gradient-to-br from-background via-card to-background border border-border">
-      <div className="absolute top-0 inset-x-0 h-1/3 bg-gradient-to-b from-primary/15 via-primary/5 to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,hsl(var(--primary)/0.1),transparent_60%)]" />
-
-      <div className="relative h-full flex flex-col justify-between p-6">
-        <div>
-          <p className="text-[10px] font-medium text-primary/80 uppercase tracking-widest mb-1">Acompanhamento profissional</p>
-          <ClinicBadge showSignature={false} className="mt-1" />
-        </div>
-
-        <div className="flex-1 flex flex-col items-center justify-center gap-5 py-6">
-          <p className="text-xs font-semibold text-primary uppercase tracking-wider">Evolução mensal</p>
-
-          {/* Before/After placeholders */}
-          <div className="flex items-center gap-3 w-full">
-            <div className="flex-1 aspect-[3/4] rounded-xl bg-secondary border border-border flex flex-col items-center justify-center gap-2">
-              <Camera size={24} className="text-muted-foreground/40" />
-              <p className="text-[10px] text-muted-foreground/50">Antes</p>
-              <p className="text-[9px] text-muted-foreground/30">Abr 2026</p>
-            </div>
-            <div className="flex flex-col items-center gap-1">
-              <ChevronRight size={16} className="text-primary/40" />
-            </div>
-            <div className="flex-1 aspect-[3/4] rounded-xl bg-secondary border border-primary/20 flex flex-col items-center justify-center gap-2">
-              <Camera size={24} className="text-primary/40" />
-              <p className="text-[10px] text-primary/60">Depois</p>
-              <p className="text-[9px] text-muted-foreground/30">Mai 2026</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 w-full mt-2">
-            <div className="text-center p-2.5 rounded-lg bg-secondary/60 border border-border">
-              <p className="text-sm font-bold text-foreground">-2.4</p>
-              <p className="text-[9px] text-muted-foreground">kg perdidos</p>
-            </div>
-            <div className="text-center p-2.5 rounded-lg bg-secondary/60 border border-border">
-              <p className="text-sm font-bold text-foreground">+1.8</p>
-              <p className="text-[9px] text-muted-foreground">kg massa</p>
-            </div>
-            <div className="text-center p-2.5 rounded-lg bg-secondary/60 border border-border">
-              <p className="text-sm font-bold text-foreground">92%</p>
-              <p className="text-[9px] text-muted-foreground">adesão</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-end justify-between">
-          
-          <div className="text-right">
-            <p className="text-[9px] text-muted-foreground/60 tracking-wide">via</p>
-            <p className="text-[10px] font-semibold text-muted-foreground/50 tracking-wider">VERTEXA</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderAchievementCard = () => (
-    <div className="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-gradient-to-br from-background via-card to-background border border-border">
-      <div className="absolute top-0 inset-x-0 h-1/3 bg-gradient-to-b from-primary/18 via-primary/5 to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,hsl(var(--primary)/0.18),transparent_55%)]" />
-
-      <div className="relative h-full flex flex-col justify-between p-6">
-        <div>
-          <p className="text-[10px] font-medium text-primary/80 uppercase tracking-widest mb-1">Acompanhamento profissional</p>
-          <ClinicBadge showSignature={false} className="mt-1" />
-        </div>
-
-        <div className="flex-1 flex flex-col items-center justify-center gap-4 py-8">
-          <div className="relative">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-primary/20 to-primary/5 border-2 border-primary/25 flex items-center justify-center">
-              <Award size={44} className="text-primary" />
-            </div>
-            <div className="absolute -top-1 -right-1 w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-              <Zap size={16} className="text-primary-foreground" />
-            </div>
-          </div>
-
-          <div className="text-center">
-            <p className="text-xl font-bold text-foreground mb-1">30 dias de constância</p>
-            <p className="text-sm text-muted-foreground">Meta batida com sucesso</p>
-          </div>
-
-          <div className="flex items-center gap-4 mt-2">
-            <div className="text-center px-4 py-2.5 rounded-xl bg-secondary/60 border border-border">
-              <p className="text-sm font-bold text-primary">100%</p>
-              <p className="text-[9px] text-muted-foreground">semanas completas</p>
-            </div>
-            <div className="text-center px-4 py-2.5 rounded-xl bg-secondary/60 border border-border">
-              <p className="text-sm font-bold text-foreground">28</p>
-              <p className="text-[9px] text-muted-foreground">treinos feitos</p>
-            </div>
-          </div>
-
-          <div className="px-4 py-2 rounded-full bg-primary/10 border border-primary/15 mt-1">
-            <p className="text-[11px] font-medium text-primary flex items-center gap-1.5">
-              <Target size={12} /> Adesão real ao acompanhamento
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-end justify-between">
-          <p className="text-[10px] text-muted-foreground">Maio 2026</p>
-          <div className="text-right">
-            <p className="text-[9px] text-muted-foreground/60 tracking-wide">via</p>
-            <p className="text-[10px] font-semibold text-muted-foreground/50 tracking-wider">VERTEXA</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderCard = () => {
-    switch (selectedTemplate) {
-      case 'workout': return renderWorkoutCard();
-      case 'evolution': return renderEvolutionCard();
-      case 'achievement': return renderAchievementCard();
-      default: return null;
-    }
-  };
-
-  const getShareLabel = () => {
-    switch (selectedTemplate) {
-      case 'workout': return 'Compartilhar treino';
-      case 'evolution': return 'Compartilhar evolução';
-      case 'challenge': return 'Compartilhar resultado';
-      case 'achievement': return 'Compartilhar conquista';
-      default: return 'Compartilhar';
-    }
   };
 
   // ── Template selection screen ──
@@ -355,7 +220,7 @@ export default function ShareStory() {
                 exit={{ scale: 0.95, opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                {renderCard()}
+                {renderWorkoutCard()}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -373,7 +238,7 @@ export default function ShareStory() {
 
           {noWorkout ? (
             <p role="status" data-testid="no-workout" className="text-sm text-muted-foreground text-center">Conclua um treino para gerar a imagem e compartilhar.</p>
-          ) : isWorkout ? (
+          ) : (
             <div className="space-y-3 pt-2">
               <button type="button" disabled={busy !== null} onClick={() => void onShare(false)} data-testid="share-btn"
                 className="w-full min-h-[48px] py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-60">
@@ -401,13 +266,6 @@ export default function ShareStory() {
               )}
               {!hub.isLoading && !communityOn && <p className="text-xs text-muted-foreground text-center" data-testid="no-community">Sua clínica ainda não ativou a comunidade. Quando ela ativar, você poderá postar seu treino no mural.</p>}
               {msg && <p role={msg.kind === "error" ? "alert" : "status"} data-testid="share-msg" className={`text-xs text-center ${msg.kind === "error" ? "text-danger" : "text-done"}`}>{msg.text}</p>}
-            </div>
-          ) : (
-            <div className="space-y-3 pt-2">
-              <button disabled aria-disabled aria-label={`${getShareLabel()} — em breve`}
-                className="w-full min-h-[44px] py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 opacity-50 cursor-not-allowed">
-                <Share2 size={18} /> {getShareLabel()} <ComingSoonBadge />
-              </button>
             </div>
           )}
         </div>

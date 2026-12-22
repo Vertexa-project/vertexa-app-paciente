@@ -93,4 +93,10 @@ describe("Compartilhar treino concluído", () => {
     expect(await screen.findByTestId("no-workout")).toBeInTheDocument();
     expect(screen.queryByTestId("share-btn")).toBeNull();
   });
+  it("endereço antigo da evolução cai na escolha, sem peça com número inventado", () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={["/share?type=evolution"]}><ShareStory /></MemoryRouter></QueryClientProvider>);
+    expect(screen.getByText("Treino concluído")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/92%|kg perdidos|Evolução mensal|em breve/i);
+  });
 });

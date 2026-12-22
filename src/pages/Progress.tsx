@@ -600,12 +600,6 @@ export default function Progress() {
                   </div>
                 )}
 
-                <button
-                  onClick={() => navigate('/share?type=evolution')}
-                  className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2"
-                >
-                  Compartilhar evolução
-                </button>
               </div>
             </motion.div>
           </>
