@@ -13,6 +13,9 @@ const api = vi.hoisted(() => ({
   plan: [{ id: "w" }] as unknown[],
 }));
 
+vi.mock("@/lib/api/engine", () => ({
+  getMyAdherence: vi.fn(async () => [{ area: "treino", previsto: 5, feito: 4, percentual: 80 }]),
+}));
 vi.mock("@/lib/api", () => ({
   getLatestAdherenceState: vi.fn(async () => { if (api.throws) throw new Error("x"); return api.state; }),
   getAdherenceHistory: vi.fn(async () => api.history),
@@ -57,7 +60,7 @@ describe("Tela do VRI (PDF do Ernâni, tela 14)", () => {
     renderVri();
     const box = await screen.findByTestId("vri-components");
     await within(box).findByText("3 de 4 refeições de hoje");
-    for (const t of ["Treino", "Alimentação", "Suplementação", "Registros de peso e foto", "4 de 5 treinos na semana", "peso em dia · foto em dia"]) {
+    for (const t of ["Treino", "Alimentação", "Suplementação", "Registros de peso e foto", "4 de 5 treinos previstos nos últimos 7 dias", "peso em dia · foto em dia"]) {
       expect(within(box).getByText(t)).toBeInTheDocument();
     }
     expect(box).toHaveTextContent(/não um recálculo|Mostra o que você fez/);

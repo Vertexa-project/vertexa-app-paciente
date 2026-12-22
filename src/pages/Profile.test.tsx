@@ -240,7 +240,7 @@ describe("Perfil / VRI e sequência (WP-APP-4 item 2)", () => {
     api.snapshot = SNAPSHOT;
     renderProfile();
 
-    expect(await screen.findByText("74%")).toBeInTheDocument();
+    expect(await screen.findByText("74")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
   });
 

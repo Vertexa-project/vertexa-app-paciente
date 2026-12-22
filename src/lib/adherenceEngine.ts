@@ -35,13 +35,15 @@ export type PatientStatus = 'novo' | 'em_acompanhamento' | 'atencao' | 'em_risco
 export type JourneyPhase = 'inicio' | 'constancia_inicial' | 'acompanhamento_ativo' | 'revisao_progresso' | 'manutencao';
 
 export interface AdherenceState {
+  /** Quando o VRI foi calculado (snapshot). */
+  calculatedAt?: string | null;
   score: number; // 0-100
   level: AdherenceLevel;
   status: PatientStatus;
   journeyPhase: JourneyPhase;
   daysSinceLastInteraction: number;
   streak: number;
-  weeklyCompletionRate: number;
+  weeklyCompletionRate: number | null; // null = sem plano ou sem registro
   riskFactors: string[];
   positiveFactors: string[];
   contextualMessage: string;
@@ -61,7 +63,7 @@ export function getContextualMessage(state: Omit<AdherenceState, 'contextualMess
   if (state.level === 'baixa') return 'Você está há alguns dias sem registrar hábitos. Vamos voltar?';
   if (state.daysSinceLastInteraction >= 3) return 'Sentimos sua falta! Hoje é um bom dia para retomar.';
   if (state.score >= 90) return 'Você está arrasando! Continue assim.';
-  if (state.score >= 80) return 'Excelente adesão! Sua constância está fazendo a diferença.';
+  if (state.score >= 80) return 'VRI alto! Sua constância está fazendo a diferença.';
   if (state.score >= 65) return 'Você está indo bem nesta semana. Falta pouco para fechar sua meta!';
   return 'Vamos manter sua constância hoje. Cada passo conta!';
 }
@@ -73,7 +75,7 @@ export interface PersistedAdherenceSnapshot {
   level: AdherenceLevel;
   status: PatientStatus;
   streak: number;
-  weeklyCompletionRate: number;
+  weeklyCompletionRate: number | null; // null = sem plano ou sem registro
   riskFactors: string[];
   positiveFactors: string[];
 }
@@ -136,7 +138,7 @@ export function getAutoActions(state: AdherenceState): AutoAction[] {
       id: 'positive',
       type: 'reinforcement',
       title: 'Você está incrível!',
-      message: 'Sua adesão está excelente. Continue assim e sua evolução será ainda mais visível.',
+      message: 'Seu VRI está alto. Continue registrando seus hábitos.',
       icon: 'local_fire_department',
       priority: 'low',
       triggerCondition: 'high_adherence',
@@ -148,7 +150,7 @@ export function getAutoActions(state: AdherenceState): AutoAction[] {
       id: 'incentive',
       type: 'incentive',
       title: 'Falta pouco!',
-      message: 'Complete mais 2 hábitos hoje para subir seu índice de adesão.',
+      message: 'Complete mais 2 hábitos hoje para subir seu VRI.',
       icon: 'bolt',
       priority: 'medium',
       triggerCondition: 'moderate_adherence',

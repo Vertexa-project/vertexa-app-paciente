@@ -46,7 +46,7 @@ export async function getLatestAdherenceState(): Promise<AdherenceState | null> 
       level: latest.level,
       status: latest.status,
       streak: latest.streak ?? 0,
-      weeklyCompletionRate: latest.weekly_completion_rate ?? 0,
+      weeklyCompletionRate: latest.weekly_completion_rate,
       riskFactors: latest.risk_factors ?? [],
       positiveFactors: latest.positive_factors ?? [],
     },
@@ -55,7 +55,7 @@ export async function getLatestAdherenceState(): Promise<AdherenceState | null> 
   // Sequência AO VIVO (servidor: falha perdoada + metade do previsto): o snapshot só atualiza no próximo registro e
   // deixaria Home/Jornada/Resumo diferentes da tela da Sequência. Se a leitura falhar, vale o snapshot.
   const live = await getStreakSummary().catch(() => null);
-  return { ...state, ...(phase ? { journeyPhase: phase } : {}), ...(live ? { streak: live.streak } : {}) };
+  return { ...state, calculatedAt: latest.calculated_at, ...(phase ? { journeyPhase: phase } : {}), ...(live ? { streak: live.streak } : {}) };
 }
 
 /** Histórico do VRI (snapshots, só leitura), do mais novo ao mais antigo. O servidor só grava quando o score/nível muda. */

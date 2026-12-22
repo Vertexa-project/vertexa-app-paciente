@@ -1,10 +1,12 @@
+import { getMyAdherence } from "@/lib/api/engine";
+import { vriDateText } from "@/lib/engine";
 import { MsArrowBack as ArrowLeft } from "@/components/icons";
 import { Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   getLatestAdherenceState, getAdherenceHistory, getMealAdherenceToday, getSupplementAdherenceToday,
-  getPendingSummary, getMyWorkoutPlan,
+  getPendingSummary,
 } from "@/lib/api";
 import BottomNav from "@/components/BottomNav";
 import VriCurve from "@/components/VriCurve";
@@ -19,15 +21,13 @@ export default function VriDetail() {
   const meals = useQuery({ queryKey: ["mealAdherenceToday"], queryFn: getMealAdherenceToday });
   const supps = useQuery({ queryKey: ["supplementAdherenceToday"], queryFn: getSupplementAdherenceToday });
   const pending = useQuery({ queryKey: ["pendingSummary"], queryFn: getPendingSummary });
-  const plan = useQuery({ queryKey: ["workoutPlan"], queryFn: getMyWorkoutPlan });
+  const week = useQuery({ queryKey: ["myAdherence", 7], queryFn: () => getMyAdherence(7) });
 
   const state = adherence.data ?? null;
   const points = curvePoints(history.data ?? []);
   const components = state
     ? vriComponents({
-        workoutDaysWeek: Math.round(state.weeklyCompletionRate / 20),
-        weeklyCompletionRate: state.weeklyCompletionRate,
-        hasWorkoutPlan: (plan.data?.length ?? 0) > 0,
+        workout: week.data?.find((r) => r.area === "treino") ?? null,
         mealsDone: meals.data?.done ?? 0, mealsTotal: meals.data?.total ?? 0,
         suppTaken: supps.data?.taken ?? 0, suppTotal: supps.data?.total ?? 0,
         weightDaysAgo: pending.data?.weightDaysAgo ?? null, photoDaysAgo: pending.data?.photoDaysAgo ?? null,
@@ -63,7 +63,7 @@ export default function VriDetail() {
           <>
             <div className="flex flex-col items-center mb-5" data-testid="vri-hero">
               <p className="text-6xl font-display font-bold text-foreground">{state.score}</p>
-              <p className="text-xs text-muted-foreground">de 100</p>
+              <p className="text-xs text-muted-foreground">de 100{vriDateText(state.calculatedAt) ? ` · ${vriDateText(state.calculatedAt)}` : ""}</p>
               <div className="mt-2 flex gap-2">
                 <span className="px-3 py-1 rounded-full bg-primary/10 text-[10px] font-semibold text-primary">{BAND_LABEL[vriBand(state.score)]}</span>
                 {state.lastScoreChange !== 0 && (

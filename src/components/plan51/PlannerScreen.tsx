@@ -34,7 +34,7 @@ export default function PlannerScreen() {
       <section className="rounded-[28px] border border-border p-5" style={{ background: "linear-gradient(160deg, var(--training-bg), var(--surface) 60%)" }}>
         <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Total do dia</p>
         <p className="mt-1 flex items-baseline gap-1.5"><span data-testid="p51-sim-total" className="font-display text-6xl font-light leading-none text-foreground">{n0(sim.kcal)}</span><span className="text-muted-foreground">kcal</span></p>
-        <p data-testid="p51-sim-diff" className={`mt-2 text-[15px] ${sim.diff > 0 ? "font-semibold text-action-text" : "text-muted-foreground"}`}>{diffText(sim.diff, sim.planKcal)}</p>
+        <p data-testid="p51-sim-diff" className={`mt-2 text-[15px] ${sim.diff > 0 ? "font-semibold text-action-text" : "text-muted-foreground"}`}>{diffText(sim.diff, sim.planKcal, day.total?.fromTarget)}</p>
       </section>
       {day.plan.meals.map((m) => (
         <section key={m.id} className="rounded-[24px] border border-border bg-card p-4">

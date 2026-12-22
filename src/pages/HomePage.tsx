@@ -1,3 +1,5 @@
+import { useCurrentWeight } from "@/hooks/useCurrentWeight";
+import { vriDateText, weekRate, weightChange } from "@/lib/engine";
 import ExpeditionEntryCard from "@/components/expeditions/ExpeditionEntryCard";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -83,7 +85,7 @@ function VRIRing({ score, level }: { score: number; level: string }) {
   const circ = 2 * Math.PI * r;
   const offset = circ - (score / 100) * circ;
   const strokeColor = level === 'alta' ? "hsl(var(--success))" : level === 'moderada' ? "hsl(var(--warning))" : "hsl(var(--destructive))";
-  const levelLabel = level === 'alta' ? 'Alta adesão' : level === 'moderada' ? 'Adesão moderada' : level === 'baixa' ? 'Baixa adesão' : 'Risco';
+  const levelLabel = level === 'alta' ? 'VRI alto' : level === 'moderada' ? 'VRI moderado' : level === 'baixa' ? 'VRI baixo' : 'Risco';
 
   return (
     <div className="relative flex items-center justify-center">
@@ -96,7 +98,8 @@ function VRIRing({ score, level }: { score: number; level: string }) {
         />
       </svg>
       <div className="absolute flex flex-col items-center">
-        <span className="t-valor text-foreground">{score}%</span>
+        <span className="t-valor text-foreground">{score}</span>
+        <span className="text-[10px] text-muted-foreground">de 100</span>
         <span className={`text-[10px] font-semibold ${levelColors[level]}`}>{levelLabel}</span>
       </div>
     </div>
@@ -154,11 +157,10 @@ export default function HomePage() {
   // Sono de hoje = registro cujo dia (em que acordou) é hoje; sem registro, 0 (a meta ainda não foi cumprida).
   const sleepTodayHours = recentSleep.data?.find((r) => r.slept_on === localYmd())?.hours ?? 0;
 
-  // Peso "atual" exibido vem do último weight_log (auto-reporte do app) quando existir, senão
-  // do patients.current_weight (avaliação clínica). Reflete na Home o peso recém-registrado.
-  const recentWeights = useQuery({ queryKey: ["recentWeights"], queryFn: () => getRecentWeightLogs(6) });
-  const latestLoggedWeight = recentWeights.data?.[0]?.weight_kg != null ? Number(recentWeights.data[0].weight_kg) : null;
-  const currentWeight = latestLoggedWeight ?? me.currentWeight;
+  // Peso atual e início: a mesma função do painel, do Perfil e dos PDFs.
+  const weight = useCurrentWeight();
+  const currentWeight = weight.data?.kg ?? null;
+  const startWeight = weight.data?.startKg ?? null;
 
   // Pendências derivadas de dados REAIS (objetivo #6): nada de pending:true hardcoded.
   const pendingQuery = useQuery({ queryKey: ["pendingSummary"], queryFn: getPendingSummary });
@@ -409,7 +411,7 @@ export default function HomePage() {
           <div className="mt-4 pt-3 border-t border-border flex items-center gap-2">
             <Zap size={14} className="text-primary" />
             <span className="text-xs text-foreground font-medium">{streakDays} {streakDays === 1 ? "dia" : "dias"} de sequência</span>
-            <span className="text-[10px] text-muted-foreground ml-auto">{state.weeklyCompletionRate}% da semana</span>
+            <span className="text-[10px] text-muted-foreground ml-auto">{vriDateText(state.calculatedAt) ?? ""}</span>
           </div>
         </motion.div>
         )}
@@ -425,8 +427,8 @@ export default function HomePage() {
             </div>
             <div className="bg-card rounded-xl p-3.5">
               <Target size={16} className="text-primary mb-2" />
-              <p className="t-valor text-foreground">{state.weeklyCompletionRate}%</p>
-              <p className="text-[10px] text-muted-foreground">da semana concluída</p>
+              <p className="t-valor text-foreground">{weekRate(state.weeklyCompletionRate)}</p>
+              <p className="text-[10px] text-muted-foreground">do treino da semana</p>
             </div>
           </div>
         )}
@@ -649,14 +651,14 @@ export default function HomePage() {
             <div className="flex items-end gap-2">
               {meLoading ? <Skeleton className="h-9 w-20 rounded" /> : <span className="text-3xl font-display font-bold text-foreground">{currentWeight ?? "--"}</span>}
               <span className="text-sm text-muted-foreground mb-1">kg</span>
-              {me.startWeight != null && currentWeight != null && <span className="text-xs text-success font-medium mb-1 ml-auto">-{(me.startWeight - currentWeight).toFixed(1)}kg</span>}
+              {currentWeight != null && startWeight != null && <span className="text-xs text-success font-medium mb-1 ml-auto">{weightChange(weight.data)}</span>}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">Meta: {me.targetWeight ?? "--"}kg • Início: {me.startWeight ?? "--"}kg</p>
+            <p className="text-xs text-muted-foreground mt-1">Meta: {me.targetWeight ?? "--"}kg • Início: {startWeight ?? "--"}kg</p>
             <div className="mt-3 h-1.5 rounded-full bg-muted overflow-hidden">
               <motion.div
                 className="h-full rounded-full gradient-orange"
                 initial={{ width: 0 }}
-                animate={{ width: `${me.startWeight != null && currentWeight != null && me.targetWeight != null && me.startWeight !== me.targetWeight ? Math.max(0, Math.min(100, ((me.startWeight - currentWeight) / (me.startWeight - me.targetWeight)) * 100)) : 0}%` }}
+                animate={{ width: `${startWeight != null && currentWeight != null && me.targetWeight != null && startWeight !== me.targetWeight ? Math.max(0, Math.min(100, ((startWeight - currentWeight) / (startWeight - me.targetWeight)) * 100)) : 0}%` }}
                 transition={{ duration: 1, delay: 0.6 }}
               />
             </div>

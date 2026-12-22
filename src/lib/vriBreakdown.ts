@@ -14,10 +14,8 @@ export interface VriComponent {
 }
 
 export interface VriInputs {
-  /** dias distintos com treino concluído nos últimos 7 (o servidor usa o mesmo corte) */
-  workoutDaysWeek: number;
-  weeklyCompletionRate: number; // já vem do snapshot: workouts/5
-  hasWorkoutPlan: boolean;
+  /** treino dos últimos 7 dias (public.patient_adherence); null = ainda sem resposta */
+  workout: { previsto: number; feito: number; percentual: number | null } | null;
   mealsDone: number;
   mealsTotal: number;
   suppTaken: number;
@@ -36,8 +34,8 @@ export function vriComponents(i: VriInputs): VriComponent[] {
   return [
     {
       key: "workout", label: "Treino",
-      pct: i.hasWorkoutPlan ? clamp(i.weeklyCompletionRate) : null,
-      detail: i.hasWorkoutPlan ? `${Math.min(i.workoutDaysWeek, 5)} de 5 treinos na semana` : "sem ficha de treino publicada",
+      pct: i.workout?.percentual ?? null,
+      detail: !i.workout ? "não registrado" : i.workout.previsto > 0 ? `${i.workout.feito} de ${i.workout.previsto} treinos previstos nos últimos 7 dias` : "sem ficha de treino publicada",
     },
     {
       key: "meals", label: "Alimentação", pct: ratio(i.mealsDone, i.mealsTotal),

@@ -1,3 +1,6 @@
+import AdherenceByArea from "@/components/AdherenceByArea";
+import { useCurrentWeight } from "@/hooks/useCurrentWeight";
+import { vriDateText } from "@/lib/engine";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
@@ -113,9 +116,10 @@ export default function Progress() {
   } = useQuery({ queryKey: ["weight-series"], queryFn: () => getRecentWeightLogs(60) });
   const weightSeries = [...weightRows].reverse(); // getRecentWeightLogs vem desc -> asc (antigo->recente)
   const hasWeight = weightSeries.length >= 2;
-  const startWeight = weightSeries[0]?.weight_kg ?? null;
-  const currentWeight = weightSeries[weightSeries.length - 1]?.weight_kg ?? null;
-  const weightDelta = startWeight != null && currentWeight != null ? currentWeight - startWeight : null;
+  const weight = useCurrentWeight();
+  const startWeight = weight.data?.startKg ?? null;
+  const currentWeight = weight.data?.kg ?? null;
+  const weightDelta = weight.data?.startKg != null && currentWeight != null ? currentWeight - weight.data.startKg : null;
   const maxW = hasWeight ? Math.max(...weightSeries.map((w) => w.weight_kg)) : 0;
   const minW = hasWeight ? Math.min(...weightSeries.map((w) => w.weight_kg)) : 0;
   const rangeW = maxW - minW || 1;
@@ -203,6 +207,8 @@ export default function Progress() {
             nos últimos {periodLabels[period]}
           </p>
         </motion.div>
+
+        <AdherenceByArea days={windowDays} />
 
         {/* ═══ LAYER 4.5: Complementary Activities (activity_sessions REAIS, S2 — inalterado) ═══ */}
         <motion.div {...anim(0.2)} className="bg-card rounded-2xl p-5 shadow-card mb-5">
@@ -402,11 +408,11 @@ export default function Progress() {
           ) : vri ? (
             <>
               <div className="w-14 h-14 rounded-2xl gradient-orange flex items-center justify-center shadow-orange shrink-0">
-                <span className="text-xl font-display font-bold text-primary-foreground">{vri.score}%</span>
+                <span className="text-xl font-display font-bold text-primary-foreground">{vri.score}</span>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground">Índice VRI</p>
-                <p className="text-xs text-muted-foreground">Sequência de {vri.streak} dias • {vri.weeklyCompletionRate}% semanal</p>
+                <p className="text-xs text-muted-foreground">De 100{vriDateText(vri.calculatedAt) ? ` · ${vriDateText(vri.calculatedAt)}` : ""} • sequência de {vri.streak} dias</p>
               </div>
               <span className="text-xs font-semibold text-primary shrink-0 flex items-center">Detalhes <ChevronRight size={14} /></span>
             </>

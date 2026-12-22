@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const api = vi.hoisted(() => ({
   row: null as unknown, files: [] as unknown[],
   draft: vi.fn(async (_id: string, _a: Record<string, string>, _area?: string | null) => undefined), submit: vi.fn(async (_id: string, _a: Record<string, string>, _area?: string | null) => undefined),
-  upload: vi.fn(async (_id: string, _f: File) => undefined), remove: vi.fn(async (_d: string) => undefined),
+  upload: vi.fn(async (_id: string, _f: File, _e: unknown) => undefined), remove: vi.fn(async (_d: string) => undefined),
 }));
 vi.mock("@/lib/api/preConsulta", () => ({
   getMyPreConsulta: vi.fn(async () => api.row), getMyPreConsultaFiles: vi.fn(async () => api.files),
@@ -49,14 +49,21 @@ describe("Tela Pré-consulta (app do paciente)", () => {
     fireEvent.change(input, { target: { files: [new File(["x"], "exame.zip", { type: "application/zip" })] } });
     expect(await screen.findByText(/PDF ou foto/)).toBeInTheDocument();
     expect(api.upload).not.toHaveBeenCalled();
-    fireEvent.change(input, { target: { files: [new File(["x"], "hemograma.pdf", { type: "application/pdf" })] } });
+    const pdf = new File(["x"], "hemograma.pdf", { type: "application/pdf" });
+    fireEvent.change(input, { target: { files: [pdf] } });
+    expect(await screen.findByText(/nome e a data do exame/)).toBeInTheDocument();
+    expect(api.upload).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Nome do exame"), { target: { value: "Hemograma" } });
+    fireEvent.change(screen.getByLabelText("Data do exame"), { target: { value: "2026-01-05" } });
+    fireEvent.change(input, { target: { files: [pdf] } });
     await waitFor(() => expect(api.upload).toHaveBeenCalledTimes(1));
+    expect(api.upload).toHaveBeenCalledWith("pc1", pdf, { name: "Hemograma", date: "2026-01-05" });
     expect(await screen.findByText("Exame anexado.")).toBeInTheDocument();
   });
   it("lista exames anexados e remove", async () => {
-    api.files = [{ document_id: "d1", title: "Hemograma.pdf", file_path: "x", mime_type: "application/pdf" }];
+    api.files = [{ document_id: "d1", title: "Hemograma.pdf", exam_name: "Hemograma", exam_date: "2026-01-05", file_path: "x", mime_type: "application/pdf" }];
     view();
-    fireEvent.click(await screen.findByRole("button", { name: "Remover Hemograma.pdf" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remover Hemograma" }));
     await waitFor(() => expect(api.remove).toHaveBeenCalledWith("d1"));
   });
   it("já respondida: só leitura, sem enviar nem anexar", async () => {

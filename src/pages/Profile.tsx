@@ -1,3 +1,5 @@
+import { useCurrentWeight } from "@/hooks/useCurrentWeight";
+import { kgText, vriDateText, weightChange } from "@/lib/engine";
 import { MsArrowBack as ArrowLeft, MsChevronRight as ChevronRight } from "@/components/icons";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
@@ -57,6 +59,7 @@ export default function Profile() {
   // plano visto — e renderizava o resultado (95%) como se fosse o índice DELA. Não era de ninguém:
   // é a configuração de exemplo do módulo, idêntica para toda paciente e imóvel a qualquer registro.
   // Pior, divergia da Home na MESMA sessão, que já lia o snapshot real. Agora é uma fonte só.
+  const weight = useCurrentWeight();
   const adherenceQuery = useQuery({ queryKey: ["adherence"], queryFn: getLatestAdherenceState });
   const state = adherenceQuery.data ?? null;
 
@@ -147,8 +150,9 @@ export default function Profile() {
         ) : state ? (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="grid grid-cols-3 gap-3 mb-5">
             <div className="bg-card rounded-xl p-3 text-center">
-              <p className="text-lg font-display font-bold text-primary">{state.score}%</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">VRI</p>
+              <p className="text-lg font-display font-bold text-primary">{state.score}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">VRI de 100</p>
+              {vriDateText(state.calculatedAt) ? <p className="text-[9px] text-muted-foreground">{vriDateText(state.calculatedAt)}</p> : null}
             </div>
             <div className="bg-card rounded-xl p-3 text-center">
               <div className="flex items-center justify-center gap-1">
@@ -170,8 +174,8 @@ export default function Profile() {
             useMe). Sem valor no cadastro mostram "--", que é a ausência, não um número inventado. */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="grid grid-cols-3 gap-3 mb-6">
           {[
-            { label: "Peso atual", value: me.currentWeight != null ? `${me.currentWeight}kg` : "--" },
-            { label: "Eliminado", value: me.startWeight != null && me.currentWeight != null ? `-${(me.startWeight - me.currentWeight).toFixed(1)}kg` : "--" },
+            { label: "Peso atual", value: kgText(weight.data?.kg ?? null) },
+            { label: "Variação", value: weightChange(weight.data) },
             { label: "Meta", value: me.targetWeight != null ? `${me.targetWeight}kg` : "--" },
           ].map((s, i) => (
             <div key={i} className="bg-card rounded-xl p-3 text-center">

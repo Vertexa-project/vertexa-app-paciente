@@ -7,7 +7,7 @@ import Ring from "./Ring";
 import { COLORS, n0 } from "./format";
 import { PLAN51_KEY, useDay } from "./usePlan51";
 import { getFoodEntriesRange, getMealLogsRange } from "@/lib/api/plan51";
-import { ringFraction } from "@/lib/plan51/dayTotals";
+import { planTotalText, ringFraction } from "@/lib/plan51/dayTotals";
 import { summarizeWeek, WEEK_LETTERS, weekKeys } from "@/lib/plan51/diaryWeek";
 
 const WEEKDAY = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -67,7 +67,8 @@ export default function DiaryScreen() {
           })}
         </div>
         <div className="mt-2 flex justify-between gap-2">{WEEK_LETTERS.map((l, i) => <span key={i} className={`flex-1 text-center text-sm ${sum.days[i].day === sel.day ? "font-bold text-action-text" : "text-muted-foreground"}`}>{l}</span>)}</div>
-        <p className="mt-3 text-[12px] uppercase tracking-wide text-muted-foreground">--- Total do plano {n0(tot)} kcal</p>
+        <p className="mt-3 text-[12px] uppercase tracking-wide text-muted-foreground">--- {day.total.fromTarget ? `Meta ${n0(tot)} kcal` : planTotalText(day.plan)}</p>
+        {day.total.fromTarget ? <p className="text-[12px] uppercase tracking-wide text-muted-foreground" data-testid="p51-plan-total">{planTotalText(day.plan)}</p> : null}
       </section>
 
       <div className="grid grid-cols-3 gap-3">

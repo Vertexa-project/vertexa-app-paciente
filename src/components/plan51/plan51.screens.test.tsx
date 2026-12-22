@@ -48,7 +48,7 @@ describe("Tela 1 · Plano do dia", () => {
   it("exemplo do aceite: meta 1.940, Café B1 (453) + Almoço A1 (570) → 917 restante e '1.023 de 1.940 · 53%'", async () => {
     renderAt();
     expect(await screen.findByTestId("p51-remaining")).toHaveTextContent("917");
-    expect(screen.getByTestId("p51-progress")).toHaveTextContent("1.023 de 1.940 · 53%");
+    expect(screen.getByTestId("p51-progress")).toHaveTextContent("1.023 de 1.940 da meta · 53%");
     expect(screen.queryByTestId("p51-over")).toBeNull();
     // macros "de N g" com a meta da nutricionista
     expect(screen.getByTestId("p51-macro-Proteína")).toHaveTextContent("de 145 g");
@@ -242,7 +242,8 @@ describe("Tela 6 · Meu diário", () => {
     expect(within(diary).getByRole("button", { name: "Voltar" })).toBeInTheDocument();
     expect(within(diary).queryByRole("button", { name: "Fechar" })).toBeNull();
     expect(within(diary).getByTestId("p51-avg")).toHaveTextContent("1.023");
-    expect(within(diary).getByText(/Total do plano 1\.940 kcal/i)).toBeInTheDocument();
+    expect(within(diary).getByText(/Meta 1\.940 kcal/i)).toBeInTheDocument();
+    expect(within(diary).getByTestId("p51-plan-total")).toHaveTextContent(/^Total do plano/); // soma das refeições, nunca a meta
     expect(within(diary).getByTestId("p51-bar-2026-12-17")).toHaveAccessibleName("Quinta: 1.023 kcal"); // o mesmo consumido da Tela 1
     expect(within(diary).getAllByTestId("p51-origin").map((e) => e.textContent)).toEqual(["B1 · do plano · 07:10", "A1 · do plano · 12:40"]);
     fireEvent.click(within(diary).getAllByTestId("p51-diary-pending")[0]);
@@ -256,10 +257,10 @@ describe("Tela 7 · Planejar meu dia", () => {
     await screen.findByTestId("p51-planner-screen");
     expect(screen.getByText("Simulação · nada é registrado")).toBeInTheDocument();
     expect(screen.getByTestId("p51-sim-total")).toHaveTextContent("1.965");
-    expect(screen.getByTestId("p51-sim-diff")).toHaveTextContent("25 kcal acima do plano");
+    expect(screen.getByTestId("p51-sim-diff")).toHaveTextContent("25 kcal acima da meta");
     fireEvent.click(screen.getByRole("radio", { name: /B2/ }));
     expect(screen.getByTestId("p51-sim-total")).toHaveTextContent("1.887");
-    expect(screen.getByTestId("p51-sim-diff")).toHaveTextContent("53 kcal abaixo do plano");
+    expect(screen.getByTestId("p51-sim-diff")).toHaveTextContent("53 kcal abaixo da meta");
     fireEvent.click(screen.getByTestId("p51-use-options"));
     // volta ao Plano com o Café sugerido na opção 2, guardada no aparelho (por paciente e por dia)
     expect(await screen.findByTestId("p51-meal-m-cafe")).toHaveTextContent("B1"); // já registrado hoje como B1: o registro vale mais que a sugestão
