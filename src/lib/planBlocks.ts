@@ -14,7 +14,9 @@ export interface RawBlock {
   hr_min?: number | null;
   hr_max?: number | null;
   mobility_region?: string | null;
+  days?: string[] | null;
 }
+const DAYS: Array<[string, string]> = [["seg", "Seg"], ["ter", "Ter"], ["qua", "Qua"], ["qui", "Qui"], ["sex", "Sex"], ["sab", "Sáb"], ["dom", "Dom"]];
 export const isBlockKind = (k: unknown): k is PlanBlock["kind"] => k === "aquecimento" || k === "cardio" || k === "mobilidade";
 
 export function durationText(s: number): string {
@@ -38,6 +40,8 @@ export function blockSummary(b: RawBlock): string {
   if (b.hr_min != null && b.hr_max != null) out.push(b.hr_min === b.hr_max ? `FC ${b.hr_min} bpm` : `FC ${b.hr_min}–${b.hr_max} bpm`);
   const region = b.mobility_region ? REGION[b.mobility_region] : null;
   if (region) out.push(region);
+  const days = DAYS.filter(([k]) => b.days?.includes(k)).map(([, l]) => l);
+  if (days.length) out.push(days.join(", "));
   return out.join(" · ");
 }
 export function weeklyText(times: number | null | undefined): string {

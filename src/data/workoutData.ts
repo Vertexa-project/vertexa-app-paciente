@@ -49,6 +49,8 @@ export interface Workout {
   blocks?: PlanBlock[];
   /** Quadro #2660: blocos da semana toda ("Cardio 3 vezes por semana"), iguais em todos os dias. */
   weekBlocks?: PlanBlock[];
+  /** Observação geral do treino escrita pela equipe (Quadro #3428). */
+  planNotes?: string;
 }
 
 // ── GIFs oficiais da cliente (bundle) ──

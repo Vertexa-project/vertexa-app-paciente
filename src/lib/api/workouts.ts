@@ -68,11 +68,13 @@ export async function getMyWorkoutPlan(): Promise<Workout[]> {
   // Quadro #2660: o plano traz aquecimento, cardio e mobilidade (colunas novas). Banco sem a migração: lê como antes.
   const planQuery = (cols: string) =>
     supabase.from("workout_plans").select(cols).eq("patient_id", patientId).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  let planRes = await planQuery("id, week_blocks");
+  // Quadro #3428: observação geral do treino e dias dos blocos (colunas novas). Banco sem a migração: lê como antes.
+  let planRes = await planQuery("id, week_blocks, notes");
+  if (planRes.error) planRes = await planQuery("id, week_blocks");
   if (planRes.error) planRes = await planQuery("id");
   const { data: planRow, error: planError } = planRes;
   if (planError) throw planError;
-  const plan = planRow as unknown as { id: string; week_blocks?: WeekBlockRow[] | null } | null;
+  const plan = planRow as unknown as { id: string; week_blocks?: WeekBlockRow[] | null; notes?: string | null } | null;
   if (!plan) return [];
 
   const libraryPromise = getExerciseLibraryMediaIndex();
@@ -85,7 +87,8 @@ export async function getMyWorkoutPlan(): Promise<Workout[]> {
       .order("day_index", { ascending: true });
   const BLOCK_COLS = `${BASE_COLS}, kind, duration_seconds, distance_m, intensity, hr_min, hr_max, mobility_region`;
   // Quadro #2694: séries por tipo e RIR (colunas novas). Banco sem a migração: lê como antes.
-  let res = await workoutsQuery(`${BLOCK_COLS}, set_plan, rir`);
+  let res = await workoutsQuery(`${BLOCK_COLS}, set_plan, rir, days`);
+  if (res.error) res = await workoutsQuery(`${BLOCK_COLS}, set_plan, rir`);
   if (res.error) res = await workoutsQuery(BLOCK_COLS);
   if (res.error) res = await workoutsQuery(BASE_COLS);
   const { data, error } = res;
@@ -148,6 +151,7 @@ export async function getMyWorkoutPlan(): Promise<Workout[]> {
       completed: false,
       ...(blocks.length > 0 ? { blocks } : {}),
       ...(weekBlocks.length > 0 ? { weekBlocks } : {}),
+      ...(plan.notes?.trim() ? { planNotes: plan.notes.trim() } : {}),
     } as Workout;
   });
 }

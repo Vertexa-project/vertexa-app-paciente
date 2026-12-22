@@ -27,3 +27,11 @@ describe("séries por tipo no app do paciente", () => {
     expect(exerciseLine({ sets })).toBe("3 séries • 8 reps");
   });
 });
+
+describe("esforço do exercício (Quadro #3428)", () => {
+  it("mostra PSE sem virar RIR", () => {
+    expect(rirText("PSE 7")).toBe("PSE 7");
+    expect(rirText("1-2")).toBe("RIR 1-2");
+    expect(rirText("PSE ")).toBe("");
+  });
+});
