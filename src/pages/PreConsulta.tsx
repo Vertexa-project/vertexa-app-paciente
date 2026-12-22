@@ -56,20 +56,20 @@ function Form({ row }: { row: PreConsultaRow }) {
     onSuccess: () => { setMessage({ kind: "ok", text: "Pré-consulta enviada! A equipe já pode ver suas respostas." }); refresh(); },
     onError: fail("submit", "Não foi possível enviar. Responda ao menos uma pergunta ou anexe um exame e tente de novo."),
   });
+  const [examInfo, setExamInfo] = useState({ name: "", date: "" });
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+  const examReady = Boolean(examInfo.name.trim() && examInfo.date && examInfo.date <= today);
   const upload = useMutation({
-    mutationFn: async (list: File[]) => {
-      let count = sentFiles.length;
-      for (const f of list) {
-        const problem = examFileProblem(f, count);
-        if (problem) throw new Error(problem);
-        await uploadPreConsultaFile(row.id, f);
-        count += 1;
-        refresh();
-      }
+    mutationFn: async (file: File) => {
+      const problem = examFileProblem(file, sentFiles.length);
+      if (problem) throw new Error(problem);
+      if (!examReady) throw new Error("Informe o nome e a data do exame antes de anexar o arquivo.");
+      await uploadPreConsultaFile(row.id, file, { name: examInfo.name.trim(), date: examInfo.date });
+      refresh();
     },
-    onSuccess: () => setMessage({ kind: "ok", text: "Exame anexado." }),
+    onSuccess: () => { setExamInfo({ name: "", date: "" }); setMessage({ kind: "ok", text: "Exame anexado." }); },
     onError: (e) => {
-      const known = e instanceof Error && /PDF|MB|arquivos|vazio/.test(e.message);
+      const known = e instanceof Error && /PDF|MB|arquivos|vazio|nome e a data/.test(e.message);
       if (!known) captureException(e, { source: "storage", scope: "pre-consulta-upload" });
       setMessage({ kind: "error", text: known ? (e as Error).message : "Não foi possível enviar o arquivo. Tente novamente." });
     },
@@ -94,9 +94,9 @@ function Form({ row }: { row: PreConsultaRow }) {
             {sentFiles.map((f) => (
               <li key={f.document_id} className="flex items-center gap-2 rounded-xl border border-border bg-card p-2.5">
                 <FileText size={18} className="shrink-0 text-primary" aria-hidden />
-                <span className="min-w-0 flex-1 break-all text-sm text-foreground">{f.title ?? "Exame"}</span>
+                <span className="min-w-0 flex-1 break-words text-sm text-foreground">{f.exam_name ?? "Exame sem nome"}{f.exam_date ? <span className="block text-[11px] text-muted-foreground">{f.exam_date.split("-").reverse().join("/")}</span> : null}</span>
                 {!done ? (
-                  <button type="button" aria-label={`Remover ${f.title ?? "exame"}`} disabled={busy} onClick={() => { setMessage(null); remove.mutate(f.document_id); }} className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground">
+                  <button type="button" aria-label={`Remover ${f.exam_name ?? "exame sem nome"}`} disabled={busy} onClick={() => { setMessage(null); remove.mutate(f.document_id); }} className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground">
                     <Trash2 size={16} aria-hidden />
                   </button>
                 ) : null}
@@ -106,8 +106,15 @@ function Form({ row }: { row: PreConsultaRow }) {
         )}
         {!done ? (
           <>
-            <input ref={fileInput} type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" aria-label="Escolher exames" onChange={(e) => { const list = Array.from(e.target.files ?? []); if (list.length) { setMessage(null); upload.mutate(list); } }} />
-            <button type="button" disabled={busy} onClick={() => fileInput.current?.click()} className="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-primary/50 px-4 text-sm font-medium text-primary-ink">
+            <label className="mt-3 block text-xs text-muted-foreground">Nome do exame
+              <input className={field} value={examInfo.name} maxLength={120} placeholder="Ex.: Hemograma" onChange={(e) => setExamInfo((x) => ({ ...x, name: e.target.value }))} />
+            </label>
+            <label className="mt-2 block text-xs text-muted-foreground">Data do exame
+              <input type="date" className={field} max={today} value={examInfo.date} onChange={(e) => setExamInfo((x) => ({ ...x, date: e.target.value }))} />
+            </label>
+            {examInfo.date > today ? <p className="mt-1 text-xs text-danger">A data do exame não pode ser futura.</p> : null}
+            <input ref={fileInput} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" aria-label="Escolher exames" onChange={(e) => { const file = e.target.files?.[0]; if (file) { setMessage(null); upload.mutate(file); } }} />
+            <button type="button" disabled={busy || !examReady} onClick={() => fileInput.current?.click()} className="mt-3 flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-primary/50 px-4 text-sm font-medium text-primary-ink">
               {upload.isPending ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Paperclip size={16} aria-hidden />}
               Anexar exame
             </button>

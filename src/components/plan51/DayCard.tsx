@@ -8,7 +8,7 @@ import type { Macros } from "@/lib/plan51/types";
 type Goals = { protein_g: number | null; carb_g: number | null; fat_g: number | null };
 
 /** Tela 1: card "Restante hoje" com anel, e Proteína/Carbo/Gordura em anéis "de N g". */
-export default function DayCard({ total, eaten, rem, goals }: { total: number; eaten: Macros; rem: Remaining; goals: Goals }) {
+export default function DayCard({ total, fromTarget, eaten, rem, goals }: { total: number; fromTarget?: boolean; eaten: Macros; rem: Remaining; goals: Goals }) {
   const rows = [
     { k: "Proteína", v: eaten.protein_g, g: goals.protein_g, c: COLORS.protein },
     { k: "Carbo", v: eaten.carb_g, g: goals.carb_g, c: COLORS.carb },
@@ -24,7 +24,7 @@ export default function DayCard({ total, eaten, rem, goals }: { total: number; e
             <span className="text-base text-muted-foreground">kcal</span>
           </p>
           {rem.over > 0 ? <p data-testid="p51-over" className="mt-1 text-sm font-bold text-action-text">{n0(rem.over)} kcal acima</p> : null}
-          <p data-testid="p51-progress" className="mt-2 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{n0(eaten.kcal)} de {n0(total)} · {rem.pct}%</p>
+          <p data-testid="p51-progress" className="mt-2 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{n0(eaten.kcal)} de {n0(total)}{fromTarget ? " da meta" : ""} · {rem.pct}%</p>
         </div>
         <Ring fraction={ringFraction(eaten.kcal, total)} size={110} stroke={13} color="var(--brand)" label={`${rem.pct}% do dia`}>
           <P51Icon name="fire" size={30} className="text-foreground" />

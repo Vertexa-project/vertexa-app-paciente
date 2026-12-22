@@ -16,7 +16,7 @@ export interface PreConsultaRow {
   sent_at: string;
   answered_at: string | null;
 }
-export interface PreConsultaFileRow { document_id: string; title: string | null; file_path: string; mime_type: string | null }
+export interface PreConsultaFileRow { document_id: string; title: string | null; file_path: string; mime_type: string | null; exam_name?: string | null; exam_date?: string | null }
 
 export const ALLOWED_EXAM_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_EXAM_BYTES = 15 * 1024 * 1024;

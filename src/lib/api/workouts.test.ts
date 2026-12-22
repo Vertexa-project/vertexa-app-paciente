@@ -92,4 +92,10 @@ describe("getMyWorkoutPlan: exercício digitado e nome do dia (Quadro #2705)", (
     const [w] = await getMyWorkoutPlan();
     expect(w.name).toBe("Dia 1 · Segunda");
   });
+  it("plano de 6 dias (A a F) aparece inteiro, na ordem e com o nome de cada dia", async () => {
+    const nomes = ["Peito", "Costas", "Pernas", "Ombros", "Braços", "Glúteo"];
+    h.workouts = nomes.map((name, i) => ({ id: `w${i}`, letter: "ABCDEF"[i], name, primary_muscle_group: null, day_index: i + 1, estimated_minutes: 40, workout_exercises: [ex(String(i))] }));
+    const plan = await getMyWorkoutPlan();
+    expect(plan.map((w) => `${w.letter} ${w.name}`)).toEqual(nomes.map((n, i) => `${"ABCDEF"[i]} ${n}`));
+  });
 });

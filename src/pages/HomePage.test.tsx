@@ -97,7 +97,7 @@ describe("Home / barra semanal (WP-APP-4 item 1)", () => {
   // Literais versionados, iguais para toda paciente — e coladas no anel do VRI, que é real.
   it("não há mais caixinhas Seg→Dom no card do VRI", async () => {
     renderHome();
-    expect(await screen.findByText("74%")).toBeInTheDocument();
+    expect(await screen.findByText("74")).toBeInTheDocument();
 
     for (const day of ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]) {
       expect(screen.queryByText(day)).not.toBeInTheDocument();
@@ -106,7 +106,7 @@ describe("Home / barra semanal (WP-APP-4 item 1)", () => {
 
   it("nenhum dos scores literais do mock aparece", async () => {
     renderHome();
-    await screen.findByText("74%");
+    await screen.findByText("74");
 
     for (const score of ["90", "85", "70", "75", "60"]) {
       expect(screen.queryByText(score)).not.toBeInTheDocument();
@@ -116,7 +116,7 @@ describe("Home / barra semanal (WP-APP-4 item 1)", () => {
   // A remoção é da barra MOCK — o VRI real (snapshot do servidor) continua onde estava.
   it("o VRI real e a sequência continuam de pé", async () => {
     renderHome();
-    expect(await screen.findByText("74%")).toBeInTheDocument();
+    expect(await screen.findByText("74")).toBeInTheDocument();
     expect(screen.getByText("2 dias de sequência")).toBeInTheDocument();
   });
 });
@@ -145,7 +145,7 @@ describe("Home / sem snapshot de adesão (WP-APP-6 item 3.2)", () => {
 
     expect(screen.queryByText(/você está arrasando/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/você está incrível/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/sua adesão está excelente/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/seu VRI está alto/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/excelente! sua constância/i)).not.toBeInTheDocument();
   });
 
@@ -179,7 +179,7 @@ describe("Home / pílula de variação do VRI (WP-APP-7 item 2.2)", () => {
   it("sem variação anterior (delta 0): nenhuma pílula, nem '+0'", async () => {
     api.snapshot = { ...SNAPSHOT, lastScoreChange: 0 };
     renderHome();
-    await screen.findByText("74%");
+    await screen.findByText("74");
 
     expect(screen.queryByText("+0")).not.toBeInTheDocument();
     expect(screen.queryByText("0")).not.toBeInTheDocument();
@@ -188,7 +188,7 @@ describe("Home / pílula de variação do VRI (WP-APP-7 item 2.2)", () => {
   it("com alta real: pílula com '+N'", async () => {
     api.snapshot = { ...SNAPSHOT, lastScoreChange: 5 };
     renderHome();
-    await screen.findByText("74%");
+    await screen.findByText("74");
 
     expect(screen.getByText("+5")).toBeInTheDocument();
   });
@@ -197,7 +197,7 @@ describe("Home / pílula de variação do VRI (WP-APP-7 item 2.2)", () => {
   it("com queda real: mostra o número negativo, sem o '+'", async () => {
     api.snapshot = { ...SNAPSHOT, lastScoreChange: -4 };
     renderHome();
-    await screen.findByText("74%");
+    await screen.findByText("74");
 
     expect(screen.getByText("-4")).toBeInTheDocument();
     expect(screen.queryByText("+-4")).not.toBeInTheDocument();

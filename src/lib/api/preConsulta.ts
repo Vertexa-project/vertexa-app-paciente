@@ -19,7 +19,7 @@ interface RawFile { document_id: string; doc: { title: string | null; file_path:
 export async function getMyPreConsultaFiles(preConsultaId: string): Promise<PreConsultaFileRow[]> {
   const { data, error } = await supabase
     .from("pre_consulta_files")
-    .select("document_id, doc:patient_documents ( title, file_path, mime_type )")
+    .select("document_id, doc:patient_documents ( title, exam_name, exam_date, file_path, mime_type )")
     .eq("pre_consulta_id", preConsultaId)
     .order("created_at", { ascending: true });
   if (error) throw error;
@@ -37,13 +37,13 @@ export async function submitPreConsulta(id: string, answers: Record<string, stri
 }
 
 /** Sobe o exame no bucket privado e registra no pedido (que também o põe em Documentos da ficha). Se o registro falhar, apaga o arquivo. */
-export async function uploadPreConsultaFile(id: string, file: File): Promise<void> {
+export async function uploadPreConsultaFile(id: string, file: File, exam: { name: string; date: string }): Promise<void> {
   const patientId = await getMyPatientId();
   if (!patientId) throw new Error("Sem paciente.");
   const path = examObjectPath(patientId, file.type);
   const up = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
   if (up.error) throw up.error;
-  const { error } = await supabase.rpc("attach_pre_consulta_file", { p_id: id, p_path: path, p_name: file.name, p_mime: file.type, p_size: file.size });
+  const { error } = await supabase.rpc("attach_pre_consulta_file", { p_id: id, p_path: path, p_name: file.name, p_mime: file.type, p_size: file.size, p_exam_name: exam.name, p_exam_date: exam.date });
   if (error) {
     await supabase.storage.from(BUCKET).remove([path]);
     throw error;

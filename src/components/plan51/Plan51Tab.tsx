@@ -55,7 +55,7 @@ export default function Plan51Tab() {
   const toPhoto = () => navigate("/plano/foto", { state: { mealId: photoMeal?.id } });
   return (
     <div className="flex flex-col gap-3 pb-24" data-testid="p51-day">
-      <DayCard total={day.total.kcal} eaten={day.eaten} rem={day.rem} goals={day.goals} />
+      <DayCard total={day.total.kcal} fromTarget={day.total.fromTarget} eaten={day.eaten} rem={day.rem} goals={day.goals} />
       <div className="mt-1 grid grid-cols-2 gap-3">
         <button type="button" data-testid="p51-register" onClick={() => setRegisterOpen(true)} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-action text-lg font-bold text-on-action"><P51Icon name="camera" size={22} /> Registrar</button>
         <button type="button" data-testid="p51-diary" onClick={() => navigate("/plan/diario")} className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-muted text-lg font-bold text-foreground"><P51Icon name="restaurant" size={22} /> Meu diário</button>

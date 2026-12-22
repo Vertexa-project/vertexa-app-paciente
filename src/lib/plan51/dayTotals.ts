@@ -15,7 +15,19 @@ export function chosenKcal(plan: Plan51, chosen: Chosen): number {
   return plan.meals.reduce((s, m) => s + (m.options.length ? optionKcal(chosenOption(m, chosen)) : 0), 0);
 }
 
-/** Total do dia: a meta da nutricionista quando existe; senão a soma das opções escolhidas. */
+/** Total do plano = soma das refeições (opção 1, kcal gravado), a mesma conta e o mesmo aviso do painel (planEnergy). */
+export function planEnergy(plan: Plan51): { total: number | null; counted: number; meals: number } {
+  const known = plan.meals.map((m) => m.options[0]?.kcal).filter((k): k is number => typeof k === "number" && Number.isFinite(k));
+  return { total: known.length ? known.reduce((a, b) => a + b, 0) : null, counted: known.length, meals: plan.meals.length };
+}
+export function planTotalText(plan: Plan51): string {
+  const e = planEnergy(plan);
+  if (e.total == null) return "Total do plano: calorias não calculadas";
+  const n = Math.round(e.total).toLocaleString("pt-BR");
+  return e.counted < e.meals ? `Total do plano ≈ ${n} kcal · ${e.counted} de ${e.meals} refeições com calorias` : `Total do plano ${n} kcal`;
+}
+
+/** Referência do dia: a META da nutricionista quando existe (mostrada como meta); senão a soma das opções escolhidas. */
 export function dayTotal(plan: Plan51, chosen: Chosen): { kcal: number; fromTarget: boolean } {
   if (plan.target.kcal != null && plan.target.kcal > 0) return { kcal: Math.round(plan.target.kcal), fromTarget: true };
   return { kcal: Math.round(chosenKcal(plan, chosen)), fromTarget: false };
@@ -77,8 +89,9 @@ export function simulate(plan: Plan51, picks: Chosen): { kcal: number; diff: num
   return { kcal, planKcal, diff: kcal - planKcal };
 }
 
-export function diffText(diff: number, planKcal: number): string {
+export function diffText(diff: number, planKcal: number, fromTarget = false): string {
   const n = (v: number) => v.toLocaleString("pt-BR");
-  if (diff === 0) return `Igual ao plano de ${n(planKcal)} kcal`;
-  return `${n(Math.abs(diff))} kcal ${diff > 0 ? "acima" : "abaixo"} do plano`;
+  const ref = fromTarget ? "meta" : "plano";
+  if (diff === 0) return fromTarget ? `Igual à meta de ${n(planKcal)} kcal` : `Igual ao plano de ${n(planKcal)} kcal`;
+  return `${n(Math.abs(diff))} kcal ${diff > 0 ? "acima" : "abaixo"} ${fromTarget ? "da" : "do"} ${ref}`;
 }
