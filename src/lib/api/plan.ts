@@ -15,6 +15,9 @@ export interface MealView {
   /** Código e nome do prato da opção 1 (Quadro #3429); ausentes em planos antigos. */
   code?: string;
   dish?: string;
+  /** Observação da refeição e complemento diário, sem horário (Quadro #3428, C07). */
+  notes?: string;
+  complement?: boolean;
 }
 
 export interface PlanTargets { kcal: number | null; protein_g: number | null; carb_g: number | null; fat_g: number | null }
@@ -25,6 +28,7 @@ export interface NutritionPlanView {
   meals: MealView[];
   /** Meta da nutricionista (nutrition_plans.target_*), quando definida. */
   target: PlanTargets;
+  notes?: string;
 }
 
 interface RawMeal {
@@ -37,6 +41,8 @@ interface RawMeal {
   options: unknown;
   code?: string | null;
   dish?: string | null;
+  notes?: string | null;
+  kind?: string | null;
 }
 
 const numOrNull = (v: unknown): number | null => {
@@ -56,7 +62,7 @@ export async function getMyNutritionPlan(): Promise<NutritionPlanView | null> {
 
   const { data: plan, error: planError } = await supabase
     .from("nutrition_plans")
-    .select("id, title, status, target_kcal, target_protein_g, target_carb_g, target_fat_g")
+    .select("*") // notes (#3428) pode ainda não existir no banco: "*" não quebra sem ela
     .eq("patient_id", patientId)
     .order("created_at", { ascending: false })
     .limit(1)
@@ -81,10 +87,12 @@ export async function getMyNutritionPlan(): Promise<NutritionPlanView | null> {
     options: parseOptions(m.options),
     code: m.code?.trim() || undefined,
     dish: m.dish?.trim() || undefined,
+    notes: m.notes?.trim() || undefined,
+    complement: m.kind === "complemento" || undefined,
     done: false, // "feita" agora vem de meal_logs (getMealsDoneToday), não desta leitura do plano.
   }));
 
   const t = plan as Record<string, unknown>;
   const target: PlanTargets = { kcal: numOrNull(t.target_kcal), protein_g: numOrNull(t.target_protein_g), carb_g: numOrNull(t.target_carb_g), fat_g: numOrNull(t.target_fat_g) };
-  return { title: plan.title ?? "", status: plan.status ?? "", meals, target };
+  return { title: plan.title ?? "", status: plan.status ?? "", meals, target, notes: String(t.notes ?? "").trim() || undefined };
 }

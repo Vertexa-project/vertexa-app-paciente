@@ -30,7 +30,9 @@ export default function MealScreen() {
   const opt = meal.options.find((o) => o.index === idx) ?? meal.options[0];
   const mm = optionMacros(opt.items);
   const kcal = Math.round(optionKcal(opt));
-  const n = day.plan.meals.findIndex((m) => m.id === meal.id) + 1;
+  // o complemento diário não conta como horário do dia
+  const timed = day.plan.meals.filter((m) => !m.complement);
+  const n = timed.findIndex((m) => m.id === meal.id) + 1;
   const isRegisteredOne = registered === opt.index;
   const share = mm ? { p: mm.protein_g * 4, c: mm.carb_g * 4, f: mm.fat_g * 9 } : null;
   const shareTotal = share ? share.p + share.c + share.f : 0;
@@ -50,7 +52,7 @@ export default function MealScreen() {
       <header className="flex items-center gap-4">
         <button type="button" aria-label="Voltar" onClick={() => navigate("/plan")} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-border bg-card text-foreground"><P51Icon name="back" size={24} /></button>
         <div className="min-w-0">
-          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{[meal.time, `Refeição ${n} de ${day.plan.meals.length}`].filter(Boolean).join(" · ")}</p>
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{meal.complement ? "Todo dia · sem horário" : [meal.time, `Refeição ${n} de ${timed.length}`].filter(Boolean).join(" · ")}</p>
           <h1 className="truncate font-display text-[26px] font-bold leading-tight text-foreground">{meal.name}</h1>
         </div>
       </header>
@@ -96,6 +98,8 @@ export default function MealScreen() {
           ))}
         </ul>
       </section>
+
+      {meal.notes ? <p data-testid="p51-meal-notes" className="whitespace-pre-line break-words rounded-[20px] border border-border bg-card px-4 py-3 text-[15px] text-foreground">{meal.notes}</p> : null}
 
       <section className="rounded-[24px] border border-border bg-card p-4" data-testid="p51-macros">
         <div className="grid grid-cols-3 gap-4">

@@ -9,11 +9,14 @@ export type ItemsByMeal = Record<string, Record<number, ItemRow[]>>;
 export function buildPlan51(view: NutritionPlanView, itemsByMeal: ItemsByMeal = {}): Plan51 {
   return {
     title: view.title,
+    notes: view.notes,
     target: { kcal: view.target?.kcal ?? null, protein_g: view.target?.protein_g ?? null, carb_g: view.target?.carb_g ?? null, fat_g: view.target?.fat_g ?? null },
     meals: view.meals.map((m) => ({
       id: m.id,
       time: m.time,
       name: m.name,
+      notes: m.notes,
+      complement: m.complement,
       options: allOptions(m, m.options).map((o) => ({
         index: o.index,
         code: o.code ?? `Op. ${o.index}`,

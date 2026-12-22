@@ -65,6 +65,12 @@ export default function Plan51Tab() {
         <button type="button" data-testid="p51-planner" onClick={() => navigate("/plan/planejar")} className="flex min-h-11 items-center gap-1 rounded-full bg-brand/15 px-4 text-[15px] font-bold text-action-text">Planejar meu dia <P51Icon name="chevron" size={18} /></button>
       </div>
       <MealList plan={day.plan} logs={day.logs} entries={day.entries} chosen={day.chosen} currentId={cur?.id} onOpen={(m) => navigate(`/plan/refeicao/${m.id}`)} />
+      {day.plan.notes ? (
+        <section className="rounded-[20px] border border-border bg-card px-4 py-3" data-testid="p51-plan-notes">
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Observações do plano</h2>
+          <p className="mt-1 whitespace-pre-line break-words text-[15px] text-foreground">{day.plan.notes}</p>
+        </section>
+      ) : null}
 
       <RegisterSheet open={registerOpen} onOpenChange={setRegisterOpen}
         onPlan={() => { setRegisterOpen(false); if (cur) navigate(`/plan/refeicao/${cur.id}`); }}

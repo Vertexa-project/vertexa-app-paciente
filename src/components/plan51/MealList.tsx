@@ -26,7 +26,7 @@ export default function MealList({ plan, logs, entries, chosen, currentId, onOpe
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[17px] font-semibold leading-tight text-foreground">{m.name}</span>
-                <span className="block truncate text-[13px] text-muted-foreground">{[m.time, st.code].filter(Boolean).join(" · ")}</span>
+                <span className="block truncate text-[13px] text-muted-foreground">{[m.complement ? "Sem horário" : m.time, st.code].filter(Boolean).join(" · ")}</span>
               </span>
               <span className="shrink-0 text-right">
                 <span className="block text-[22px] font-light leading-none text-foreground">{st.state === "skipped" ? "—" : `${st.approx ? "≈" : ""}${n0(st.kcal)}`}</span>

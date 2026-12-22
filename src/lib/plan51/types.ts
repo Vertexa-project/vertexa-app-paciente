@@ -24,10 +24,11 @@ export interface PlanOption {
   items: ItemRow[];
 }
 
-export interface PlanMeal { id: string; time: string; name: string; options: PlanOption[] }
+export interface PlanMeal { id: string; time: string; name: string; options: PlanOption[]; notes?: string; complement?: boolean }
 
 export interface Plan51 {
   title: string;
+  notes?: string;
   target: { kcal: number | null; protein_g: number | null; carb_g: number | null; fat_g: number | null };
   meals: PlanMeal[];
 }
