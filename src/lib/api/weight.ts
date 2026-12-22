@@ -65,6 +65,44 @@ export async function getRecentWeightLogs(limit = 6): Promise<WeightLogRow[]> {
   return (data ?? []) as WeightLogRow[];
 }
 
+/**
+ * Série do gráfico "Evolução do peso": a MESMA de patient_current_weights (peso atual): pesagens do app
+ * validadas + peso das avaliações (bioimpedância/consulta). Mais recentes primeiro.
+ */
+export async function getWeightSeries(limit = 60): Promise<WeightLogRow[]> {
+  const patientId = await getMyPatientId();
+  if (!patientId) return [];
+  const [logs, assessed] = await Promise.all([
+    getRecentWeightLogs(limit),
+    supabase
+      .from("body_assessments")
+      .select("id, weight, assessed_at")
+      .eq("patient_id", patientId)
+      .gte("weight", 20)
+      .lte("weight", 400)
+      .not("assessed_at", "is", null)
+      .order("assessed_at", { ascending: false })
+      .limit(limit),
+  ]);
+  if (assessed.error) throw assessed.error;
+  const fromAssessment = ((assessed.data ?? []) as { id: string; weight: number | string; assessed_at: string }[]).map((a) => ({
+    // Ordem igual à do banco (data da avaliação à 0h UTC); para exibir, meio-dia, senão a data volta um dia no Brasil.
+    at: Date.parse(`${a.assessed_at.slice(0, 10)}T00:00:00Z`),
+    row: {
+      id: a.id,
+      patient_id: patientId,
+      weight_kg: Number(a.weight),
+      measured_at: `${a.assessed_at.slice(0, 10)}T12:00:00-03:00`,
+      source: "assessment",
+      created_at: a.assessed_at,
+    } satisfies WeightLogRow,
+  }));
+  return [...logs.map((row) => ({ at: Date.parse(row.measured_at), row })), ...fromAssessment]
+    .sort((a, b) => b.at - a.at)
+    .slice(0, limit)
+    .map((x) => ({ ...x.row, weight_kg: Number(x.row.weight_kg) }));
+}
+
 /** Pesos confirmados com variação suspeita: "em análise" pela equipe ou "não aceitos" (mais recentes primeiro). */
 export async function getWeightsInReview(limit = 5): Promise<WeightLogRow[]> {
   const patientId = await getMyPatientId();

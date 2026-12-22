@@ -1,6 +1,6 @@
 import AdherenceByArea from "@/components/AdherenceByArea";
 import { useCurrentWeight } from "@/hooks/useCurrentWeight";
-import { vriDateText } from "@/lib/engine";
+import { kgText, n1, vriDateText, weightChange } from "@/lib/engine";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
@@ -12,7 +12,7 @@ import { comparablePoses, dayLabel, groupByPose, POSE_LABEL, poseKey, type PoseK
 import {
   getActivitySessionsSince,
   getActivityEventsSince,
-  getRecentWeightLogs,
+  getWeightSeries,
   getLatestAdherenceState,
   getMyProgressPhotos,
 } from "@/lib/api";
@@ -114,8 +114,8 @@ export default function Progress() {
     isLoading: weightLoading,
     isError: weightError,
     refetch: refetchWeight,
-  } = useQuery({ queryKey: ["weight-series"], queryFn: () => getRecentWeightLogs(60) });
-  const weightSeries = [...weightRows].reverse(); // getRecentWeightLogs vem desc -> asc (antigo->recente)
+  } = useQuery({ queryKey: ["weight-series"], queryFn: () => getWeightSeries(60) });
+  const weightSeries = [...weightRows].reverse(); // vem desc -> asc (antigo->recente)
   const hasWeight = weightSeries.length >= 2;
   const weight = useCurrentWeight();
   const startWeight = weight.data?.startKg ?? null;
@@ -299,14 +299,14 @@ export default function Progress() {
             <div>
               <h3 className="text-sm font-semibold text-foreground">Evolução do peso</h3>
               {hasWeight && (
-                <p className="text-[11px] text-muted-foreground mt-0.5">{startWeight}kg → {currentWeight}kg</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{kgText(startWeight)} → {kgText(currentWeight)}</p>
               )}
             </div>
             {hasWeight && weightDelta != null && (
               <div className={`flex items-center gap-1 px-2.5 py-1 rounded-full ${weightDelta <= 0 ? "bg-done-fill/10" : "bg-diet-fill/10"}`}>
                 {weightDelta <= 0 ? <TrendingDown size={14} className="text-done" /> : <TrendingUp size={14} className="text-diet" />}
                 <span className={`text-xs font-semibold ${weightDelta <= 0 ? "text-done" : "text-diet"}`}>
-                  {weightDelta > 0 ? "+" : ""}{weightDelta.toFixed(1)}kg
+                  {weightChange(weight.data)}
                 </span>
               </div>
             )}
@@ -325,7 +325,7 @@ export default function Progress() {
                 const hpct = 30 + norm * 70; // barra maior = peso maior
                 return (
                   <div key={w.id ?? i} className="flex-1 min-w-[26px] flex flex-col items-center gap-1">
-                    <span className="text-[10px] text-muted-foreground">{w.weight_kg}</span>
+                    <span className="text-[10px] text-muted-foreground">{n1(w.weight_kg)}</span>
                     <motion.div
                       className="w-full rounded-t-lg gradient-orange"
                       initial={{ height: 0 }}
@@ -594,7 +594,7 @@ export default function Progress() {
                 {hasWeight && weightDelta != null && (
                   <div className="p-3 rounded-xl bg-card border border-border text-center mb-5">
                     <p className={`text-lg font-bold ${weightDelta <= 0 ? "text-done" : "text-diet"}`}>
-                      {weightDelta > 0 ? "+" : ""}{weightDelta.toFixed(1)} kg
+                      {weightChange(weight.data)}
                     </p>
                     <p className="text-[10px] text-muted-foreground">variação de peso no período registrado</p>
                   </div>
