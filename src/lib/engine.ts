@@ -25,7 +25,8 @@ export function adherenceDetail(r: AdherenceAreaRow): string {
   return `${r.feito} de ${r.previsto} ${r.unidade} · registro em ${r.dias_com_registro} de ${r.dias_periodo} ${r.dias_periodo === 1 ? "dia" : "dias"}`;
 }
 
-const n1 = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+/** Peso sem a unidade, com vírgula (para o número grande com "kg" ao lado e o rótulo da barra). */
+export const n1 = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 export const kgText = (n: number | null): string => (n == null ? "--" : `${n1(n)}kg`);
 /** Variação desde o início, com o sinal certo ("-4,5kg", "+1kg"); "--" sem os dois pesos. */
 export function weightChange(w: CurrentWeight | null | undefined): string {

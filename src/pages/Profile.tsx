@@ -176,7 +176,7 @@ export default function Profile() {
           {[
             { label: "Peso atual", value: kgText(weight.data?.kg ?? null) },
             { label: "Variação", value: weightChange(weight.data) },
-            { label: "Meta", value: me.targetWeight != null ? `${me.targetWeight}kg` : "--" },
+            { label: "Meta", value: kgText(me.targetWeight) },
           ].map((s, i) => (
             <div key={i} className="bg-card rounded-xl p-3 text-center">
               <p className="text-lg font-display font-bold text-foreground">{s.value}</p>

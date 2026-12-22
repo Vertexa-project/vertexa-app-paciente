@@ -1,5 +1,5 @@
 import { useCurrentWeight } from "@/hooks/useCurrentWeight";
-import { vriDateText, weekRate, weightChange } from "@/lib/engine";
+import { kgText, n1, vriDateText, weekRate, weightChange } from "@/lib/engine";
 import ExpeditionEntryCard from "@/components/expeditions/ExpeditionEntryCard";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -649,11 +649,11 @@ export default function HomePage() {
               </button>
             </div>
             <div className="flex items-end gap-2">
-              {meLoading ? <Skeleton className="h-9 w-20 rounded" /> : <span className="text-3xl font-display font-bold text-foreground">{currentWeight ?? "--"}</span>}
+              {meLoading ? <Skeleton className="h-9 w-20 rounded" /> : <span className="text-3xl font-display font-bold text-foreground">{currentWeight != null ? n1(currentWeight) : "--"}</span>}
               <span className="text-sm text-muted-foreground mb-1">kg</span>
               {currentWeight != null && startWeight != null && <span className="text-xs text-success font-medium mb-1 ml-auto">{weightChange(weight.data)}</span>}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">Meta: {me.targetWeight ?? "--"}kg • Início: {startWeight ?? "--"}kg</p>
+            <p className="text-xs text-muted-foreground mt-1">Meta: {kgText(me.targetWeight)} • Início: {kgText(startWeight)}</p>
             <div className="mt-3 h-1.5 rounded-full bg-muted overflow-hidden">
               <motion.div
                 className="h-full rounded-full gradient-orange"
