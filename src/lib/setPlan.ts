@@ -15,7 +15,12 @@ export function setPlanText(plan: RawSetEntry[] | null | undefined): string {
   }
   return parts.join(" · ");
 }
-export const rirText = (rir: string | null | undefined): string => (rir && rir.trim() ? `RIR ${rir.trim()}` : "");
+/** A coluna guarda RIR ("1-2") ou PSE ("PSE 7") (Quadro #3428). */
+export const rirText = (rir: string | null | undefined): string => {
+  const v = (rir ?? "").trim();
+  if (!v || /^pse$/i.test(v)) return "";
+  return /^pse\b/i.test(v) ? v : `RIR ${v}`;
+};
 /** Linha única da lista: com set_plan, "1 aquecimento · 3×8-12 · RIR 1-2"; sem, o texto antigo ("3 séries • 10 reps"). */
 export function exerciseLine(ex: { sets: { reps: number }[]; setPlan?: string; rir?: string }): string {
   if (ex.setPlan) return [ex.setPlan, ex.rir ? rirText(ex.rir) : ""].filter(Boolean).join(" · ");

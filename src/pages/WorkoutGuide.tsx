@@ -892,6 +892,12 @@ export default function WorkoutGuide() {
           </>
           )}
 
+          {selectedWorkout.planNotes ? (
+            <section data-testid="plan-notes" aria-label="Observação do treino" className="mb-5 rounded-xl bg-card p-3">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-primary">Observação do treino</p>
+              <p className="whitespace-pre-line break-words text-sm text-foreground">{selectedWorkout.planNotes}</p>
+            </section>
+          ) : null}
           <PlanBlocks title="Aquecimento, cardio e mobilidade" blocks={selectedWorkout.blocks ?? []} testId="detail-blocks" />
           <PlanBlocks title="Na semana" blocks={selectedWorkout.weekBlocks ?? []} testId="detail-week-blocks" />
 
