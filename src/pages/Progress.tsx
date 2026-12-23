@@ -324,14 +324,18 @@ export default function Progress() {
                 const norm = (w.weight_kg - minW) / rangeW; // 0..1
                 const hpct = 30 + norm * 70; // barra maior = peso maior
                 return (
-                  <div key={w.id ?? i} className="flex-1 min-w-[26px] flex flex-col items-center gap-1">
+                  <div key={w.id ?? i} className="h-full flex-1 min-w-[26px] flex flex-col items-center gap-1">
                     <span className="text-[10px] text-muted-foreground">{n1(w.weight_kg)}</span>
-                    <motion.div
-                      className="w-full rounded-t-lg gradient-orange"
-                      initial={{ height: 0 }}
-                      animate={{ height: `${hpct}%` }}
-                      transition={{ duration: 0.6, delay: i * 0.06 }}
-                    />
+                    {/* a altura em % precisa de um pai com altura; sem ele a barra ficava com 0 px */}
+                    <div className="flex min-h-0 w-full flex-1 items-end">
+                      <motion.div
+                        data-testid="barra-peso"
+                        className="w-full rounded-t-lg gradient-orange"
+                        initial={{ height: 0 }}
+                        animate={{ height: `${hpct}%` }}
+                        transition={{ duration: 0.6, delay: i * 0.06 }}
+                      />
+                    </div>
                     <span className="text-[9px] text-muted-foreground">{dayMonth(w.measured_at)}</span>
                   </div>
                 );

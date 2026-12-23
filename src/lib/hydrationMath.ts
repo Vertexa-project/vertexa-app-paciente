@@ -45,3 +45,6 @@ export function glassFillPercent(liters: number, goal: number = WATER_GOAL_LITER
   if (!(goal > 0) || !(liters > 0)) return 0;
   return Math.min(100, Math.round((liters / goal) * 100));
 }
+
+/** Litros na tela: sempre com vírgula, até duas casas (0,25). */
+export const litersText = (liters: number): string => liters.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
