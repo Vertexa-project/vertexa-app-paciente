@@ -58,5 +58,9 @@ describe("Evolução do peso", () => {
     expect(screen.getByText("70,3")).toBeTruthy();
     expect(screen.getByText("72,5kg → 68kg")).toBeTruthy();
     expect(screen.getByText("-4,5kg")).toBeTruthy();
+    // D271: a barra tinha 0 px porque a coluna não tinha altura para o percentual.
+    const bar = screen.getAllByTestId("barra-peso")[0];
+    expect(bar.parentElement!.className).toMatch(/flex-1/);
+    expect(bar.parentElement!.parentElement!.className).toMatch(/h-full/);
   });
 });

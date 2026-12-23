@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase";
 import { captureException } from "@/lib/observability/sentry";
 import { getMyPatientId } from "./patient";
 import type { PhotoPose } from "@/lib/photoPose";
+import { shrinkPhoto } from "@/lib/photoShrink";
 
 // Bucket PRIVADO desde WP-STORAGE P1 (public=false). Leitura = createSignedUrl(storage_path).
 const BUCKET = "progress-photos";
@@ -115,8 +116,9 @@ export async function resolveProgressPhotoDisplayUrl(
  * WP-HARDENING B2 (depende de A5 tornar photo_url nullable): o app NÃO grava mais photo_url — o
  * fallback legado de LEITURA (resolveProgressPhotoDisplayUrl) permanece para linhas antigas.
  */
-export async function uploadProgressPhoto(file: File, pose: PhotoPose | null = null): Promise<UploadProgressPhotoResult> {
-  validateProgressPhotoFile(file); // MIME + tamanho, fail-closed antes de qualquer upload.
+export async function uploadProgressPhoto(picked: File, pose: PhotoPose | null = null): Promise<UploadProgressPhotoResult> {
+  validateProgressPhotoFile(picked); // MIME + tamanho, fail-closed antes de qualquer upload.
+  const file = await shrinkPhoto(picked);
 
   const patientId = await getMyPatientId();
   if (!patientId) throw new Error("Paciente não resolvido (patient_id ausente)");

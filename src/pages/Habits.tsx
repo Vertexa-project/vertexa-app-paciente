@@ -7,7 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { tracker } from "@/lib/eventTracker";
 import { logHydration, getHydrationTodayLiters, getRecentSleep } from "@/lib/api";
 import { formatSleepHours, SLEEP_QUALITY_LABEL } from "@/lib/sleep";
-import { WATER_GOAL_LITERS, WATER_INCREMENT_LITERS, WATER_QUICK_ML, mlToLiters, glassFillPercent } from "@/lib/hydrationMath";
+import { WATER_GOAL_LITERS, WATER_INCREMENT_LITERS, WATER_QUICK_ML, mlToLiters, glassFillPercent, litersText } from "@/lib/hydrationMath";
 import BottomNav from "@/components/BottomNav";
 import RestDayCard from "@/components/RestDayCard";
 import ComingSoonLock, { STEPS_LOCK_REASON } from "@/components/ComingSoonLock";
@@ -87,7 +87,7 @@ export default function Habits() {
               <Droplets size={20} className="text-primary" />
               <h3 className="text-sm font-semibold text-foreground">Hidratação</h3>
             </div>
-            <span className="text-xs text-muted-foreground">{water.toFixed(2)}L / {WATER_GOAL_LITERS}L</span>
+            <span className="text-xs text-muted-foreground">{litersText(water)}L / {litersText(WATER_GOAL_LITERS)}L</span>
           </div>
           <div className="h-2 rounded-full bg-muted overflow-hidden mb-4">
             <motion.div className={`h-full rounded-full ${goalReached ? "bg-success" : "gradient-orange"}`} animate={{ width: `${waterPct}%` }} />
@@ -215,11 +215,11 @@ export default function Habits() {
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
         onClick={() => addWater.mutate(WATER_INCREMENT_LITERS)}
         disabled={addWater.isPending}
-        aria-label={`Registrar +${WATER_INCREMENT_LITERS}L de água`}
+        aria-label={`Registrar +${litersText(WATER_INCREMENT_LITERS)}L de água`}
         className="fixed z-40 right-5 bottom-[148px] w-14 h-14 rounded-full bg-card border border-primary/30 shadow-lg flex flex-col items-center justify-center active:scale-95 transition-transform disabled:opacity-60"
       >
         <Droplets size={18} className="text-primary" />
-        <span className="text-[9px] font-bold text-primary leading-none mt-0.5">+{WATER_INCREMENT_LITERS}L</span>
+        <span className="text-[9px] font-bold text-primary leading-none mt-0.5">+{litersText(WATER_INCREMENT_LITERS)}L</span>
       </motion.button>
 
       <BottomNav />

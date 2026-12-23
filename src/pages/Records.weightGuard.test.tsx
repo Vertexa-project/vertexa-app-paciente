@@ -36,7 +36,7 @@ function renderRecords() {
 }
 
 async function typeWeight(value: string) {
-  const input = (await screen.findByPlaceholderText("0.0")) as HTMLInputElement;
+  const input = (await screen.findByPlaceholderText("0,0")) as HTMLInputElement;
   fireEvent.change(input, { target: { value } });
 }
 
@@ -45,7 +45,7 @@ beforeEach(() => { m.logWeight.mockClear(); m.track.mockClear(); m.last = { weig
 describe("Registrar peso — conferência antes de salvar (PDF do Ernâni, tela 03)", () => {
   it("117 → 108 em dois dias NÃO grava: pede confirmação com os números", async () => {
     renderRecords();
-    await waitFor(() => expect(screen.getByPlaceholderText("0.0")).toHaveValue(117));
+    await waitFor(() => expect(screen.getByPlaceholderText("0,0")).toHaveValue("117,0"));
     await typeWeight("108");
     fireEvent.click(screen.getByText("Salvar registro"));
     expect(await screen.findByRole("alertdialog", { name: "Conferir peso" })).toHaveTextContent("117,0 kg");
@@ -55,7 +55,7 @@ describe("Registrar peso — conferência antes de salvar (PDF do Ernâni, tela 
 
   it("'Corrigir' fecha o aviso sem gravar", async () => {
     renderRecords();
-    await waitFor(() => expect(screen.getByPlaceholderText("0.0")).toHaveValue(117));
+    await waitFor(() => expect(screen.getByPlaceholderText("0,0")).toHaveValue("117,0"));
     await typeWeight("108");
     fireEvent.click(screen.getByText("Salvar registro"));
     fireEvent.click(await screen.findByText("Corrigir"));
@@ -65,7 +65,7 @@ describe("Registrar peso — conferência antes de salvar (PDF do Ernâni, tela 
 
   it("'Confirmar' grava, mas valor fora da curva NÃO emite o marcador do VRI", async () => {
     renderRecords();
-    await waitFor(() => expect(screen.getByPlaceholderText("0.0")).toHaveValue(117));
+    await waitFor(() => expect(screen.getByPlaceholderText("0,0")).toHaveValue("117,0"));
     await typeWeight("108");
     fireEvent.click(screen.getByText("Salvar registro"));
     fireEvent.click(await screen.findByText("Confirmar 108,0 kg"));
@@ -75,7 +75,7 @@ describe("Registrar peso — conferência antes de salvar (PDF do Ernâni, tela 
 
   it("variação normal grava direto e conta no VRI", async () => {
     renderRecords();
-    await waitFor(() => expect(screen.getByPlaceholderText("0.0")).toHaveValue(117));
+    await waitFor(() => expect(screen.getByPlaceholderText("0,0")).toHaveValue("117,0"));
     await typeWeight("116.2");
     fireEvent.click(screen.getByText("Salvar registro"));
     await waitFor(() => expect(m.logWeight).toHaveBeenCalledWith({ weightKg: 116.2, suspect: false }));

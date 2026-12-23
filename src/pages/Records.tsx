@@ -25,6 +25,7 @@ import {
 import { PHOTO_POSES, POSE_LABEL, type PhotoPose } from "@/lib/photoPose";
 import { poseSeries, POSE_TIPS } from "@/lib/poseGuide";
 import { formatSleepHours, localYmd, parseSleepHours, SLEEP_QUALITY_LABEL } from "@/lib/sleep";
+import { decimalTyped } from "@/lib/decimalTyped";
 import BottomNav from "@/components/BottomNav";
 import ComingSoonLock, { NOTES_LOCK_REASON } from "@/components/ComingSoonLock";
 import NoPrescriptionYet, { NO_WORKOUT_PLAN_TITLE, NO_WORKOUT_PLAN_MESSAGE } from "@/components/NoPrescriptionYet";
@@ -91,7 +92,7 @@ export default function Records() {
     if (prefilled.current) return;
     const latest = recentWeights.data?.[0];
     if (latest) {
-      setWeightVal(Number(latest.weight_kg).toFixed(1));
+      setWeightVal(Number(latest.weight_kg).toFixed(1).replace(".", ","));
       prefilled.current = true;
     }
   }, [recentWeights.data]);
@@ -219,7 +220,7 @@ export default function Records() {
   };
 
   // ── Water ──
-  const [waterVal, setWaterVal] = useState("0.5");
+  const [waterVal, setWaterVal] = useState("0,5");
   const waterMutation = useMutation({
     mutationFn: (liters: number) => logHydration({ liters }),
     onSuccess: () => {
@@ -293,7 +294,7 @@ export default function Records() {
               <div className="bg-card rounded-2xl p-5 shadow-card">
                 <h3 className="text-sm font-semibold text-foreground mb-4">Registrar peso</h3>
                 <div className="flex items-center justify-center gap-2 mb-4">
-                  <input type="number" step="0.1" value={weightVal} placeholder="0.0" onChange={e => { setWeightVal(e.target.value); setWeightConfirm(null); }}
+                  <input type="text" inputMode="decimal" autoComplete="off" aria-label="Peso em kg" value={weightVal} placeholder="0,0" onChange={e => { setWeightVal(decimalTyped(e.target.value)); setWeightConfirm(null); }}
                     className="text-4xl font-display font-bold text-foreground bg-transparent text-center w-32 focus:outline-none" />
                   <span className="text-lg text-muted-foreground">kg</span>
                 </div>
@@ -467,7 +468,7 @@ export default function Records() {
             <motion.div key="water" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-card rounded-2xl p-5 shadow-card">
               <h3 className="text-sm font-semibold text-foreground mb-4">Registrar água</h3>
               <div className="flex items-center justify-center gap-2 mb-4">
-                <input type="number" step="0.1" value={waterVal} onChange={e => setWaterVal(e.target.value)}
+                <input type="text" inputMode="decimal" autoComplete="off" aria-label="Água em litros" value={waterVal} onChange={e => setWaterVal(decimalTyped(e.target.value))}
                   className="text-4xl font-display font-bold text-foreground bg-transparent text-center w-24 focus:outline-none" />
                 <span className="text-lg text-muted-foreground">L</span>
               </div>
