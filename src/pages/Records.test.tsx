@@ -6,13 +6,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 // A tela consulta peso/foto/ficha ao montar. O que está sob teste é a aba SONO, então a camada de
 // dados é substituída por respostas resolvidas — sem rede, sem depender de seed.
 const logSleep = vi.hoisted(() => vi.fn());
+const logHydration = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api", () => ({
   logSleep,
   getRecentSleep: vi.fn(async () => []),
   logWeight: vi.fn(),
   getRecentWeightLogs: vi.fn(async () => []),
   getWeightsInReview: vi.fn(async () => []),
-  logHydration: vi.fn(),
+  logHydration,
   uploadProgressPhoto: vi.fn(),
   getLatestProgressPhoto: vi.fn(async () => null),
   getRecentPoseShots: vi.fn(async () => []),
@@ -76,6 +77,7 @@ describe("Registros / aba Sono — registro real (WP-SLEEP-A)", () => {
     renderRecords();
     fireEvent.click(screen.getByText("Sono"));
     await screen.findByLabelText("Horas dormidas");
+    fireEvent.change(screen.getByLabelText("Horas dormidas"), { target: { value: "7,5" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(await screen.findByText("Não foi possível registrar o sono.")).toBeInTheDocument();
     expect(screen.queryByText("Sono registrado!")).not.toBeInTheDocument();
@@ -112,4 +114,21 @@ describe("Registros / aba Obs. — cadeado no lugar do textarea (WP-APP-6 item 3
       screen.queryByRole("button", { name: /Observações — em breve/ }),
     ).not.toBeInTheDocument();
   });
+});
+
+it("Água (D278): o campo começa vazio, grava só o que foi digitado e fica limpo depois de salvar", async () => {
+  logHydration.mockResolvedValue(undefined);
+  renderRecords();
+  fireEvent.click(screen.getByText("Água"));
+  const input = await screen.findByLabelText<HTMLInputElement>("Água em litros");
+  expect(input.value).toBe("");
+  fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+  expect(await screen.findByText(/valor de água válido/)).toBeInTheDocument();
+  expect(logHydration).not.toHaveBeenCalled();
+  fireEvent.change(input, { target: { value: "0.25" } });
+  expect(input.value).toBe("0,25");
+  fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+  await waitFor(() => expect(logHydration).toHaveBeenCalledTimes(1));
+  expect(logHydration.mock.calls[0][0]).toEqual({ liters: 0.25 });
+  await waitFor(() => expect(input.value).toBe(""));
 });

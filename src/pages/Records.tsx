@@ -220,11 +220,12 @@ export default function Records() {
   };
 
   // ── Water ──
-  const [waterVal, setWaterVal] = useState("0,5");
+  const [waterVal, setWaterVal] = useState("");
   const waterMutation = useMutation({
     mutationFn: (liters: number) => logHydration({ liters }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["hydrationToday"] });
+      setWaterVal("");
       flashSaved("Água registrada!");
     },
     onError: () => flashError("Não foi possível registrar a água."),
@@ -239,7 +240,7 @@ export default function Records() {
   };
 
   // ── Sono: registro real em sleep_logs (1 por dia; reenviar o mesmo dia corrige) ──
-  const [sleepHours, setSleepHours] = useState("7.5");
+  const [sleepHours, setSleepHours] = useState("");
   const [sleepQuality, setSleepQuality] = useState<number | null>(null);
   const [sleepDay, setSleepDay] = useState(localYmd());
   const recentSleep = useQuery({ queryKey: ["recentSleep"], queryFn: () => getRecentSleep(5) });
@@ -468,7 +469,7 @@ export default function Records() {
             <motion.div key="water" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-card rounded-2xl p-5 shadow-card">
               <h3 className="text-sm font-semibold text-foreground mb-4">Registrar água</h3>
               <div className="flex items-center justify-center gap-2 mb-4">
-                <input type="text" inputMode="decimal" autoComplete="off" aria-label="Água em litros" value={waterVal} onChange={e => setWaterVal(decimalTyped(e.target.value))}
+                <input type="text" inputMode="decimal" autoComplete="off" aria-label="Água em litros" placeholder="0,5" value={waterVal} onChange={e => setWaterVal(decimalTyped(e.target.value))}
                   className="text-4xl font-display font-bold text-foreground bg-transparent text-center w-24 focus:outline-none" />
                 <span className="text-lg text-muted-foreground">L</span>
               </div>
@@ -490,7 +491,8 @@ export default function Records() {
                   type="text"
                   inputMode="decimal"
                   value={sleepHours}
-                  onChange={(e) => setSleepHours(e.target.value)}
+                  placeholder="7,5"
+                  onChange={(e) => setSleepHours(decimalTyped(e.target.value))}
                   className="text-4xl font-display font-bold text-foreground bg-transparent text-center w-24 focus:outline-none"
                 />
                 <span className="text-lg text-muted-foreground">h</span>
