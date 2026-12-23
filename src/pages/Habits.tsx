@@ -94,7 +94,7 @@ export default function Habits() {
           </div>
           <div className="flex items-center justify-center gap-6">
             <div className="text-center">
-              <span className="text-3xl font-display font-bold text-foreground">{water.toFixed(2)}</span>
+              <span className="text-3xl font-display font-bold text-foreground">{litersText(water)}</span>
               <span className="text-sm text-muted-foreground ml-1">L hoje</span>
             </div>
             <div role="img" aria-label={`Copo ${glassFillPercent(water)}% da meta`} className="relative w-10 h-14 rounded-b-xl rounded-t-sm border-2 border-primary/50 overflow-hidden bg-muted/40 shrink-0">

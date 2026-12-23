@@ -63,6 +63,11 @@ function dayMonth(iso: string): string {
   return new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
 }
 
+/** O gráfico abre no peso mais recente; os antigos ficam ao arrastar. */
+const showLatestWeight = (el: HTMLDivElement | null) => {
+  if (el) el.scrollLeft = el.scrollWidth;
+};
+
 export default function Progress() {
   const navigate = useNavigate();
   const [period, setPeriod] = useState<Period>("7d");
@@ -319,7 +324,7 @@ export default function Progress() {
               <button onClick={() => refetchWeight()} className="text-[11px] font-semibold text-primary">Tentar novamente</button>
             </div>
           ) : hasWeight ? (
-            <div className="flex items-end gap-2 h-28 overflow-x-auto">
+            <div ref={showLatestWeight} className="flex items-end gap-2 h-28 overflow-x-auto">
               {weightSeries.map((w, i) => {
                 const norm = (w.weight_kg - minW) / rangeW; // 0..1
                 const hpct = 30 + norm * 70; // barra maior = peso maior
