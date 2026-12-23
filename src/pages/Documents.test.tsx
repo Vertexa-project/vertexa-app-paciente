@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({ list: [] as unknown[], throws: false, open: vi.f
 vi.mock("@/lib/api", () => ({
   getMyDeliveries: vi.fn(async () => { if (api.throws) throw new Error("x"); return api.list; }),
   openDelivery: api.open,
+  getMyClinicBrand: vi.fn(async () => ({ name: "Clínica Teste", logoUrl: "https://x/logo.png", color: null })),
 }));
 vi.mock("@/components/BottomNav", () => ({ default: () => null }));
 
@@ -49,5 +50,13 @@ describe("Meus documentos (app do paciente)", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Treino · Ficha 1/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível abrir o documento. Tente novamente.");
     expect(screen.getByText("Treino · Ficha 1")).toBeInTheDocument();
+  });
+});
+
+// Quadro #3428 C12: cabeçalho com a marca da clínica.
+describe("Meus documentos: marca da clínica", () => {
+  it("mostra a logo da clínica no topo", async () => {
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><Documents /></MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByAltText("Logo de Clínica Teste")).toHaveAttribute("src", "https://x/logo.png");
   });
 });

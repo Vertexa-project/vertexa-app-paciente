@@ -8,6 +8,7 @@ import { MsArrowBack as ArrowLeft, MsIcon } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cancelAppointment, cancelSecretaryRequest, confirmPresence, getMyAgenda } from "@/lib/api/agenda";
 import { agendaError, CANCEL_RULE, daysText, PERIOD_LABEL, canAct, isUpcoming, requestStatusText, safeTeleUrl, statusText, teleText, whenBR, type MyAppointment, type MyRequest } from "@/lib/agenda";
+import ClinicBadge from "@/components/ClinicBadge";
 
 const btnMain = "flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60";
 const btnSoft = "flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card text-sm font-medium text-foreground disabled:opacity-60";
@@ -111,6 +112,8 @@ export default function MyAppointments() {
   return (
     <div className="min-h-screen bg-background pb-20">
       <div className="mx-auto max-w-[430px] px-5 pt-14">
+        {/* Quadro #3428 C12: marca da clínica no cabeçalho. */}
+        <ClinicBadge className="mb-4" />
         <div className="mb-6 flex items-center gap-3">
           <button onClick={() => navigate(-1)} aria-label="Voltar" className="flex h-10 w-10 items-center justify-center rounded-full bg-card"><ArrowLeft size={20} className="text-foreground" /></button>
           <h1 className="font-display text-xl font-bold text-foreground">Minhas consultas</h1>

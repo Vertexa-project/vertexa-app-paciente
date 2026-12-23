@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getMyDeliveries, openDelivery } from "@/lib/api";
 import { DELIVERY_KIND_LABEL, downloadName, fileSizeText, sentDateBR, type DeliveryRow } from "@/lib/deliveries";
 import { captureException } from "@/lib/observability/sentry";
+import ClinicBadge from "@/components/ClinicBadge";
 
 /** Meus documentos: PDFs com a marca da clínica (treino, plano alimentar, relatórios) enviados pela equipe. */
 export default function Documents() {
@@ -38,6 +39,8 @@ export default function Documents() {
   return (
     <div className="min-h-screen bg-background pb-20">
       <div className="max-w-[430px] mx-auto px-5 pt-14">
+        {/* Quadro #3428 C12: marca da clínica no cabeçalho. */}
+        <ClinicBadge className="mb-4" />
         <div className="flex items-center gap-3 mb-6">
           <button onClick={() => navigate(-1)} aria-label="Voltar" className="w-10 h-10 rounded-full bg-card flex items-center justify-center">
             <ArrowLeft size={20} className="text-foreground" />
