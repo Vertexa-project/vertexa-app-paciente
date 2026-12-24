@@ -44,7 +44,7 @@ describe("Resumo da semana (PDF do Ernâni, tela 17)", () => {
   it("card de pontos: VRI, sequência, metas cumpridas, um ponto forte e um a melhorar", async () => {
     renderIt();
     const c = await screen.findByTestId("points-card");
-    for (const t of ["84 de 100", "9 dias", "1 de 2", "4 de 4 treinos · cumprida", "sem registro", "Treinos consistentes: 14 de 16", "ainda não há registro nos últimos 7 dias"]) expect(c).toHaveTextContent(t);
+    for (const t of ["84VRI de 100", "9 dias", "1 de 2", "4 de 4 treinos · cumprida", "sem registro", "Treinos consistentes: 14 de 16", "ainda não há registro nos últimos 7 dias"]) expect(c).toHaveTextContent(t);
   });
   it("sem dado: falta registro, nunca 0% nem elogio", async () => {
     api.points = { ...POINTS, vri: null, streak: null, goals: [], goals_met: 0, goals_total: 0, strong: null, strong_empty: "Ainda não há registro suficiente para apontar um ponto forte.", improve: null, improve_empty: "Ainda não há registro suficiente." };
