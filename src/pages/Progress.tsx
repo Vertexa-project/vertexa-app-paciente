@@ -26,7 +26,9 @@ import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import FramedPhoto from "@/components/FramedPhoto";
 import { photoCaption, weightNear } from "@/lib/photoWeight";
 import BottomNav from "@/components/BottomNav";
-import DynamicBodyMap from "@/components/DynamicBodyMap";
+import MuscleHeatMap from "@/components/home/MuscleHeatMap";
+import { useMyMuscleMap } from "@/hooks/useTrainingWeek";
+import { EMPTY_TEXT, isEmptyPeriod } from "@/lib/muscleVolume";
 
 type Period = "7d" | "14d" | "28d";
 const periodLabels: Record<Period, string> = { "7d": "7 dias", "14d": "14 dias", "28d": "28 dias" };
@@ -67,6 +69,13 @@ function dayMonth(iso: string): string {
 const showLatestWeight = (el: HTMLDivElement | null) => {
   if (el) el.scrollLeft = el.scrollWidth;
 };
+
+function WeekMuscleMap() {
+  const { data: map, isLoading, isError, refetch } = useMyMuscleMap("week");
+  if (isLoading) return <div className="mx-auto h-[170px] w-full animate-pulse rounded-2xl bg-muted/40" aria-busy="true" />;
+  if (isError || !map) return <p className="text-xs text-muted-foreground">Não foi possível carregar agora. <button onClick={() => refetch()} className="font-semibold text-primary">Tentar novamente</button></p>;
+  return isEmptyPeriod(map.current) ? <p className="text-sm text-muted-foreground">{EMPTY_TEXT}</p> : <MuscleHeatMap map={map} />;
+}
 
 export default function Progress() {
   const navigate = useNavigate();
@@ -172,18 +181,18 @@ export default function Progress() {
           </div>
         </div>
 
-        {/* ═══ LAYER 1: Body Map / Recovery (REAL, inalterado) ═══ */}
+        {/* ═══ LAYER 1: mapa muscular da semana (séries por grupo) ═══ */}
         <motion.div {...anim(0.05)} className="bg-card rounded-2xl p-5 shadow-card mb-5 overflow-hidden">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-primary/15 flex items-center justify-center">
                 <Activity size={14} className="text-primary" />
               </div>
-              <h2 className="text-base font-display font-semibold text-foreground">Recuperação corporal</h2>
+              <h2 className="text-base font-display font-semibold text-foreground">Mapa muscular</h2>
             </div>
           </div>
-          <p className="text-[11px] text-muted-foreground mb-5 ml-9">Leitura do seu corpo nos últimos dias</p>
-          <DynamicBodyMap />
+          <p className="text-[11px] text-muted-foreground mb-5 ml-9">Séries por grupo nesta semana</p>
+          <WeekMuscleMap />
         </motion.div>
 
         {/* ═══ LAYER 2: Period selector + nº de treinos REAL (escopo do seletor) ═══ */}

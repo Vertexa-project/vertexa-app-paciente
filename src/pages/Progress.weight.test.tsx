@@ -35,7 +35,7 @@ vi.mock("@/lib/eventTracker", () => ({ tracker: { track: vi.fn() } }));
 vi.mock("@/components/AdherenceByArea", () => ({ default: () => null }));
 vi.mock("@/components/WeeklyKcalCard", () => ({ default: () => null }));
 vi.mock("@/components/BottomNav", () => ({ default: () => null }));
-vi.mock("@/components/DynamicBodyMap", () => ({ default: () => null }));
+vi.mock("@/hooks/useTrainingWeek", () => ({ useMyMuscleMap: () => ({ data: undefined, isLoading: true, isError: false, refetch: vi.fn() }) }));
 
 const { default: Progress } = await import("./Progress");
 const { getWeightSeries } = await import("@/lib/api/weight");

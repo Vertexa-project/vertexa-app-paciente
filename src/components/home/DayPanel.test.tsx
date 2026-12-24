@@ -97,7 +97,7 @@ describe("Painel do dia / com dado", () => {
     expect(new Set(bandOf("lats"))).toEqual(new Set(["2"]));
     expect(new Set(bandOf("biceps"))).toEqual(new Set(["1"]));
     expect(bandOf("abs")).toEqual([]);
-    expect(screen.getByRole("img", { name: /Peito: Muito/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /Peito: Na meta/ })).toBeInTheDocument();
     expect(screen.getByTestId("mhm-legend")).toBeInTheDocument();
   });
 

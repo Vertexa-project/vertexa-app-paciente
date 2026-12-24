@@ -33,9 +33,9 @@ describe("MuscleVolumeCard (app, 'Músculos trabalhados')", () => {
     renderIt();
     expect(await screen.findByTestId("mm-row-chest")).toHaveAttribute("data-band", "2");
     expect(screen.getAllByTestId(/^mm-row-/)).toHaveLength(13);
-    expect(screen.getByTestId("mm-row-chest")).toHaveTextContent("8 séries · Moderado");
+    expect(screen.getByTestId("mm-row-chest")).toHaveTextContent("8 séries · Abaixo da meta");
     expect(screen.getByTestId("mm-row-triceps")).toHaveTextContent("Só como apoio");
-    expect(screen.getByTestId("mm-legend")).toHaveTextContent("Muito: 12 séries ou mais por semana");
+    expect(screen.getByTestId("mm-legend")).toHaveTextContent("Na meta: 10 a 20 por semana");
     expect(screen.getByTestId("mm-source")).toHaveTextContent("registradas durante o treino");
     expect(screen.getByTestId("mm-compare")).toHaveTextContent("não tem treino registrado");
   });
