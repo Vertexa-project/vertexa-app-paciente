@@ -25,15 +25,18 @@ export async function getMyDeliveries(): Promise<DeliveryRow[]> {
   return ((data ?? []) as unknown as RawDelivery[]).map(({ sender, ...d }) => ({ ...d, sender_name: sender?.profile?.full_name ?? null }));
 }
 
-/** URL assinada (10 min) do arquivo; abre/baixa no clique e marca como visto. */
-export async function openDelivery(d: Pick<DeliveryRow, "id" | "file_path" | "first_opened_at">): Promise<string> {
+/** URL assinada (10 min) do arquivo; abre/baixa no clique. Depois de abrir, a tela chama markDeliveryOpened. */
+export async function openDelivery(d: Pick<DeliveryRow, "file_path">): Promise<string> {
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(d.file_path, SIGNED_URL_TTL_SECONDS);
   if (error || !data?.signedUrl) throw error ?? new Error("Não foi possível gerar o link do documento.");
-  if (!d.first_opened_at) {
-    // Melhor esforço: o "visto" não pode impedir a leitura do documento.
-    void supabase.rpc("mark_delivery_opened", { p_delivery_id: d.id });
-  }
   return data.signedUrl;
+}
+
+/** Registra o "visto" (tira o selo Novo e avisa a clínica). Precisa do await: a chamada do Supabase só sai quando alguém espera por ela. */
+export async function markDeliveryOpened(d: Pick<DeliveryRow, "id" | "first_opened_at">): Promise<void> {
+  if (d.first_opened_at) return;
+  const { error } = await supabase.rpc("mark_delivery_opened", { p_delivery_id: d.id });
+  if (error) throw error;
 }
 
 /** Lembretes de exame e retorno que a clínica cadastrou para este paciente (abertos). A janela de aviso é decidida em reminders.ts. */

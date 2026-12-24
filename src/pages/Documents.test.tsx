@@ -3,10 +3,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const api = vi.hoisted(() => ({ list: [] as unknown[], throws: false, open: vi.fn(async (_d: unknown) => "https://x/signed") }));
+const api = vi.hoisted(() => ({ list: [] as unknown[], throws: false, open: vi.fn(async (_d: unknown) => "https://x/signed"), seen: vi.fn(async (_d: unknown) => undefined) }));
 vi.mock("@/lib/api", () => ({
   getMyDeliveries: vi.fn(async () => { if (api.throws) throw new Error("x"); return api.list; }),
   openDelivery: api.open,
+  markDeliveryOpened: api.seen,
   getMyClinicBrand: vi.fn(async () => ({ name: "Clínica Teste", logoUrl: "https://x/logo.png", color: null })),
 }));
 vi.mock("@/components/BottomNav", () => ({ default: () => null }));
@@ -16,7 +17,7 @@ import Documents from "./Documents";
 const d = (id: string, extra: object = {}) => ({ id, kind: "treino", title: `Treino · Ficha ${id}`, file_path: `p/${id}.pdf`, mime_type: "application/pdf", file_size_bytes: 200 * 1024, sent_at: "2026-11-17T01:30:00Z", first_opened_at: null, sender_name: "Dr. Edu", ...extra });
 const view = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Documents /></MemoryRouter></QueryClientProvider>);
 
-beforeEach(() => { api.list = []; api.throws = false; api.open.mockClear(); });
+beforeEach(() => { api.list = []; api.throws = false; api.open.mockClear(); api.seen.mockClear(); });
 
 describe("Meus documentos (app do paciente)", () => {
   it("lista o que a clínica enviou: tipo, data de Brasília, quem enviou, tamanho e etiqueta Novo", async () => {
@@ -42,6 +43,16 @@ describe("Meus documentos (app do paciente)", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Treino · Ficha 1/ }));
     await waitFor(() => expect(api.open).toHaveBeenCalledTimes(1));
     expect(api.open.mock.calls[0][0]).toMatchObject({ id: "1", file_path: "p/1.pdf", first_opened_at: null });
+    await waitFor(() => expect(api.seen).toHaveBeenCalledTimes(1));
+    expect(api.seen.mock.calls[0][0]).toMatchObject({ id: "1" });
+  });
+  it("falha no registro de visto não vira erro para o paciente", async () => {
+    api.list = [d("1")];
+    api.seen.mockRejectedValueOnce(new Error("x"));
+    view();
+    fireEvent.click(await screen.findByRole("button", { name: /Treino · Ficha 1/ }));
+    await waitFor(() => expect(api.seen).toHaveBeenCalled());
+    expect(screen.queryByRole("alert")).toBeNull();
   });
   it("falha ao abrir: mensagem, sem quebrar a lista", async () => {
     api.list = [d("1")];

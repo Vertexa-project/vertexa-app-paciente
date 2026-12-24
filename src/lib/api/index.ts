@@ -19,7 +19,7 @@ export type {
 export { logActivityEvent, getActivityEventsSince, getWorkoutCompletionsSince } from "./events";
 export type { LogActivityEventInput } from "./events";
 export { getMuscleRecovery } from "./recovery";
-export { getMyDeliveries, openDelivery, getMyReminders } from "./clinicDocs";
+export { getMyDeliveries, markDeliveryOpened, openDelivery, getMyReminders } from "./clinicDocs";
 export { getMyNutritionPlan } from "./plan";
 export type { MealView, NutritionPlanView, PlanTargets } from "./plan";
 export { toggleMealDone, registerMealOption, getMealsDoneToday, getMealAdherenceToday } from "./meals";

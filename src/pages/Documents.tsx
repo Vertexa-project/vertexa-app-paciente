@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 import BottomNav from "@/components/BottomNav";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getMyDeliveries, openDelivery } from "@/lib/api";
+import { getMyDeliveries, markDeliveryOpened, openDelivery } from "@/lib/api";
 import { DELIVERY_KIND_LABEL, downloadName, fileSizeText, sentDateBR, type DeliveryRow } from "@/lib/deliveries";
 import { captureException } from "@/lib/observability/sentry";
 import ClinicBadge from "@/components/ClinicBadge";
@@ -28,7 +28,10 @@ export default function Documents() {
       document.body.appendChild(a);
       a.click();
       a.remove();
-      qc.invalidateQueries({ queryKey: ["myDeliveries"] });
+      // Melhor esforço, depois de abrir: o "visto" não pode atrasar nem impedir a leitura do documento.
+      markDeliveryOpened(d)
+        .catch((e) => captureException(e, { source: "supabase", scope: "mark-delivery-opened" }))
+        .finally(() => qc.invalidateQueries({ queryKey: ["myDeliveries"] }));
     },
     onError: (e) => {
       captureException(e, { source: "storage", scope: "open-delivery" });
