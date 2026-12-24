@@ -9,15 +9,14 @@ vi.mock("@/lib/supabase", () => {
   const del: Record<string, unknown> = {}; del.eq = () => del; del.then = (r: (v: unknown) => void) => r({ error: null });
   return { supabase: { from: () => ({ select: () => sel, delete: () => del, insert: (row: Record<string, unknown>) => { h.inserted = row; return Promise.resolve({ error: null }); } }) } };
 });
-import { getMealAdherenceToday, getMealLogsSince, getMealsDoneToday, registerMealOption } from "./meals";
+import { getMealAdherenceToday, getMealsDoneToday, registerMealOption } from "./meals";
 beforeEach(() => { h.rows = []; h.inserted = null; });
 
 describe("meal_logs.portion (Quadro #3429)", () => {
-  it("Pulei (portion 0) não conta como refeição feita: adesão de hoje, conjunto de feitas e janela semanal ignoram", async () => {
+  it("Pulei (portion 0) não conta como refeição feita: adesão de hoje e conjunto de feitas ignoram", async () => {
     h.rows = [{ meal_id: "m1", consumed_on: "2026-12-17", portion: 1 }, { meal_id: "m2", consumed_on: "2026-12-17", portion: 0 }, { meal_id: "m3", consumed_on: "2026-12-17", portion: 0.5 }];
     expect([...(await getMealsDoneToday())].sort()).toEqual(["m1", "m3"]);
     expect(await getMealAdherenceToday()).toEqual({ done: 2, total: 3 });
-    expect(await getMealLogsSince("2026-12-14")).toHaveLength(2);
   });
   it("linha sem a coluna (antes da migração) vale 1", async () => {
     h.rows = [{ meal_id: "m1", consumed_on: "2026-12-17" }];

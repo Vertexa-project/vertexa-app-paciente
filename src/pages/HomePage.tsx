@@ -144,8 +144,7 @@ export default function HomePage() {
   // isLoading afirmaria "você não tem índice" quando o app está é sem rede. Segue o Perfil.
   const adherenceLoading = adherenceQuery.isPending;
   // Sem state não há ação derivável. A guarda fica AQUI, na chamada, e não dentro do motor.
-  // PDF do Ernâni (tela 01): "Registro rápido" SUBSTITUI o elogio automático — fica só o alerta de retomada.
-  const autoActions = state ? getAutoActions(state).filter((x) => x.id !== "positive") : [];
+  const autoActions = state ? getAutoActions(state) : [];
   const statusInfo = state ? statusLabels[state.status] ?? statusLabels["em_acompanhamento"] : null;
 
   useEffect(() => { tracker.track('home_viewed'); }, []);

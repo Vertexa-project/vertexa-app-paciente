@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { cardStats, shareOrDownload, wrapLines } from "./weeklyCard";
 import type { WeeklySummary } from "./weeklySummary";
+import type { WeekPoints } from "./weekPoints";
 
 const S = (o: Partial<WeeklySummary> = {}): WeeklySummary => ({
   rangeStart: "2026-10-19", rangeEnd: "2026-10-25", isClosed: true, kcalByDay: [0, 0, 0, 0, 0, 0, 0], kcalTotal: 1250, kcalAvgPerDay: null, kcalVsPrevPct: null,
-  workoutsDone: 3, workoutsPlanned: 5, streak: 1, vriDelta: null, score: null, mealsPct: 72, ...o,
+  ...o,
 });
+const P = (o: Partial<WeekPoints> = {}) => ({ vri: 84, streak: 1, goals_met: 2, goals_total: 3, ...o }) as WeekPoints;
 const m = (s: string) => s.length * 10;
 
 describe("cartão do resumo", () => {
@@ -19,15 +21,15 @@ describe("cartão do resumo", () => {
     expect(wrapLines("supercalifragilistico a", 50, m)).toEqual(["supercalifragilistico", "a"]);
     expect(wrapLines("   ", 50, m)).toEqual([]);
   });
-  it("números do cartão: treinos, sequência no singular, refeições e kcal", () => {
-    const st = cardStats(S());
-    expect(st.map((x) => x.value)).toEqual(["3/5", "1 dia", "72%", "1.250"]);
+  it("números do cartão: VRI, sequência no singular, metas e kcal", () => {
+    const st = cardStats(S(), P());
+    expect(st.map((x) => x.value)).toEqual(["84", "1 dia", "2 de 3", "1.250"]);
     expect(st[3].label).toBe("kcal estimadas");
   });
-  it("sem ficha e sem plano alimentar: rótulos honestos", () => {
-    const st = cardStats(S({ workoutsPlanned: 0, workoutsDone: 2, mealsPct: null }));
-    expect(st[0]).toEqual({ value: "2", label: "dias com treino" });
-    expect(st[2]).toEqual({ value: "—", label: "sem plano alimentar" });
+  it("sem registro: traço e o motivo, nunca 0%", () => {
+    const st = cardStats(S(), P({ vri: null, streak: null, goals_met: 0, goals_total: 0 }));
+    expect(st.slice(0, 3).map((x) => x.value)).toEqual(["—", "—", "—"]);
+    expect(st[2].label).toBe("metas: sem registro suficiente");
   });
 });
 

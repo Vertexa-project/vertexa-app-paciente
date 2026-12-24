@@ -7,7 +7,7 @@
 const POOLS: readonly (readonly string[])[] = [
   // 0 -- domingo
   [
-    "Domingo de cuidado com você mesmo. Que semana incrível, [nome]!",
+    "Domingo de cuidado com você mesmo. Uma boa semana começa agora, [nome]!",
     "Última chance da semana — ou primeiro passo pra próxima. Você decide.",
     "Domingou com consciência. Amanhã começa tudo de novo — e você já tá pronto.",
   ],
@@ -39,7 +39,7 @@ const POOLS: readonly (readonly string[])[] = [
   ],
   // 5 -- sexta
   [
-    "Sextou com tudo! Você foi incrível essa semana, [nome].",
+    "Sextou! Um registro de cada vez, [nome].",
     "Última ficha da semana. Finaliza com a sua cara.",
     "Sexta com treino é o melhor presente que você dá pra si mesmo.",
   ],

@@ -22,7 +22,7 @@ export { getMuscleRecovery } from "./recovery";
 export { getMyDeliveries, openDelivery, getMyReminders } from "./clinicDocs";
 export { getMyNutritionPlan } from "./plan";
 export type { MealView, NutritionPlanView, PlanTargets } from "./plan";
-export { toggleMealDone, registerMealOption, getMealsDoneToday, getMealAdherenceToday, getMealLogsSince } from "./meals";
+export { toggleMealDone, registerMealOption, getMealsDoneToday, getMealAdherenceToday } from "./meals";
 export type { ToggleMealDoneInput, MealAdherence } from "./meals";
 export { logActivitySession, getRecentActivitySessions, getActivitySessionsSince } from "./activities";
 export type { LogActivitySessionInput, ActivitySessionRow } from "./activities";
@@ -35,7 +35,7 @@ export {
 } from "./supplements";
 export type { SupplementRow, ToggleSupplementTakenInput, SupplementAdherence } from "./supplements";
 export { getLatestAdherenceState, getAdherenceHistory, getStreakSummary } from "./adherence";
-export { getMyWeeklyNote } from "./weeklyNote";
+export { getMyWeekPoints } from "./weekPoints";
 export { isInRanking, joinRanking, leaveRanking, getClinicRanking } from "./ranking";
 export { exportMyData, getMyDeletionRequest, requestAccountDeletion, cancelAccountDeletion } from "./account";
 export {

@@ -62,9 +62,7 @@ export function getContextualMessage(state: Omit<AdherenceState, 'contextualMess
   if (state.level === 'risco') return 'Sua constância caiu. Que tal retomar hoje?';
   if (state.level === 'baixa') return 'Você está há alguns dias sem registrar hábitos. Vamos voltar?';
   if (state.daysSinceLastInteraction >= 3) return 'Sentimos sua falta! Hoje é um bom dia para retomar.';
-  if (state.score >= 90) return 'Você está arrasando! Continue assim.';
-  if (state.score >= 80) return 'VRI alto! Sua constância está fazendo a diferença.';
-  if (state.score >= 65) return 'Você está indo bem nesta semana. Falta pouco para fechar sua meta!';
+  // sem elogio aqui: o VRI tem piso 70 e não confirma desempenho (elogio só no card de pontos, com o registro)
   return 'Vamos manter sua constância hoje. Cada passo conta!';
 }
 
@@ -130,18 +128,6 @@ export function getAutoActions(state: AdherenceState): AutoAction[] {
       icon: 'warning',
       priority: 'high',
       triggerCondition: 'no_interaction_3d',
-    });
-  }
-
-  if (state.score >= 80) {
-    actions.push({
-      id: 'positive',
-      type: 'reinforcement',
-      title: 'Você está incrível!',
-      message: 'Seu VRI está alto. Continue registrando seus hábitos.',
-      icon: 'local_fire_department',
-      priority: 'low',
-      triggerCondition: 'high_adherence',
     });
   }
 

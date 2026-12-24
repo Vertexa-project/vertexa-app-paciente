@@ -40,7 +40,7 @@ vi.mock("@/lib/api", () => ({
   getSupplementsTakenToday: vi.fn(async () => new Set()),
   toggleSupplementTaken: vi.fn(),
   getMyWorkoutPlan: vi.fn(async () => api.workouts),
-  getMyWeeklyNote: vi.fn(async () => api.note),
+  getMyWeekPoints: vi.fn(async () => ({ note: api.note ? { body: api.note, author: "Dra. Teste", date: "2026-12-22" } : null })),
   getMyDeliveries: vi.fn(async () => []),
   getMyReminders: vi.fn(async () => []),
   getRecentWeightLogs: vi.fn(async () => []),
@@ -320,5 +320,6 @@ describe("Home / tigrezinho e avatar (redesign P7)", () => {
     api.note = "Semana de reforçar a água.";
     renderHome();
     expect(await screen.findByText("Semana de reforçar a água.")).toBeInTheDocument();
+    expect(screen.getByTestId("team-note")).toHaveTextContent("Dra. Teste · 22/12/2026");
   });
 });

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildWeeklySummary, rangeLabel, scoreBefore, weekDays, weekStart, type WeeklyInputs } from "./weeklySummary";
+import { buildWeeklySummary, rangeLabel, weekDays, weekStart, type WeeklyInputs } from "./weeklySummary";
 
 // 21/10/2026 é quarta-feira → semana de 19/10 (seg) a 25/10 (dom)
 const WED = new Date(2026, 9, 21, 15, 0);
 const SUN = new Date(2026, 9, 25, 21, 0);
 
 const BASE: WeeklyInputs = {
-  today: WED, workouts: [], sessions: [], plannedWorkoutDays: 5, mealLogs: [], mealsPerDay: 4, streak: 3, score: 84, scoreAtWeekStart: 78,
+  today: WED, workouts: [], sessions: [],
 };
 
 describe("resumo da semana (PDF do Ernâni, tela 17)", () => {
@@ -30,25 +30,6 @@ describe("resumo da semana (PDF do Ernâni, tela 17)", () => {
     const withPrev = buildWeeklySummary({ ...BASE, workouts: [{ day: "2026-10-19", kcal: 540 }, { day: "2026-10-12", kcal: 500 }] });
     expect(withPrev.kcalVsPrevPct).toBe(8);
     expect(buildWeeklySummary({ ...BASE, workouts: [{ day: "2026-10-19", kcal: 540 }] }).kcalVsPrevPct).toBeNull();
-  });
-
-  it("treinos: dias distintos na semana, não eventos", () => {
-    const s = buildWeeklySummary({ ...BASE, workouts: [{ day: "2026-10-19", kcal: 1 }, { day: "2026-10-19", kcal: 1 }, { day: "2026-10-20", kcal: 1 }, { day: "2026-10-12", kcal: 1 }] });
-    expect(s.workoutsDone).toBe(2);
-    expect(s.workoutsPlanned).toBe(5);
-  });
-
-  it("refeições: marcadas / (por dia × dias já passados)", () => {
-    const logs = Array.from({ length: 6 }, () => ({ consumed_on: "2026-10-20" })).concat([{ consumed_on: "2026-10-30" }]); // futuro não conta
-    expect(buildWeeklySummary({ ...BASE, mealLogs: logs }).mealsPct).toBe(Math.round((6 / 12) * 100));
-    expect(buildWeeklySummary({ ...BASE, mealsPerDay: 0 }).mealsPct).toBeNull();
-  });
-
-  it("VRI: variação desde o começo da semana; sem base, nada", () => {
-    expect(buildWeeklySummary(BASE).vriDelta).toBe(6);
-    expect(buildWeeklySummary({ ...BASE, scoreAtWeekStart: null }).vriDelta).toBeNull();
-    expect(scoreBefore([{ score: 90, at: "2026-10-20T10:00:00" }, { score: 78, at: "2026-10-15T10:00:00" }], weekStart(WED))).toBe(78);
-    expect(scoreBefore([{ score: 90, at: "2026-10-20T10:00:00" }], weekStart(WED))).toBeNull();
   });
 
   it("semana fechada só no domingo", () => {

@@ -24,12 +24,6 @@ export interface WeeklyInputs {
   today: Date;
   workouts: WorkoutDone[];        // treinos concluídos (qualquer semana)
   sessions: SessionKcal[];        // atividades complementares
-  plannedWorkoutDays: number;     // dias de treino na ficha (0 = sem ficha)
-  mealLogs: { consumed_on: string }[]; // marcas de refeição feitas (qualquer semana)
-  mealsPerDay: number;            // refeições do plano (0 = sem plano)
-  streak: number;
-  score: number | null;
-  scoreAtWeekStart: number | null;
 }
 
 export interface WeeklySummary {
@@ -39,12 +33,6 @@ export interface WeeklySummary {
   kcalTotal: number;
   kcalAvgPerDay: number | null;    // média sobre os dias já passados (incl. hoje)
   kcalVsPrevPct: number | null;    // % vs semana anterior; null sem base
-  workoutsDone: number;            // dias distintos com treino na semana
-  workoutsPlanned: number;
-  streak: number;
-  vriDelta: number | null;
-  score: number | null;
-  mealsPct: number | null;
 }
 
 const sumBy = <T,>(rows: T[], pick: (r: T) => number) => rows.reduce((a, r) => a + pick(r), 0);
@@ -63,29 +51,13 @@ export function buildWeeklySummary(i: WeeklyInputs): WeeklySummary {
   const kcalTotal = sumBy(kcalByDay, (n) => n);
   const prevTotal = sumBy(prevDays, kcalOn);
 
-  const workoutsDone = new Set(i.workouts.filter((w) => days.includes(w.day)).map((w) => w.day)).size;
-  const mealsDone = i.mealLogs.filter((m) => days.includes(m.consumed_on) && m.consumed_on <= todayKey).length;
-  const mealsExpected = i.mealsPerDay * elapsed;
-
   return {
     rangeStart: days[0], rangeEnd: days[6],
     isClosed: todayKey >= days[6],
     kcalByDay, kcalTotal,
     kcalAvgPerDay: kcalTotal > 0 ? Math.round(kcalTotal / elapsed) : null,
     kcalVsPrevPct: prevTotal > 0 ? Math.round(((kcalTotal - prevTotal) / prevTotal) * 100) : null,
-    workoutsDone, workoutsPlanned: i.plannedWorkoutDays,
-    streak: i.streak,
-    vriDelta: i.score !== null && i.scoreAtWeekStart !== null ? i.score - i.scoreAtWeekStart : null,
-    score: i.score,
-    mealsPct: mealsExpected > 0 ? Math.min(100, Math.round((mealsDone / mealsExpected) * 100)) : null,
   };
-}
-
-/** Último VRI conhecido até o fim do dia anterior ao início da semana (histórico em ordem decrescente). */
-export function scoreBefore(historyDesc: { score: number; at: string }[], start: Date): number | null {
-  const cutoff = start.getTime();
-  const row = historyDesc.find((r) => new Date(r.at).getTime() < cutoff);
-  return row ? row.score : null;
 }
 
 /** "21 a 27 out" / "28 set a 4 out". */

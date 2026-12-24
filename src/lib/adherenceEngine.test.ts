@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import * as adherenceEngine from "./adherenceEngine";
-import { adherenceStateFromSnapshot, type PersistedAdherenceSnapshot } from "./adherenceEngine";
+import { adherenceStateFromSnapshot, getAutoActions, type PersistedAdherenceSnapshot } from "./adherenceEngine";
 
 // ─────────────────────────────────────────────────────────────────────────────────────────
 // WP-METRIC-1b — TESTES QUE TRAVAM A AUSÊNCIA.
@@ -107,3 +107,12 @@ describe("adherenceStateFromSnapshot: MAPEIA, não calcula", () => {
     expect(st.lastScoreChange).toBe(0);
   });
 });
+
+describe("sem elogio tirado só do VRI (Quadro #3428, C16)", () => {
+  it("VRI alto não vira elogio na frase nem nas ações", () => {
+    const st = adherenceStateFromSnapshot({ score: 95, level: "alta", status: "em_acompanhamento", streak: 0, weeklyCompletionRate: null, riskFactors: [], positiveFactors: [] });
+    expect(st.contextualMessage).not.toMatch(/arrasando|indo bem|incrível|fazendo a diferença/i);
+    expect(JSON.stringify(getAutoActions(st))).not.toMatch(/incrível|excelente/i);
+  });
+});
+
