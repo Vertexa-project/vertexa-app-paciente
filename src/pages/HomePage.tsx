@@ -30,6 +30,7 @@ import { localYmd, SLEEP_GOAL_HOURS } from "@/lib/sleep";
 import ClinicBadge from "@/components/ClinicBadge";
 import MascotCard from "@/components/MascotCard";
 import TeamNoteCard from "@/components/TeamNoteCard";
+import FollowupCard from "@/components/FollowupCard";
 import RoutineMissionCards from "@/components/RoutineMissionCards";
 import { PatientAvatar } from "@/components/avatar/PatientAvatar";
 import SupplementReminders from "@/components/SupplementReminders";
@@ -297,6 +298,7 @@ export default function HomePage() {
 
         <MascotCard />
         <TeamNoteCard />
+        <FollowupCard />
         <RoutineMissionCards />
         <ExpeditionEntryCard />
 

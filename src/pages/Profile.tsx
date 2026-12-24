@@ -20,6 +20,7 @@ import { ProfilePhoto } from "@/components/avatar/ProfilePhoto";
 import BottomNav from "@/components/BottomNav";
 import AccountRights from "@/components/AccountRights";
 import ThemeChoice from "@/components/ThemeChoice";
+import FollowupPreference from "@/components/FollowupPreference";
 import AltitudeResumo from "@/components/conquistas/AltitudeResumo";
 import ConquistasResumo from "@/components/conquistas/ConquistasResumo";
 import { useOnboardingTutorialControls } from "@/components/onboarding/tutorialContext";
@@ -315,6 +316,8 @@ export default function Profile() {
             </button>
           ))}
         </motion.div>
+
+        <FollowupPreference />
 
         <AccountRights />
 
